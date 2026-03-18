@@ -45,6 +45,14 @@ class AppRouter extends RootStackRouter {
       ),
       AutoRoute(page: WalletCreateRoute.page),
       AutoRoute(
+        page: ReadOnlyEntriesSectionWrapperRoute.page,
+        children: <AutoRoute>[
+          AutoRoute(page: ReadOnlyEntryListRoute.page, initial: true),
+          AutoRoute(page: ReadOnlyEntryDetailsRoute.page),
+        ],
+      ),
+      AutoRoute(page: EntryCreateEditRoute.page),
+      AutoRoute(
         page: EntryCreateEditWrapperRoute.page,
         children: <AutoRoute>[
           AutoRoute(page: EntryCreateEditRoute.page, initial: true),

@@ -153,7 +153,7 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
             ],
           ),
         )) ??
-        false;
+            false;
 
     setState(() => _obscurePasswordBool = true);
 
