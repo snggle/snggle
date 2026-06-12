@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/entry_create_edit/entry_create_edit_page/entry_create_edit_page_state.dart';
@@ -12,6 +10,7 @@ import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/models/entries/entry_secrets_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/utils/filesystem_path.dart';
+import 'package:snggle/shared/utils/totp_secret_input_parser.dart';
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart';
 
 class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
@@ -25,6 +24,7 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
   final TextEditingController emailTextEditingController = TextEditingController();
   final TextEditingController usernameTextEditingController = TextEditingController();
   final TextEditingController passwordTextEditingController = TextEditingController();
+  final TextEditingController totpSecretTextEditingController = TextEditingController();
 
   final FilesystemPath _parentFilesystemPath;
   final EntryModel? _entryModel;
@@ -45,6 +45,7 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     emailTextEditingController.dispose();
     usernameTextEditingController.dispose();
     passwordTextEditingController.dispose();
+    totpSecretTextEditingController.dispose();
 
     await super.close();
   }
@@ -53,6 +54,7 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     nameTextEditingController.addListener(_updateEntryNameEmptyState);
     emailTextEditingController.addListener(_validateEmail);
 
+    String totpSecret = '';
     if (_entryPageType == EntryPageType.create) {
       int lastEntryIndex = await _entriesService.getLastIndex();
 
@@ -77,16 +79,19 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
       emailTextEditingController.text = entrySecretsModel.email;
       usernameTextEditingController.text = entrySecretsModel.username;
       passwordTextEditingController.text = entrySecretsModel.password;
+      totpSecret = entrySecretsModel.totpSecret;
     }
 
-    emit(state.copyWith(loadingBool: false));
+    totpSecretTextEditingController.text = totpSecret;
+    emit(state.copyWith(loadingBool: false, totpExistsBool: totpSecret.isNotEmpty));
   }
 
   Future<EntryModel?> save() async {
     _updateEntryNameEmptyState();
     _validateEmail();
 
-    if (state.entryNameEmptyBool || state.emailInvalidBool) {
+    bool entryInvalidBool = state.entryNameEmptyBool || state.emailInvalidBool;
+    if (entryInvalidBool) {
       return null;
     }
 
@@ -97,6 +102,11 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     }
   }
 
+  void updateTotpSecret(String totpSecret) {
+    totpSecretTextEditingController.text = totpSecret;
+    emit(state.copyWith(totpExistsBool: totpSecret.isNotEmpty));
+  }
+
   Future<EntryModel?> _createNewEntry() async {
     return _entryModelFactory.createNewEntry(
       _parentFilesystemPath,
@@ -105,6 +115,7 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
       emailTextEditingController.text,
       usernameTextEditingController.text,
       passwordTextEditingController.text,
+      totpSecretTextEditingController.text,
     );
   }
 
@@ -115,23 +126,26 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     String email = emailTextEditingController.text;
     String username = usernameTextEditingController.text;
     String password = passwordTextEditingController.text;
+    String totpSecret = totpSecretTextEditingController.text;
 
     PasswordModel entryPasswordModel = await _passwordController.getPasswordByFilesystemPath(entryModel.filesystemPath);
 
     EntrySecretsModel currentSecrets = _entrySecretsModel ?? await _secretsService.get(entryModel.filesystemPath, entryPasswordModel);
 
-    Map<String, dynamic> json = currentSecrets.toJson()
-      ..['email'] = email
-      ..['username'] = username
-      ..['password'] = password;
+    EntrySecretsModel updatedSecrets = currentSecrets.copyWith(
+      email: email,
+      username: username,
+      password: password,
+      totpSecret: totpSecret,
+    );
 
-    EntrySecretsModel updatedSecrets = EntrySecretsModel.fromJson(entryModel.filesystemPath, json);
     EntryModel updatedEntryModel = entryModel.copyWith(
       name: name.trim(),
       website: website.trim(),
       emailExistsBool: email.isNotEmpty,
       usernameExistsBool: username.isNotEmpty,
       passwordExistsBool: password.isNotEmpty,
+      totpExistsBool: totpSecret.isNotEmpty,
     );
 
     await _secretsService.save(updatedSecrets, entryPasswordModel);
@@ -142,6 +156,26 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     return updatedEntryModel;
   }
 
+  Uri getTotpExportUri() {
+    String label = _entryModel == null ? 'Snggle' : 'Snggle:Entry ${_entryModel.id}';
+    String secret = TotpSecretInputParser.fromInput(totpSecretTextEditingController.text).toUpperCase();
+
+    return Uri(
+      scheme: 'otpauth',
+      host: 'totp',
+      pathSegments: <String>[label],
+      queryParameters: <String, String>{'secret': secret},
+    );
+  }
+
+  void _updateEntryNameEmptyState() {
+    bool entryNameEmptyBool = nameTextEditingController.text.trim().isEmpty;
+    bool entryNameStateChangedBool = state.entryNameEmptyBool != entryNameEmptyBool;
+    if (entryNameStateChangedBool) {
+      emit(state.copyWith(entryNameEmptyBool: entryNameEmptyBool));
+    }
+  }
+
   void _validateEmail() {
     String email = emailTextEditingController.text;
     bool atSignExistsBool = email.contains('@');
@@ -149,13 +183,5 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     bool emailValidBool = atSignExistsBool && atSignNotLastBool;
 
     emit(state.copyWith(emailInvalidBool: email.isNotEmpty && emailValidBool == false));
-  }
-
-  void _updateEntryNameEmptyState() {
-    bool tmpEntryNameEmptyBool = nameTextEditingController.text.trim().isEmpty;
-
-    if (state.entryNameEmptyBool != tmpEntryNameEmptyBool) {
-      emit(state.copyWith(entryNameEmptyBool: tmpEntryNameEmptyBool));
-    }
   }
 }

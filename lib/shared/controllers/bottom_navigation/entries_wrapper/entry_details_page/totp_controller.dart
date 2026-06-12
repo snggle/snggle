@@ -1,0 +1,93 @@
+import 'dart:async';
+
+import 'package:cryptography_utils/cryptography_utils.dart';
+import 'package:flutter/foundation.dart';
+import 'package:snggle/shared/utils/logger/app_logger.dart';
+
+class TotpController {
+  static const int periodSeconds = 30;
+  static const int _periodMilliseconds = periodSeconds * Duration.millisecondsPerSecond;
+  static const Duration _timerInterval = Duration(milliseconds: 16);
+
+  final DateTime Function() _currentTimeCallback;
+  final ValueNotifier<double> _timerValueNotifier = ValueNotifier<double>(0);
+  final ValueNotifier<String> _totpCodeValueNotifier = ValueNotifier<String>('');
+  Timer? _timer;
+
+  TotpController({this._currentTimeCallback = DateTime.now});
+
+  ValueListenable<double> get timerValueListenable => _timerValueNotifier;
+
+  ValueListenable<String> get totpCodeValueListenable => _totpCodeValueNotifier;
+
+  void dispose() {
+    _timer?.cancel();
+    _timerValueNotifier.dispose();
+    _totpCodeValueNotifier.dispose();
+  }
+
+  void start({required String totpSecret, required void Function(int? remainingSeconds) onUpdate}) {
+    _timer?.cancel();
+    _timer = null;
+
+    DateTime initialTimestamp = _currentTimeCallback();
+    int? remainingSeconds = _refreshCode(totpSecret, initialTimestamp);
+    _updateTimer(initialTimestamp, remainingSeconds);
+
+    bool codeAvailableBool = remainingSeconds != null;
+    if (codeAvailableBool) {
+      int previousElapsedSeconds = initialTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+      _timer = Timer.periodic(_timerInterval, (Timer timer) {
+        DateTime currentTimestamp = _currentTimeCallback();
+        int elapsedSeconds = currentTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+        bool elapsedSecondChangedBool = elapsedSeconds != previousElapsedSeconds;
+        if (elapsedSecondChangedBool) {
+          previousElapsedSeconds = elapsedSeconds;
+          remainingSeconds = _refreshCode(totpSecret, currentTimestamp);
+          bool codeUnavailableBool = remainingSeconds == null;
+          if (codeUnavailableBool) {
+            timer.cancel();
+            _timer = null;
+          }
+        }
+
+        _updateTimer(currentTimestamp, remainingSeconds);
+        if (elapsedSecondChangedBool) {
+          onUpdate(remainingSeconds);
+        }
+      });
+    }
+    onUpdate(remainingSeconds);
+  }
+
+  int? _refreshCode(String totpSecret, DateTime timestamp) {
+    String totpCode = _generateCode(totpSecret, timestamp);
+    _totpCodeValueNotifier.value = totpCode;
+
+    return totpCode.isEmpty ? null : _getRemainingSeconds(timestamp);
+  }
+
+  void _updateTimer(DateTime timestamp, int? remainingSeconds) {
+    int elapsedMilliseconds = timestamp.millisecondsSinceEpoch % _periodMilliseconds;
+    _timerValueNotifier.value = remainingSeconds == null ? 0 : 1 - elapsedMilliseconds / _periodMilliseconds;
+  }
+
+  String _generateCode(String totpSecret, DateTime timestamp) {
+    bool secretEmptyBool = totpSecret.isEmpty;
+    if (secretEmptyBool) {
+      return '';
+    }
+
+    try {
+      return TOTP.generate(totpSecret, timestamp: timestamp);
+    } catch (exception) {
+      AppLogger().log(message: exception.toString());
+      return '';
+    }
+  }
+
+  int _getRemainingSeconds(DateTime timestamp) {
+    int elapsedSeconds = timestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+    return periodSeconds - elapsedSeconds % periodSeconds;
+  }
+}

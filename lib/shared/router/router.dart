@@ -3,13 +3,15 @@ import 'package:snggle/shared/router/router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Page,Route')
 class AppRouter extends RootStackRouter {
+  static const Duration _fadeDuration = Duration(milliseconds: 100);
+
   @override
   RouteType get defaultRouteType {
     return RouteType.custom(
       opaque: false,
       transitionsBuilder: TransitionsBuilders.fadeIn,
-      duration: const Duration(milliseconds: 100),
-      reverseDuration: const Duration(milliseconds: 100),
+      duration: _fadeDuration,
+      reverseDuration: _fadeDuration,
     );
   }
 
@@ -42,7 +44,20 @@ class AppRouter extends RootStackRouter {
         ],
       ),
       AutoRoute(page: WalletCreateRoute.page),
-      AutoRoute(page: EntryCreateEditRoute.page),
+      AutoRoute(
+        page: EntryCreateEditWrapperRoute.page,
+        children: <AutoRoute>[
+          AutoRoute(page: EntryCreateEditRoute.page, initial: true),
+          AutoRoute(
+            page: TwoFactorRoute.page,
+            children: <AutoRoute>[
+              AutoRoute(page: TwoFactorOptionsRoute.page, initial: true),
+              AutoRoute(page: TotpScanQrRoute.page),
+              AutoRoute(page: TotpSecretRoute.page),
+            ],
+          ),
+        ],
+      ),
       AutoRoute(
         page: BottomNavigationRoute.page,
         maintainState: true,

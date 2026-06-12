@@ -57,6 +57,7 @@ void main() {
         'entry1@example.com',
         'entry_user_1',
         'entry_password_1',
+        '',
       );
 
       // Act
@@ -81,61 +82,6 @@ void main() {
         actualEntryCreateEditPageCubit.state,
         const EntryCreateEditPageState(entryNameEmptyBool: true),
       );
-    });
-
-    group('Tests of email validation on save()', () {
-      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == TRUE] if [EMAIL HAS NO @ CHARACTER]', () async {
-        // Arrange
-        await actualEntryCreateEditPageCubit.init();
-        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag#mail.example.co.uk';
-
-        // Act
-        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
-
-        // Assert
-        expect(actualEntryModel, null);
-        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState(emailInvalidBool: true));
-      });
-
-      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == TRUE] if [EMAIL ENDS WITH @ CHARACTER]', () async {
-        // Arrange
-        await actualEntryCreateEditPageCubit.init();
-        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag@mail.example.co.uk@';
-
-        // Act
-        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
-
-        // Assert
-        expect(actualEntryModel, null);
-        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState(emailInvalidBool: true));
-      });
-
-      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == FALSE] if [EMAIL IS CORRECT AND CONTAINS TAG AND SUBDOMAIN]', () async {
-        // Arrange
-        await actualEntryCreateEditPageCubit.init();
-        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag@mail.example.co.uk';
-
-        // Act
-        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
-
-        // Assert
-        expect(actualEntryModel, isNotNull);
-        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
-      });
-
-      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == FALSE] if [EMAIL EMPTY]', () async {
-        // Arrange
-        await actualEntryCreateEditPageCubit.init();
-        actualEntryCreateEditPageCubit.emailTextEditingController.text = '';
-
-        // Act
-        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
-
-        // Assert
-        expect(actualEntryModel, isNotNull);
-        expect(actualEntryModel!.emailExistsBool, false);
-        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
-      });
     });
 
     test('Should [return EntryModel] and save entry with secrets', () async {
@@ -172,11 +118,28 @@ void main() {
         email: 'entry1@example.com',
         username: 'entry_user_1',
         password: 'entry_password_1',
+        totpSecret: '',
       );
 
       expect(actualEntryModel, expectedEntryModel);
       expect(actualEntrySecrets, expectedEntrySecrets);
       expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
+    });
+
+    group('Tests of EntryCreateEditPageCubit.getTotpExportUri()', () {
+      test('Should [return an otpauth URI excluding Entry ID] with [current TOTP secret]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.updateTotpSecret('jbswy3dpee======');
+
+        // Act
+        Uri actualExportUri = actualEntryCreateEditPageCubit.getTotpExportUri();
+
+        // Assert
+        Uri expectedExportUri = Uri.parse('otpauth://totp/Snggle?secret=JBSWY3DPEE%3D%3D%3D%3D%3D%3D');
+
+        expect(actualExportUri, expectedExportUri);
+      });
     });
 
     tearDown(() async {
@@ -202,6 +165,7 @@ void main() {
         'entry1@example.com',
         'entry_user_1',
         'entry_password_1',
+        '',
       );
       globalLocator<PasswordController>().addPassword(
         PasswordModel.defaultPassword(),
@@ -231,6 +195,7 @@ void main() {
       expect(actualEntryCreateEditPageCubit.emailTextEditingController.text, 'entry1@example.com');
       expect(actualEntryCreateEditPageCubit.usernameTextEditingController.text, 'entry_user_1');
       expect(actualEntryCreateEditPageCubit.passwordTextEditingController.text, 'entry_password_1');
+      expect(actualEntryCreateEditPageCubit.totpSecretTextEditingController.text, '');
     });
 
     test('Should [return updated EntryModel] and update entry with secrets', () async {
@@ -268,6 +233,7 @@ void main() {
         email: 'updated-entry1@example.com',
         username: '',
         password: '',
+        totpSecret: '',
       );
 
       expect(actualUpdatedEntryModel, expectedUpdatedEntryModel);
@@ -276,9 +242,80 @@ void main() {
       expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
     });
 
-    tearDown(() async {
-      await actualEntryCreateEditPageCubit.close();
-      await testDatabase.close();
+    group('Tests of email validation on save()', () {
+      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == TRUE] if [email has no @ character]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag#mail.example.co.uk';
+
+        // Act
+        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
+
+        // Assert
+        expect(actualEntryModel, null);
+        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState(emailInvalidBool: true));
+      });
+
+      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == TRUE] if [email ends with @ character]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag@mail.example.co.uk@';
+
+        // Act
+        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
+
+        // Assert
+        expect(actualEntryModel, null);
+        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState(emailInvalidBool: true));
+      });
+
+      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == FALSE] if [email CORRECT and contains TAG and SUBDOMAIN]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.emailTextEditingController.text = 'user+tag@mail.example.co.uk';
+
+        // Act
+        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
+
+        // Assert
+        expect(actualEntryModel, isNotNull);
+        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
+      });
+
+      test('Should [emit EntryCreateEditPageState] with [emailInvalidBool == FALSE] if [email EMPTY]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.emailTextEditingController.text = '';
+
+        // Act
+        EntryModel? actualEntryModel = await actualEntryCreateEditPageCubit.save();
+
+        // Assert
+        expect(actualEntryModel, isNotNull);
+        expect(actualEntryModel!.emailExistsBool, false);
+        expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
+      });
+
+      group('Tests of EntryCreateEditPageCubit.getTotpExportUri()', () {
+        test('Should [return an otpauth URI including Entry ID] with [current TOTP secret]', () async {
+          // Arrange
+          await actualEntryCreateEditPageCubit.init();
+          actualEntryCreateEditPageCubit.updateTotpSecret('jbswy3dpee======');
+
+          // Act
+          Uri actualExportUri = actualEntryCreateEditPageCubit.getTotpExportUri();
+
+          // Assert
+          Uri expectedExportUri = Uri.parse('otpauth://totp/Snggle:Entry%201?secret=JBSWY3DPEE%3D%3D%3D%3D%3D%3D');
+
+          expect(actualExportUri, expectedExportUri);
+        });
+      });
+
+      tearDown(() async {
+        await actualEntryCreateEditPageCubit.close();
+        await testDatabase.close();
+      });
     });
   });
 }
