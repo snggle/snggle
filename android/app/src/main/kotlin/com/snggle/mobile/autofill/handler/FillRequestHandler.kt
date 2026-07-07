@@ -3,13 +3,13 @@ package com.snggle.mobile.autofill.handler
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.CancellationSignal
 import android.service.autofill.Dataset
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
-import android.net.Uri
-import android.util.Log
+import android.service.autofill.SaveInfo
 import android.widget.RemoteViews
 import com.snggle.mobile.R
 import com.snggle.mobile.autofill.activity.AutofillAuthActivity
@@ -56,6 +56,7 @@ class FillRequestHandler(
         return FillResponse.Builder()
             .apply {
                 addAuthenticatedDataset(parsed)
+                buildSaveInfo(parsed)?.let(::setSaveInfo)
             }
             .build()
     }
@@ -155,7 +156,30 @@ class FillRequestHandler(
         addDataset(dataset)
     }
 
-    companion object {
-        private const val TAG = "FillRequestHandler"
+    private fun buildSaveInfo(
+        parsed: ParsedStructure
+    ): SaveInfo? {
+        val usernameId = parsed.usernameId
+        val passwordId = parsed.passwordId ?: return null
+
+        val saveDataType = if (usernameId != null) {
+            SaveInfo.SAVE_DATA_TYPE_USERNAME or
+                    SaveInfo.SAVE_DATA_TYPE_PASSWORD
+        } else {
+            SaveInfo.SAVE_DATA_TYPE_PASSWORD
+        }
+
+        return SaveInfo.Builder(
+            saveDataType,
+            arrayOf(passwordId)
+        )
+            .apply {
+                usernameId?.let {
+                    setOptionalIds(arrayOf(it))
+                }
+
+                setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+            }
+            .build()
     }
 }
