@@ -2,11 +2,12 @@ package com.snggle.mobile.autofill.parser
 
 import android.app.assist.AssistStructure
 import android.service.autofill.FillContext
-import android.util.Log
+import android.util.Patterns
 import android.view.autofill.AutofillId
 import com.snggle.mobile.autofill.model.AutofillNodeMetadata
 import com.snggle.mobile.autofill.model.FieldType
 import com.snggle.mobile.autofill.model.ParsedStructure
+import com.snggle.mobile.autofill.model.ParsedSaveStructure
 import com.snggle.mobile.autofill.utils.FieldDetector
 
 class AssistStructureParser(
@@ -16,7 +17,7 @@ class AssistStructureParser(
     fun parse(contexts: List<FillContext>): ParsedStructure {
         val merged = ParsedStructure()
 
-        contexts.forEachIndexed { index, context ->
+        contexts.forEach { context ->
             val parsed = parseStructure(context.structure)
 
             merged.mergeWith(parsed)
@@ -29,7 +30,45 @@ class AssistStructureParser(
         return merged
     }
 
+    fun parseForSave(contexts: List<FillContext>): ParsedSaveStructure {
+        val merged = ParsedSaveStructure()
+
+        contexts.forEach { context ->
+            val parsed = parseSaveStructure(context.structure)
+
+            merged.mergeForSave(parsed)
+            merged.passwordValue = parsed.passwordValue
+        }
+
+        if (merged.packageName == null) {
+            merged.packageName = merged.detectedAppIdPackage
+        }
+
+        return merged
+    }
+
     private fun parseStructure(structure: AssistStructure): ParsedStructure {
+        val state = collectParseState(structure)
+
+        state.resolveBestFieldPair()
+
+        return state.parsed
+    }
+
+    private fun parseSaveStructure(
+        structure: AssistStructure
+    ): ParsedSaveStructure {
+        val state = collectParseState(structure)
+        val parsed = state.resolveSaveFields()
+
+        parsed.packageName = state.parsed.packageName
+        parsed.detectedAppIdPackage = state.parsed.detectedAppIdPackage
+        parsed.webDomain = state.webDomain
+
+        return parsed
+    }
+
+    private fun collectParseState(structure: AssistStructure): ParseState {
         val parsed = ParsedStructure(
             packageName = structure.activityComponent?.packageName
         )
@@ -43,13 +82,11 @@ class AssistStructureParser(
             )
         }
 
-        state.resolveBestFieldPair()
-
         if (parsed.packageName == null) {
             parsed.packageName = parsed.detectedAppIdPackage
         }
 
-        return parsed
+        return state
     }
 
     private fun traverseNode(
@@ -58,6 +95,13 @@ class AssistStructureParser(
     ) {
         val nodeIndex = state.nextNodeIndex()
         val metadata = AutofillNodeMetadata.from(node)
+
+        if (
+            state.webDomain == null &&
+            !node.webDomain.isNullOrBlank()
+        ) {
+            state.webDomain = node.webDomain
+        }
 
         updateDetectedPackageIfNeeded(state.parsed, metadata)
 
@@ -145,7 +189,9 @@ class AssistStructureParser(
 
             CandidateType.PASSWORD -> loginCandidates
                 .lastOrNull { it.index < focusedCandidate.index }
-                ?: loginCandidates.minByOrNull { kotlin.math.abs(it.index - focusedCandidate.index) }
+                ?: loginCandidates.minByOrNull {
+                    kotlin.math.abs(it.index - focusedCandidate.index)
+                }
 
             null -> loginCandidates.firstOrNull()
         }
@@ -181,6 +227,53 @@ class AssistStructureParser(
         }
     }
 
+    private fun ParseState.resolveSaveFields(): ParsedSaveStructure {
+        val parsedSave = ParsedSaveStructure()
+
+        val loginCandidates = candidates
+            .filter { it.type == CandidateType.LOGIN }
+            .sortedBy { it.index }
+
+        val passwordCandidates = candidates
+            .filter { it.type == CandidateType.PASSWORD }
+            .sortedBy { it.index }
+
+        loginCandidates.forEach { candidate ->
+            val value = candidate.value
+
+            if (value.isEmpty()) {
+                return@forEach
+            }
+
+            val valueLooksLikeEmail =
+                candidate.usernameFieldType == FieldType.EMAIL ||
+                        Patterns.EMAIL_ADDRESS.matcher(value.trim()).matches()
+
+            if (valueLooksLikeEmail) {
+                if (parsedSave.emailValue.isNullOrEmpty()) {
+                    parsedSave.emailValue = value
+                }
+            } else {
+                if (parsedSave.usernameValue.isNullOrEmpty()) {
+                    parsedSave.usernameValue = value
+                }
+            }
+        }
+
+        val selectedPassword = passwordCandidates
+            .firstOrNull { it.focused }
+            ?: passwordCandidates.firstOrNull { it.value.isNotEmpty() }
+            ?: passwordCandidates.firstOrNull()
+
+        selectedPassword?.let { password ->
+            if (password.value.isNotEmpty()) {
+                parsedSave.passwordValue = password.value
+            }
+        }
+
+        return parsedSave
+    }
+
     private fun ParsedStructure.mergeWith(other: ParsedStructure) {
         if (packageName == null) {
             packageName = other.packageName
@@ -202,10 +295,34 @@ class AssistStructureParser(
         }
     }
 
+    private fun ParsedSaveStructure.mergeForSave(other: ParsedSaveStructure) {
+        if (packageName == null) {
+            packageName = other.packageName
+        }
+
+        if (webDomain == null) {
+            webDomain = other.webDomain
+        }
+
+        if (emailValue.isNullOrEmpty() && !other.emailValue.isNullOrEmpty()) {
+            emailValue = other.emailValue
+        }
+
+        if (usernameValue.isNullOrEmpty() && !other.usernameValue.isNullOrEmpty()) {
+            usernameValue = other.usernameValue
+        }
+
+        if (detectedAppIdPackage == null) {
+            detectedAppIdPackage = other.detectedAppIdPackage
+        }
+    }
+
     private class ParseState(
         val parsed: ParsedStructure
     ) {
         val candidates = mutableListOf<FieldCandidate>()
+
+        var webDomain: String? = null
 
         private var nodeIndex = 0
 
@@ -229,7 +346,6 @@ class AssistStructureParser(
     }
 
     companion object {
-        private const val TAG = "AssistStructureParser"
         private const val ANDROID_PACKAGE = "android"
     }
 }
