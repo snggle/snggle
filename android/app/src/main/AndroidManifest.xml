@@ -1,5 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="com.snggle.mobile">
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
             android:label="Snggle"
             android:name="${applicationName}"
@@ -32,6 +40,13 @@
                     android:value="false" />
 
         </activity>
+
+        <activity
+                android:name=".autofill.activity.AutofillSaveActivity"
+                android:exported="false"
+                android:excludeFromRecents="true"
+                android:taskAffinity=""
+                android:theme="@style/LaunchTheme" />
 
         <activity
                 android:name=".MainActivity"
