@@ -176,6 +176,20 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
                           ],
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            GradientOutlinedButton.small(
+                              width: 186,
+                              label: 'Generate password',
+                              onPressed: _showPasswordGeneratorPage,
+                            ),
+                          ],
+                        ),
+                      ),
                       SizedBox(height: anyKeyboardVisibleBool ? 40 : 100),
                     ],
                   ),
@@ -277,6 +291,17 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _showPasswordGeneratorPage() async {
+    String? generatedPassword = await AutoRouter.of(context).push<String>(
+      const PasswordGeneratorWrapperRoute(),
+    );
+
+    bool passwordApplicableBool = mounted && generatedPassword != null;
+    if (passwordApplicableBool) {
+      entryCreateEditPageCubit.updatePassword(generatedPassword);
+    }
   }
 
   void _showTotpHintDialog(BuildContext context) {

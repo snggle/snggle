@@ -15,6 +15,7 @@ class EntryFormField extends StatelessWidget {
   final bool tapToCopyBool;
   final FocusNode? focusNode;
   final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
   final Widget? suffixWidget;
   final BoxConstraints? suffixWidgetConstraints;
 
@@ -28,6 +29,7 @@ class EntryFormField extends StatelessWidget {
     this.tapToCopyBool = true,
     this.focusNode,
     this.inputFormatters,
+    this.maxLength,
     this.suffixWidget,
     this.suffixWidgetConstraints,
     super.key,
@@ -56,6 +58,7 @@ class EntryFormField extends StatelessWidget {
                   keyboardType: TextInputType.text,
                   padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                   obscureTextBool: obscureTextBool,
+                  maxLength: maxLength,
                   focusNode: focusNode,
                   inputFormatters: inputFormatters,
                   onTap: copy,
@@ -76,6 +79,7 @@ class EntryFormField extends StatelessWidget {
                 keyboardType: TextInputType.text,
                 padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                 obscureTextBool: obscureTextBool,
+                maxLength: maxLength,
                 autofocusBool: autofocusBool,
                 focusNode: focusNode,
                 inputFormatters: inputFormatters,

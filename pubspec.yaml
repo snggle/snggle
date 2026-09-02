@@ -110,7 +110,7 @@ dependencies:
   cryptography_utils:
     git:
       url: https://github.com/snggle/cryptography_utils.git
-      ref: master
+      ref: ks-feature/password-generation
 
 dev_dependencies:
   flutter_test:
