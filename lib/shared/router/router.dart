@@ -44,6 +44,13 @@ class AppRouter extends RootStackRouter {
       AutoRoute(page: WalletCreateRoute.page),
       AutoRoute(page: EntryCreateEditRoute.page),
       AutoRoute(
+        page: PasswordGeneratorWrapperRoute.page,
+        children: <AutoRoute>[
+          AutoRoute(page: PasswordGeneratorInitRoute.page, initial: true),
+          AutoRoute(page: PasswordGeneratorRoute.page),
+        ],
+      ),
+      AutoRoute(
         page: BottomNavigationRoute.page,
         maintainState: true,
         children: <AutoRoute>[

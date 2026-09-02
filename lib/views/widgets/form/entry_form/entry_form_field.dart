@@ -10,6 +10,7 @@ class EntryFormField extends StatelessWidget {
   final bool readOnlyBool;
   final bool obscureTextBool;
   final bool obscureClipboardContentBool;
+  final int? maxLength;
   final Widget? suffixWidget;
   final BoxConstraints? suffixWidgetConstraints;
 
@@ -19,6 +20,7 @@ class EntryFormField extends StatelessWidget {
     required this.readOnlyBool,
     this.obscureTextBool = false,
     this.obscureClipboardContentBool = false,
+    this.maxLength,
     this.suffixWidget,
     this.suffixWidgetConstraints,
     super.key,
@@ -47,6 +49,7 @@ class EntryFormField extends StatelessWidget {
                   keyboardType: TextInputType.text,
                   padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                   obscureTextBool: obscureTextBool,
+                  maxLength: maxLength,
                   onTap: copy,
                   suffixWidget: suffixWidget,
                   suffixWidgetConstraints: suffixWidgetConstraints,
@@ -65,6 +68,7 @@ class EntryFormField extends StatelessWidget {
                 keyboardType: TextInputType.text,
                 padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                 obscureTextBool: obscureTextBool,
+                maxLength: maxLength,
                 suffixWidget: suffixWidget,
                 suffixWidgetConstraints: suffixWidgetConstraints,
               ),
