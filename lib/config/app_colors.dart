@@ -13,6 +13,9 @@ class AppColors {
   static Color warningOrange = const Color(0xFFFF9100);
   static Color warningRed = const Color(0xFFFF5050);
 
+  static Color excellent = const Color(0xff007700);
+  static Color magnificent = const Color(0xff00E000);
+
   static Color divider = const Color(0xFFC7C7C7);
   static Color lineNumbers = const Color(0xFFF3F3F3);
 

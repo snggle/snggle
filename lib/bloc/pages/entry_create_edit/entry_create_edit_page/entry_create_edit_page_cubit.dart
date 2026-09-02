@@ -102,6 +102,10 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     }
   }
 
+  void updatePassword(String password) {
+    passwordTextEditingController.text = password;
+  }
+
   void updateTotpSecret(String totpSecret) {
     totpSecretTextEditingController.text = totpSecret;
     emit(state.copyWith(totpExistsBool: totpSecret.isNotEmpty));
