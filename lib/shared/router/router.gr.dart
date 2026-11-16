@@ -10,25 +10,25 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:auto_route/auto_route.dart' as _i34;
-import 'package:flutter/material.dart' as _i36;
+import 'package:auto_route/auto_route.dart' as _i35;
+import 'package:flutter/material.dart' as _i37;
 import 'package:snggle/bloc/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page_cubit.dart'
-    as _i50;
+    as _i51;
 import 'package:snggle/bloc/widgets/pinpad/pinpad_keyboard/pinpad_keyboard_state.dart'
-    as _i40;
-import 'package:snggle/shared/models/entries/entry_model.dart' as _i43;
-import 'package:snggle/shared/models/groups/network_group_model.dart' as _i49;
-import 'package:snggle/shared/models/mnemonic_model.dart' as _i39;
+    as _i41;
+import 'package:snggle/shared/models/entries/entry_model.dart' as _i44;
+import 'package:snggle/shared/models/groups/network_group_model.dart' as _i50;
+import 'package:snggle/shared/models/mnemonic_model.dart' as _i40;
 import 'package:snggle/shared/models/networks/network_template_model.dart'
-    as _i45;
+    as _i46;
 import 'package:snggle/shared/models/transactions/ethereum_transaction_model.dart'
-    as _i44;
+    as _i45;
 import 'package:snggle/shared/models/transactions/solana_transaction_model.dart'
-    as _i47;
-import 'package:snggle/shared/models/vaults/vault_model.dart' as _i46;
-import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i48;
-import 'package:snggle/shared/native/app_launch_mode.dart' as _i35;
-import 'package:snggle/shared/utils/filesystem_path.dart' as _i42;
+    as _i48;
+import 'package:snggle/shared/models/vaults/vault_model.dart' as _i47;
+import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i49;
+import 'package:snggle/shared/native/app_launch_mode.dart' as _i36;
+import 'package:snggle/shared/utils/filesystem_path.dart' as _i43;
 import 'package:snggle/views/pages/app_master_key/app_master_key_create_page.dart'
     as _i1;
 import 'package:snggle/views/pages/app_master_key/app_master_key_recover_page.dart'
@@ -36,77 +36,80 @@ import 'package:snggle/views/pages/app_master_key/app_master_key_recover_page.da
 import 'package:snggle/views/pages/app_master_key/app_master_key_removed_page.dart'
     as _i3;
 import 'package:snggle/views/pages/app_master_key/app_master_key_type.dart'
-    as _i38;
+    as _i39;
 import 'package:snggle/views/pages/app_pin_page/app_pin_auth_page.dart' as _i4;
 import 'package:snggle/views/pages/app_pin_page/app_pin_change_wrapper.dart'
     as _i5;
 import 'package:snggle/views/pages/app_pin_page/app_pin_set_up_page.dart'
     as _i6;
-import 'package:snggle/views/pages/app_pin_page/app_pin_type.dart' as _i37;
-import 'package:snggle/views/pages/bottom_navigation/apps_page.dart' as _i7;
+import 'package:snggle/views/pages/app_pin_page/app_pin_type.dart' as _i38;
 import 'package:snggle/views/pages/bottom_navigation/bottom_navigation_wrapper.dart'
-    as _i9;
+    as _i8;
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entries_section_wrapper.dart'
-    as _i10;
+    as _i9;
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page.dart'
-    as _i12;
+    as _i11;
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_page.dart'
-    as _i13;
-import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_section_wrapper.dart'
-    as _i17;
-import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_details_page.dart'
-    as _i18;
-import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_list_page.dart'
-    as _i19;
-import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/privacy_policy_page/privacy_policy_page.dart'
+    as _i12;
+import 'package:snggle/views/pages/bottom_navigation/passkeys_wrapper/passkey_list_page/passkey_list_page.dart'
     as _i16;
-import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/settings_page.dart'
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_section_wrapper.dart'
+    as _i18;
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_details_page.dart'
+    as _i19;
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_list_page.dart'
     as _i20;
-import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_section_wrapper.dart'
-    as _i28;
-import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/network_list_page/network_list_page.dart'
-    as _i15;
-import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/ethereum_transaction_details_page.dart'
-    as _i14;
-import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/solana_transaction_details_page.dart'
+import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/privacy_policy_page/privacy_policy_page.dart'
+    as _i17;
+import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/settings_page.dart'
     as _i21;
+import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_section_wrapper.dart'
+    as _i30;
+import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/network_list_page/network_list_page.dart'
+    as _i14;
+import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/ethereum_transaction_details_page.dart'
+    as _i13;
+import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/solana_transaction_details_page.dart'
+    as _i22;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/vault_list_page/vault_list_page.dart'
-    as _i26;
+    as _i27;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/vaults_section_wrapper.dart'
     as _i29;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_connect_page/wallet_connect_page.dart'
-    as _i30;
-import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page.dart'
-    as _i32;
-import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_page/wallet_list_page.dart'
-    as _i33;
-import 'package:snggle/views/pages/entry_create_edit/entry_create_edit_page.dart'
-    as _i11;
-import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart'
-    as _i41;
-import 'package:snggle/views/pages/entry_details_editable/entry_details_editable_page/autofill_save_entry_page.dart'
-    as _i8;
-import 'package:snggle/views/pages/splash_page.dart' as _i22;
-import 'package:snggle/views/pages/vault_create_recover/vault_create_page/vault_create_page.dart'
-    as _i23;
-import 'package:snggle/views/pages/vault_create_recover/vault_create_recover_wrapper.dart'
-    as _i24;
-import 'package:snggle/views/pages/vault_create_recover/vault_init_page/vault_init_page.dart'
-    as _i25;
-import 'package:snggle/views/pages/vault_create_recover/vault_recover_page/vault_recover_page.dart'
-    as _i27;
-import 'package:snggle/views/pages/wallet_create_page/wallet_create_page.dart'
     as _i31;
+import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page.dart'
+    as _i33;
+import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_page/wallet_list_page.dart'
+    as _i34;
+import 'package:snggle/views/pages/entry_create_edit/entry_create_edit_page.dart'
+    as _i10;
+import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart'
+    as _i42;
+import 'package:snggle/views/pages/entry_details_editable/entry_details_editable_page/autofill_save_entry_page.dart'
+    as _i7;
+import 'package:snggle/views/pages/passkey_create_page/passkey_create_page.dart'
+    as _i15;
+import 'package:snggle/views/pages/splash_page.dart' as _i23;
+import 'package:snggle/views/pages/vault_create_recover/vault_create_page/vault_create_page.dart'
+    as _i24;
+import 'package:snggle/views/pages/vault_create_recover/vault_create_recover_wrapper.dart'
+    as _i25;
+import 'package:snggle/views/pages/vault_create_recover/vault_init_page/vault_init_page.dart'
+    as _i26;
+import 'package:snggle/views/pages/vault_create_recover/vault_recover_page/vault_recover_page.dart'
+    as _i28;
+import 'package:snggle/views/pages/wallet_create_page/wallet_create_page.dart'
+    as _i32;
 
 /// generated route for
 /// [_i1.AppMasterKeyCreatePage]
-class AppMasterKeyCreateRoute extends _i34.PageRouteInfo<void> {
-  const AppMasterKeyCreateRoute({List<_i34.PageRouteInfo>? children})
+class AppMasterKeyCreateRoute extends _i35.PageRouteInfo<void> {
+  const AppMasterKeyCreateRoute({List<_i35.PageRouteInfo>? children})
     : super(AppMasterKeyCreateRoute.name, initialChildren: children);
 
   static const String name = 'AppMasterKeyCreateRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       return const _i1.AppMasterKeyCreatePage();
@@ -116,13 +119,13 @@ class AppMasterKeyCreateRoute extends _i34.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i2.AppMasterKeyRecoverPage]
-class AppMasterKeyRecoverRoute extends _i34.PageRouteInfo<void> {
-  const AppMasterKeyRecoverRoute({List<_i34.PageRouteInfo>? children})
+class AppMasterKeyRecoverRoute extends _i35.PageRouteInfo<void> {
+  const AppMasterKeyRecoverRoute({List<_i35.PageRouteInfo>? children})
     : super(AppMasterKeyRecoverRoute.name, initialChildren: children);
 
   static const String name = 'AppMasterKeyRecoverRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       return const _i2.AppMasterKeyRecoverPage();
@@ -133,11 +136,11 @@ class AppMasterKeyRecoverRoute extends _i34.PageRouteInfo<void> {
 /// generated route for
 /// [_i3.AppMasterKeyRemovedPage]
 class AppMasterKeyRemovedRoute
-    extends _i34.PageRouteInfo<AppMasterKeyRemovedRouteArgs> {
+    extends _i35.PageRouteInfo<AppMasterKeyRemovedRouteArgs> {
   AppMasterKeyRemovedRoute({
-    required _i35.AppLaunchMode appLaunchMode,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i36.AppLaunchMode appLaunchMode,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          AppMasterKeyRemovedRoute.name,
          args: AppMasterKeyRemovedRouteArgs(
@@ -149,7 +152,7 @@ class AppMasterKeyRemovedRoute
 
   static const String name = 'AppMasterKeyRemovedRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<AppMasterKeyRemovedRouteArgs>();
@@ -164,9 +167,9 @@ class AppMasterKeyRemovedRoute
 class AppMasterKeyRemovedRouteArgs {
   const AppMasterKeyRemovedRouteArgs({required this.appLaunchMode, this.key});
 
-  final _i35.AppLaunchMode appLaunchMode;
+  final _i36.AppLaunchMode appLaunchMode;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -186,11 +189,11 @@ class AppMasterKeyRemovedRouteArgs {
 
 /// generated route for
 /// [_i4.AppPinAuthPage]
-class AppPinAuthRoute extends _i34.PageRouteInfo<AppPinAuthRouteArgs> {
+class AppPinAuthRoute extends _i35.PageRouteInfo<AppPinAuthRouteArgs> {
   AppPinAuthRoute({
-    _i37.AppPinType appPinType = _i37.AppPinType.auth,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    _i38.AppPinType appPinType = _i38.AppPinType.auth,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          AppPinAuthRoute.name,
          args: AppPinAuthRouteArgs(appPinType: appPinType, key: key),
@@ -199,7 +202,7 @@ class AppPinAuthRoute extends _i34.PageRouteInfo<AppPinAuthRouteArgs> {
 
   static const String name = 'AppPinAuthRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<AppPinAuthRouteArgs>(
@@ -211,11 +214,11 @@ class AppPinAuthRoute extends _i34.PageRouteInfo<AppPinAuthRouteArgs> {
 }
 
 class AppPinAuthRouteArgs {
-  const AppPinAuthRouteArgs({this.appPinType = _i37.AppPinType.auth, this.key});
+  const AppPinAuthRouteArgs({this.appPinType = _i38.AppPinType.auth, this.key});
 
-  final _i37.AppPinType appPinType;
+  final _i38.AppPinType appPinType;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -235,13 +238,13 @@ class AppPinAuthRouteArgs {
 
 /// generated route for
 /// [_i5.AppPinChangeWrapper]
-class AppPinChangeRoute extends _i34.PageRouteInfo<void> {
-  const AppPinChangeRoute({List<_i34.PageRouteInfo>? children})
+class AppPinChangeRoute extends _i35.PageRouteInfo<void> {
+  const AppPinChangeRoute({List<_i35.PageRouteInfo>? children})
     : super(AppPinChangeRoute.name, initialChildren: children);
 
   static const String name = 'AppPinChangeRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       return const _i5.AppPinChangeWrapper();
@@ -251,15 +254,15 @@ class AppPinChangeRoute extends _i34.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i6.AppPinSetUpPage]
-class AppPinSetUpRoute extends _i34.PageRouteInfo<AppPinSetUpRouteArgs> {
+class AppPinSetUpRoute extends _i35.PageRouteInfo<AppPinSetUpRouteArgs> {
   AppPinSetUpRoute({
-    _i38.AppMasterKeyType? appMasterKeyType,
-    _i37.AppPinType appPinType = _i37.AppPinType.setUp,
-    _i39.MnemonicModel? mnemonicModel,
-    _i40.PinpadKeyboardState initPinpadKeyboardState =
-        _i40.PinpadKeyboardState.initPinpadKeyboardState,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    _i39.AppMasterKeyType? appMasterKeyType,
+    _i38.AppPinType appPinType = _i38.AppPinType.setUp,
+    _i40.MnemonicModel? mnemonicModel,
+    _i41.PinpadKeyboardState initPinpadKeyboardState =
+        _i41.PinpadKeyboardState.initPinpadKeyboardState,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          AppPinSetUpRoute.name,
          args: AppPinSetUpRouteArgs(
@@ -274,7 +277,7 @@ class AppPinSetUpRoute extends _i34.PageRouteInfo<AppPinSetUpRouteArgs> {
 
   static const String name = 'AppPinSetUpRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<AppPinSetUpRouteArgs>(
@@ -294,22 +297,22 @@ class AppPinSetUpRoute extends _i34.PageRouteInfo<AppPinSetUpRouteArgs> {
 class AppPinSetUpRouteArgs {
   const AppPinSetUpRouteArgs({
     this.appMasterKeyType,
-    this.appPinType = _i37.AppPinType.setUp,
+    this.appPinType = _i38.AppPinType.setUp,
     this.mnemonicModel,
     this.initPinpadKeyboardState =
-        _i40.PinpadKeyboardState.initPinpadKeyboardState,
+        _i41.PinpadKeyboardState.initPinpadKeyboardState,
     this.key,
   });
 
-  final _i38.AppMasterKeyType? appMasterKeyType;
+  final _i39.AppMasterKeyType? appMasterKeyType;
 
-  final _i37.AppPinType appPinType;
+  final _i38.AppPinType appPinType;
 
-  final _i39.MnemonicModel? mnemonicModel;
+  final _i40.MnemonicModel? mnemonicModel;
 
-  final _i40.PinpadKeyboardState initPinpadKeyboardState;
+  final _i41.PinpadKeyboardState initPinpadKeyboardState;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -337,80 +340,64 @@ class AppPinSetUpRouteArgs {
 }
 
 /// generated route for
-/// [_i7.AppsPage]
-class AppsRoute extends _i34.PageRouteInfo<void> {
-  const AppsRoute({List<_i34.PageRouteInfo>? children})
-    : super(AppsRoute.name, initialChildren: children);
-
-  static const String name = 'AppsRoute';
-
-  static _i34.PageInfo page = _i34.PageInfo(
-    name,
-    builder: (data) {
-      return const _i7.AppsPage();
-    },
-  );
-}
-
-/// generated route for
-/// [_i8.AutofillSaveEntryPage]
-class AutofillSaveEntryRoute extends _i34.PageRouteInfo<void> {
-  const AutofillSaveEntryRoute({List<_i34.PageRouteInfo>? children})
+/// [_i7.AutofillSaveEntryPage]
+class AutofillSaveEntryRoute extends _i35.PageRouteInfo<void> {
+  const AutofillSaveEntryRoute({List<_i35.PageRouteInfo>? children})
     : super(AutofillSaveEntryRoute.name, initialChildren: children);
 
   static const String name = 'AutofillSaveEntryRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i8.AutofillSaveEntryPage();
+      return const _i7.AutofillSaveEntryPage();
     },
   );
 }
 
 /// generated route for
-/// [_i9.BottomNavigationWrapper]
-class BottomNavigationRoute extends _i34.PageRouteInfo<void> {
-  const BottomNavigationRoute({List<_i34.PageRouteInfo>? children})
+/// [_i8.BottomNavigationWrapper]
+class BottomNavigationRoute extends _i35.PageRouteInfo<void> {
+  const BottomNavigationRoute({List<_i35.PageRouteInfo>? children})
     : super(BottomNavigationRoute.name, initialChildren: children);
 
   static const String name = 'BottomNavigationRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i9.BottomNavigationWrapper();
+      return const _i8.BottomNavigationWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i10.EntriesSectionWrapper]
-class EntriesSectionWrapperRoute extends _i34.PageRouteInfo<void> {
-  const EntriesSectionWrapperRoute({List<_i34.PageRouteInfo>? children})
+/// [_i9.EntriesSectionWrapper]
+class EntriesSectionWrapperRoute extends _i35.PageRouteInfo<void> {
+  const EntriesSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
     : super(EntriesSectionWrapperRoute.name, initialChildren: children);
 
   static const String name = 'EntriesSectionWrapperRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i10.EntriesSectionWrapper();
+      return const _i9.EntriesSectionWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i11.EntryCreateEditPage]
+/// [_i10.EntryCreateEditPage]
 class EntryCreateEditRoute
-    extends _i34.PageRouteInfo<EntryCreateEditRouteArgs> {
+    extends _i35.PageRouteInfo<EntryCreateEditRouteArgs> {
   EntryCreateEditRoute({
-    required _i41.EntryPageType entryPageType,
-    required _i42.FilesystemPath parentFilesystemPath,
-    _i43.EntryModel? entryModel,
+    required _i42.EntryPageType entryPageType,
+    required _i43.FilesystemPath parentFilesystemPath,
+    _i44.EntryModel? entryModel,
     bool? obscurePasswordBool = true,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          EntryCreateEditRoute.name,
          args: EntryCreateEditRouteArgs(
@@ -425,11 +412,11 @@ class EntryCreateEditRoute
 
   static const String name = 'EntryCreateEditRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<EntryCreateEditRouteArgs>();
-      return _i11.EntryCreateEditPage(
+      return _i10.EntryCreateEditPage(
         entryPageType: args.entryPageType,
         parentFilesystemPath: args.parentFilesystemPath,
         entryModel: args.entryModel,
@@ -449,15 +436,15 @@ class EntryCreateEditRouteArgs {
     this.key,
   });
 
-  final _i41.EntryPageType entryPageType;
+  final _i42.EntryPageType entryPageType;
 
-  final _i42.FilesystemPath parentFilesystemPath;
+  final _i43.FilesystemPath parentFilesystemPath;
 
-  final _i43.EntryModel? entryModel;
+  final _i44.EntryModel? entryModel;
 
   final bool? obscurePasswordBool;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -485,12 +472,12 @@ class EntryCreateEditRouteArgs {
 }
 
 /// generated route for
-/// [_i12.EntryDetailsPage]
-class EntryDetailsRoute extends _i34.PageRouteInfo<EntryDetailsRouteArgs> {
+/// [_i11.EntryDetailsPage]
+class EntryDetailsRoute extends _i35.PageRouteInfo<EntryDetailsRouteArgs> {
   EntryDetailsRoute({
-    required _i43.EntryModel entryModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i44.EntryModel entryModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          EntryDetailsRoute.name,
          args: EntryDetailsRouteArgs(entryModel: entryModel, key: key),
@@ -499,11 +486,11 @@ class EntryDetailsRoute extends _i34.PageRouteInfo<EntryDetailsRouteArgs> {
 
   static const String name = 'EntryDetailsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<EntryDetailsRouteArgs>();
-      return _i12.EntryDetailsPage(entryModel: args.entryModel, key: args.key);
+      return _i11.EntryDetailsPage(entryModel: args.entryModel, key: args.key);
     },
   );
 }
@@ -511,9 +498,9 @@ class EntryDetailsRoute extends _i34.PageRouteInfo<EntryDetailsRouteArgs> {
 class EntryDetailsRouteArgs {
   const EntryDetailsRouteArgs({required this.entryModel, this.key});
 
-  final _i43.EntryModel entryModel;
+  final _i44.EntryModel entryModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -532,30 +519,30 @@ class EntryDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i13.EntryListPage]
-class EntryListRoute extends _i34.PageRouteInfo<void> {
-  const EntryListRoute({List<_i34.PageRouteInfo>? children})
+/// [_i12.EntryListPage]
+class EntryListRoute extends _i35.PageRouteInfo<void> {
+  const EntryListRoute({List<_i35.PageRouteInfo>? children})
     : super(EntryListRoute.name, initialChildren: children);
 
   static const String name = 'EntryListRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i13.EntryListPage();
+      return const _i12.EntryListPage();
     },
   );
 }
 
 /// generated route for
-/// [_i14.EthereumTransactionDetailsPage]
+/// [_i13.EthereumTransactionDetailsPage]
 class EthereumTransactionDetailsRoute
-    extends _i34.PageRouteInfo<EthereumTransactionDetailsRouteArgs> {
+    extends _i35.PageRouteInfo<EthereumTransactionDetailsRouteArgs> {
   EthereumTransactionDetailsRoute({
-    required _i44.EthereumTransactionModel ethereumTransactionModel,
-    required _i45.NetworkTemplateModel networkTemplateModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i45.EthereumTransactionModel ethereumTransactionModel,
+    required _i46.NetworkTemplateModel networkTemplateModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          EthereumTransactionDetailsRoute.name,
          args: EthereumTransactionDetailsRouteArgs(
@@ -568,11 +555,11 @@ class EthereumTransactionDetailsRoute
 
   static const String name = 'EthereumTransactionDetailsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<EthereumTransactionDetailsRouteArgs>();
-      return _i14.EthereumTransactionDetailsPage(
+      return _i13.EthereumTransactionDetailsPage(
         ethereumTransactionModel: args.ethereumTransactionModel,
         networkTemplateModel: args.networkTemplateModel,
         key: args.key,
@@ -588,11 +575,11 @@ class EthereumTransactionDetailsRouteArgs {
     this.key,
   });
 
-  final _i44.EthereumTransactionModel ethereumTransactionModel;
+  final _i45.EthereumTransactionModel ethereumTransactionModel;
 
-  final _i45.NetworkTemplateModel networkTemplateModel;
+  final _i46.NetworkTemplateModel networkTemplateModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -616,14 +603,14 @@ class EthereumTransactionDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i15.NetworkListPage]
-class NetworkListRoute extends _i34.PageRouteInfo<NetworkListRouteArgs> {
+/// [_i14.NetworkListPage]
+class NetworkListRoute extends _i35.PageRouteInfo<NetworkListRouteArgs> {
   NetworkListRoute({
     required String name,
-    required _i46.VaultModel vaultModel,
-    required _i42.FilesystemPath filesystemPath,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i47.VaultModel vaultModel,
+    required _i43.FilesystemPath filesystemPath,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          NetworkListRoute.name,
          args: NetworkListRouteArgs(
@@ -637,11 +624,11 @@ class NetworkListRoute extends _i34.PageRouteInfo<NetworkListRouteArgs> {
 
   static const String name = 'NetworkListRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<NetworkListRouteArgs>();
-      return _i15.NetworkListPage(
+      return _i14.NetworkListPage(
         name: args.name,
         vaultModel: args.vaultModel,
         filesystemPath: args.filesystemPath,
@@ -661,11 +648,11 @@ class NetworkListRouteArgs {
 
   final String name;
 
-  final _i46.VaultModel vaultModel;
+  final _i47.VaultModel vaultModel;
 
-  final _i42.FilesystemPath filesystemPath;
+  final _i43.FilesystemPath filesystemPath;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -691,45 +678,77 @@ class NetworkListRouteArgs {
 }
 
 /// generated route for
-/// [_i16.PrivacyPolicyPage]
-class PrivacyPolicyRoute extends _i34.PageRouteInfo<void> {
-  const PrivacyPolicyRoute({List<_i34.PageRouteInfo>? children})
+/// [_i15.PasskeyCreatePage]
+class PasskeyCreateRoute extends _i35.PageRouteInfo<void> {
+  const PasskeyCreateRoute({List<_i35.PageRouteInfo>? children})
+    : super(PasskeyCreateRoute.name, initialChildren: children);
+
+  static const String name = 'PasskeyCreateRoute';
+
+  static _i35.PageInfo page = _i35.PageInfo(
+    name,
+    builder: (data) {
+      return const _i15.PasskeyCreatePage();
+    },
+  );
+}
+
+/// generated route for
+/// [_i16.PasskeyListPage]
+class PasskeyListRoute extends _i35.PageRouteInfo<void> {
+  const PasskeyListRoute({List<_i35.PageRouteInfo>? children})
+    : super(PasskeyListRoute.name, initialChildren: children);
+
+  static const String name = 'PasskeyListRoute';
+
+  static _i35.PageInfo page = _i35.PageInfo(
+    name,
+    builder: (data) {
+      return const _i16.PasskeyListPage();
+    },
+  );
+}
+
+/// generated route for
+/// [_i17.PrivacyPolicyPage]
+class PrivacyPolicyRoute extends _i35.PageRouteInfo<void> {
+  const PrivacyPolicyRoute({List<_i35.PageRouteInfo>? children})
     : super(PrivacyPolicyRoute.name, initialChildren: children);
 
   static const String name = 'PrivacyPolicyRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i16.PrivacyPolicyPage();
+      return const _i17.PrivacyPolicyPage();
     },
   );
 }
 
 /// generated route for
-/// [_i17.ReadOnlyEntriesSectionWrapper]
-class ReadOnlyEntriesSectionWrapperRoute extends _i34.PageRouteInfo<void> {
-  const ReadOnlyEntriesSectionWrapperRoute({List<_i34.PageRouteInfo>? children})
+/// [_i18.ReadOnlyEntriesSectionWrapper]
+class ReadOnlyEntriesSectionWrapperRoute extends _i35.PageRouteInfo<void> {
+  const ReadOnlyEntriesSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
     : super(ReadOnlyEntriesSectionWrapperRoute.name, initialChildren: children);
 
   static const String name = 'ReadOnlyEntriesSectionWrapperRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i17.ReadOnlyEntriesSectionWrapper();
+      return const _i18.ReadOnlyEntriesSectionWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i18.ReadOnlyEntryDetailsPage]
+/// [_i19.ReadOnlyEntryDetailsPage]
 class ReadOnlyEntryDetailsRoute
-    extends _i34.PageRouteInfo<ReadOnlyEntryDetailsRouteArgs> {
+    extends _i35.PageRouteInfo<ReadOnlyEntryDetailsRouteArgs> {
   ReadOnlyEntryDetailsRoute({
-    required _i43.EntryModel entryModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i44.EntryModel entryModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          ReadOnlyEntryDetailsRoute.name,
          args: ReadOnlyEntryDetailsRouteArgs(entryModel: entryModel, key: key),
@@ -738,11 +757,11 @@ class ReadOnlyEntryDetailsRoute
 
   static const String name = 'ReadOnlyEntryDetailsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<ReadOnlyEntryDetailsRouteArgs>();
-      return _i18.ReadOnlyEntryDetailsPage(
+      return _i19.ReadOnlyEntryDetailsPage(
         entryModel: args.entryModel,
         key: args.key,
       );
@@ -753,9 +772,9 @@ class ReadOnlyEntryDetailsRoute
 class ReadOnlyEntryDetailsRouteArgs {
   const ReadOnlyEntryDetailsRouteArgs({required this.entryModel, this.key});
 
-  final _i43.EntryModel entryModel;
+  final _i44.EntryModel entryModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -774,46 +793,46 @@ class ReadOnlyEntryDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i19.ReadOnlyEntryListPage]
-class ReadOnlyEntryListRoute extends _i34.PageRouteInfo<void> {
-  const ReadOnlyEntryListRoute({List<_i34.PageRouteInfo>? children})
+/// [_i20.ReadOnlyEntryListPage]
+class ReadOnlyEntryListRoute extends _i35.PageRouteInfo<void> {
+  const ReadOnlyEntryListRoute({List<_i35.PageRouteInfo>? children})
     : super(ReadOnlyEntryListRoute.name, initialChildren: children);
 
   static const String name = 'ReadOnlyEntryListRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i19.ReadOnlyEntryListPage();
+      return const _i20.ReadOnlyEntryListPage();
     },
   );
 }
 
 /// generated route for
-/// [_i20.SettingsPage]
-class SettingsRoute extends _i34.PageRouteInfo<void> {
-  const SettingsRoute({List<_i34.PageRouteInfo>? children})
+/// [_i21.SettingsPage]
+class SettingsRoute extends _i35.PageRouteInfo<void> {
+  const SettingsRoute({List<_i35.PageRouteInfo>? children})
     : super(SettingsRoute.name, initialChildren: children);
 
   static const String name = 'SettingsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i20.SettingsPage();
+      return const _i21.SettingsPage();
     },
   );
 }
 
 /// generated route for
-/// [_i21.SolanaTransactionDetailsPage]
+/// [_i22.SolanaTransactionDetailsPage]
 class SolanaTransactionDetailsRoute
-    extends _i34.PageRouteInfo<SolanaTransactionDetailsRouteArgs> {
+    extends _i35.PageRouteInfo<SolanaTransactionDetailsRouteArgs> {
   SolanaTransactionDetailsRoute({
-    required _i47.SolanaTransactionModel solanaTransactionModel,
-    required _i45.NetworkTemplateModel networkTemplateModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i48.SolanaTransactionModel solanaTransactionModel,
+    required _i46.NetworkTemplateModel networkTemplateModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          SolanaTransactionDetailsRoute.name,
          args: SolanaTransactionDetailsRouteArgs(
@@ -826,11 +845,11 @@ class SolanaTransactionDetailsRoute
 
   static const String name = 'SolanaTransactionDetailsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<SolanaTransactionDetailsRouteArgs>();
-      return _i21.SolanaTransactionDetailsPage(
+      return _i22.SolanaTransactionDetailsPage(
         solanaTransactionModel: args.solanaTransactionModel,
         networkTemplateModel: args.networkTemplateModel,
         key: args.key,
@@ -846,11 +865,11 @@ class SolanaTransactionDetailsRouteArgs {
     this.key,
   });
 
-  final _i47.SolanaTransactionModel solanaTransactionModel;
+  final _i48.SolanaTransactionModel solanaTransactionModel;
 
-  final _i45.NetworkTemplateModel networkTemplateModel;
+  final _i46.NetworkTemplateModel networkTemplateModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -874,28 +893,28 @@ class SolanaTransactionDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i22.SplashPage]
-class SplashRoute extends _i34.PageRouteInfo<void> {
-  const SplashRoute({List<_i34.PageRouteInfo>? children})
+/// [_i23.SplashPage]
+class SplashRoute extends _i35.PageRouteInfo<void> {
+  const SplashRoute({List<_i35.PageRouteInfo>? children})
     : super(SplashRoute.name, initialChildren: children);
 
   static const String name = 'SplashRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i22.SplashPage();
+      return const _i23.SplashPage();
     },
   );
 }
 
 /// generated route for
-/// [_i23.VaultCreatePage]
-class VaultCreateRoute extends _i34.PageRouteInfo<VaultCreateRouteArgs> {
+/// [_i24.VaultCreatePage]
+class VaultCreateRoute extends _i35.PageRouteInfo<VaultCreateRouteArgs> {
   VaultCreateRoute({
-    required _i42.FilesystemPath parentFilesystemPath,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i43.FilesystemPath parentFilesystemPath,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          VaultCreateRoute.name,
          args: VaultCreateRouteArgs(
@@ -907,11 +926,11 @@ class VaultCreateRoute extends _i34.PageRouteInfo<VaultCreateRouteArgs> {
 
   static const String name = 'VaultCreateRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<VaultCreateRouteArgs>();
-      return _i23.VaultCreatePage(
+      return _i24.VaultCreatePage(
         parentFilesystemPath: args.parentFilesystemPath,
         key: args.key,
       );
@@ -922,9 +941,9 @@ class VaultCreateRoute extends _i34.PageRouteInfo<VaultCreateRouteArgs> {
 class VaultCreateRouteArgs {
   const VaultCreateRouteArgs({required this.parentFilesystemPath, this.key});
 
-  final _i42.FilesystemPath parentFilesystemPath;
+  final _i43.FilesystemPath parentFilesystemPath;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -944,28 +963,28 @@ class VaultCreateRouteArgs {
 }
 
 /// generated route for
-/// [_i24.VaultCreateRecoverWrapper]
-class VaultCreateRecoverRoute extends _i34.PageRouteInfo<void> {
-  const VaultCreateRecoverRoute({List<_i34.PageRouteInfo>? children})
+/// [_i25.VaultCreateRecoverWrapper]
+class VaultCreateRecoverRoute extends _i35.PageRouteInfo<void> {
+  const VaultCreateRecoverRoute({List<_i35.PageRouteInfo>? children})
     : super(VaultCreateRecoverRoute.name, initialChildren: children);
 
   static const String name = 'VaultCreateRecoverRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i24.VaultCreateRecoverWrapper();
+      return const _i25.VaultCreateRecoverWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i25.VaultInitPage]
-class VaultInitRoute extends _i34.PageRouteInfo<VaultInitRouteArgs> {
+/// [_i26.VaultInitPage]
+class VaultInitRoute extends _i35.PageRouteInfo<VaultInitRouteArgs> {
   VaultInitRoute({
-    required _i42.FilesystemPath parentFilesystemPath,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i43.FilesystemPath parentFilesystemPath,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          VaultInitRoute.name,
          args: VaultInitRouteArgs(
@@ -977,11 +996,11 @@ class VaultInitRoute extends _i34.PageRouteInfo<VaultInitRouteArgs> {
 
   static const String name = 'VaultInitRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<VaultInitRouteArgs>();
-      return _i25.VaultInitPage(
+      return _i26.VaultInitPage(
         parentFilesystemPath: args.parentFilesystemPath,
         key: args.key,
       );
@@ -992,9 +1011,9 @@ class VaultInitRoute extends _i34.PageRouteInfo<VaultInitRouteArgs> {
 class VaultInitRouteArgs {
   const VaultInitRouteArgs({required this.parentFilesystemPath, this.key});
 
-  final _i42.FilesystemPath parentFilesystemPath;
+  final _i43.FilesystemPath parentFilesystemPath;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -1014,28 +1033,28 @@ class VaultInitRouteArgs {
 }
 
 /// generated route for
-/// [_i26.VaultListPage]
-class VaultListRoute extends _i34.PageRouteInfo<void> {
-  const VaultListRoute({List<_i34.PageRouteInfo>? children})
+/// [_i27.VaultListPage]
+class VaultListRoute extends _i35.PageRouteInfo<void> {
+  const VaultListRoute({List<_i35.PageRouteInfo>? children})
     : super(VaultListRoute.name, initialChildren: children);
 
   static const String name = 'VaultListRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i26.VaultListPage();
+      return const _i27.VaultListPage();
     },
   );
 }
 
 /// generated route for
-/// [_i27.VaultRecoverPage]
-class VaultRecoverRoute extends _i34.PageRouteInfo<VaultRecoverRouteArgs> {
+/// [_i28.VaultRecoverPage]
+class VaultRecoverRoute extends _i35.PageRouteInfo<VaultRecoverRouteArgs> {
   VaultRecoverRoute({
-    required _i42.FilesystemPath parentFilesystemPath,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i43.FilesystemPath parentFilesystemPath,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          VaultRecoverRoute.name,
          args: VaultRecoverRouteArgs(
@@ -1047,11 +1066,11 @@ class VaultRecoverRoute extends _i34.PageRouteInfo<VaultRecoverRouteArgs> {
 
   static const String name = 'VaultRecoverRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<VaultRecoverRouteArgs>();
-      return _i27.VaultRecoverPage(
+      return _i28.VaultRecoverPage(
         parentFilesystemPath: args.parentFilesystemPath,
         key: args.key,
       );
@@ -1062,9 +1081,9 @@ class VaultRecoverRoute extends _i34.PageRouteInfo<VaultRecoverRouteArgs> {
 class VaultRecoverRouteArgs {
   const VaultRecoverRouteArgs({required this.parentFilesystemPath, this.key});
 
-  final _i42.FilesystemPath parentFilesystemPath;
+  final _i43.FilesystemPath parentFilesystemPath;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -1084,30 +1103,14 @@ class VaultRecoverRouteArgs {
 }
 
 /// generated route for
-/// [_i28.VaultsSectionWrapper]
-class SettingsSectionWrapperRoute extends _i34.PageRouteInfo<void> {
-  const SettingsSectionWrapperRoute({List<_i34.PageRouteInfo>? children})
-    : super(SettingsSectionWrapperRoute.name, initialChildren: children);
-
-  static const String name = 'SettingsSectionWrapperRoute';
-
-  static _i34.PageInfo page = _i34.PageInfo(
-    name,
-    builder: (data) {
-      return const _i28.VaultsSectionWrapper();
-    },
-  );
-}
-
-/// generated route for
 /// [_i29.VaultsSectionWrapper]
-class VaultsSectionWrapperRoute extends _i34.PageRouteInfo<void> {
-  const VaultsSectionWrapperRoute({List<_i34.PageRouteInfo>? children})
+class VaultsSectionWrapperRoute extends _i35.PageRouteInfo<void> {
+  const VaultsSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
     : super(VaultsSectionWrapperRoute.name, initialChildren: children);
 
   static const String name = 'VaultsSectionWrapperRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       return const _i29.VaultsSectionWrapper();
@@ -1116,14 +1119,30 @@ class VaultsSectionWrapperRoute extends _i34.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i30.WalletConnectPage]
-class WalletConnectRoute extends _i34.PageRouteInfo<WalletConnectRouteArgs> {
+/// [_i30.VaultsSectionWrapper]
+class SettingsSectionWrapperRoute extends _i35.PageRouteInfo<void> {
+  const SettingsSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
+    : super(SettingsSectionWrapperRoute.name, initialChildren: children);
+
+  static const String name = 'SettingsSectionWrapperRoute';
+
+  static _i35.PageInfo page = _i35.PageInfo(
+    name,
+    builder: (data) {
+      return const _i30.VaultsSectionWrapper();
+    },
+  );
+}
+
+/// generated route for
+/// [_i31.WalletConnectPage]
+class WalletConnectRoute extends _i35.PageRouteInfo<WalletConnectRouteArgs> {
   WalletConnectRoute({
-    required _i46.VaultModel vaultModel,
-    required _i48.WalletModel walletModel,
-    required _i45.NetworkTemplateModel networkTemplateModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i47.VaultModel vaultModel,
+    required _i49.WalletModel walletModel,
+    required _i46.NetworkTemplateModel networkTemplateModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          WalletConnectRoute.name,
          args: WalletConnectRouteArgs(
@@ -1137,11 +1156,11 @@ class WalletConnectRoute extends _i34.PageRouteInfo<WalletConnectRouteArgs> {
 
   static const String name = 'WalletConnectRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<WalletConnectRouteArgs>();
-      return _i30.WalletConnectPage(
+      return _i31.WalletConnectPage(
         vaultModel: args.vaultModel,
         walletModel: args.walletModel,
         networkTemplateModel: args.networkTemplateModel,
@@ -1159,13 +1178,13 @@ class WalletConnectRouteArgs {
     this.key,
   });
 
-  final _i46.VaultModel vaultModel;
+  final _i47.VaultModel vaultModel;
 
-  final _i48.WalletModel walletModel;
+  final _i49.WalletModel walletModel;
 
-  final _i45.NetworkTemplateModel networkTemplateModel;
+  final _i46.NetworkTemplateModel networkTemplateModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -1191,14 +1210,14 @@ class WalletConnectRouteArgs {
 }
 
 /// generated route for
-/// [_i31.WalletCreatePage]
-class WalletCreateRoute extends _i34.PageRouteInfo<WalletCreateRouteArgs> {
+/// [_i32.WalletCreatePage]
+class WalletCreateRoute extends _i35.PageRouteInfo<WalletCreateRouteArgs> {
   WalletCreateRoute({
-    required _i49.NetworkGroupModel networkGroupModel,
-    required _i42.FilesystemPath parentFilesystemPath,
-    required _i46.VaultModel vaultModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i50.NetworkGroupModel networkGroupModel,
+    required _i43.FilesystemPath parentFilesystemPath,
+    required _i47.VaultModel vaultModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          WalletCreateRoute.name,
          args: WalletCreateRouteArgs(
@@ -1212,11 +1231,11 @@ class WalletCreateRoute extends _i34.PageRouteInfo<WalletCreateRouteArgs> {
 
   static const String name = 'WalletCreateRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<WalletCreateRouteArgs>();
-      return _i31.WalletCreatePage(
+      return _i32.WalletCreatePage(
         networkGroupModel: args.networkGroupModel,
         parentFilesystemPath: args.parentFilesystemPath,
         vaultModel: args.vaultModel,
@@ -1234,13 +1253,13 @@ class WalletCreateRouteArgs {
     this.key,
   });
 
-  final _i49.NetworkGroupModel networkGroupModel;
+  final _i50.NetworkGroupModel networkGroupModel;
 
-  final _i42.FilesystemPath parentFilesystemPath;
+  final _i43.FilesystemPath parentFilesystemPath;
 
-  final _i46.VaultModel vaultModel;
+  final _i47.VaultModel vaultModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -1266,15 +1285,15 @@ class WalletCreateRouteArgs {
 }
 
 /// generated route for
-/// [_i32.WalletDetailsPage]
-class WalletDetailsRoute extends _i34.PageRouteInfo<WalletDetailsRouteArgs> {
+/// [_i33.WalletDetailsPage]
+class WalletDetailsRoute extends _i35.PageRouteInfo<WalletDetailsRouteArgs> {
   WalletDetailsRoute({
-    required _i46.VaultModel vaultModel,
-    required _i49.NetworkGroupModel networkGroupModel,
-    required _i48.WalletModel walletModel,
-    required _i50.WalletDetailsPageCubit walletDetailsPageCubit,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i47.VaultModel vaultModel,
+    required _i50.NetworkGroupModel networkGroupModel,
+    required _i49.WalletModel walletModel,
+    required _i51.WalletDetailsPageCubit walletDetailsPageCubit,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          WalletDetailsRoute.name,
          args: WalletDetailsRouteArgs(
@@ -1289,11 +1308,11 @@ class WalletDetailsRoute extends _i34.PageRouteInfo<WalletDetailsRouteArgs> {
 
   static const String name = 'WalletDetailsRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<WalletDetailsRouteArgs>();
-      return _i32.WalletDetailsPage(
+      return _i33.WalletDetailsPage(
         vaultModel: args.vaultModel,
         networkGroupModel: args.networkGroupModel,
         walletModel: args.walletModel,
@@ -1313,15 +1332,15 @@ class WalletDetailsRouteArgs {
     this.key,
   });
 
-  final _i46.VaultModel vaultModel;
+  final _i47.VaultModel vaultModel;
 
-  final _i49.NetworkGroupModel networkGroupModel;
+  final _i50.NetworkGroupModel networkGroupModel;
 
-  final _i48.WalletModel walletModel;
+  final _i49.WalletModel walletModel;
 
-  final _i50.WalletDetailsPageCubit walletDetailsPageCubit;
+  final _i51.WalletDetailsPageCubit walletDetailsPageCubit;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {
@@ -1349,15 +1368,15 @@ class WalletDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i33.WalletListPage]
-class WalletListRoute extends _i34.PageRouteInfo<WalletListRouteArgs> {
+/// [_i34.WalletListPage]
+class WalletListRoute extends _i35.PageRouteInfo<WalletListRouteArgs> {
   WalletListRoute({
     required String name,
-    required _i46.VaultModel vaultModel,
-    required _i42.FilesystemPath filesystemPath,
-    required _i49.NetworkGroupModel networkGroupModel,
-    _i36.Key? key,
-    List<_i34.PageRouteInfo>? children,
+    required _i47.VaultModel vaultModel,
+    required _i43.FilesystemPath filesystemPath,
+    required _i50.NetworkGroupModel networkGroupModel,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
   }) : super(
          WalletListRoute.name,
          args: WalletListRouteArgs(
@@ -1372,11 +1391,11 @@ class WalletListRoute extends _i34.PageRouteInfo<WalletListRouteArgs> {
 
   static const String name = 'WalletListRoute';
 
-  static _i34.PageInfo page = _i34.PageInfo(
+  static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<WalletListRouteArgs>();
-      return _i33.WalletListPage(
+      return _i34.WalletListPage(
         name: args.name,
         vaultModel: args.vaultModel,
         filesystemPath: args.filesystemPath,
@@ -1398,13 +1417,13 @@ class WalletListRouteArgs {
 
   final String name;
 
-  final _i46.VaultModel vaultModel;
+  final _i47.VaultModel vaultModel;
 
-  final _i42.FilesystemPath filesystemPath;
+  final _i43.FilesystemPath filesystemPath;
 
-  final _i49.NetworkGroupModel networkGroupModel;
+  final _i50.NetworkGroupModel networkGroupModel;
 
-  final _i36.Key? key;
+  final _i37.Key? key;
 
   @override
   String toString() {

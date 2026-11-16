@@ -27,7 +27,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
       routes: const <PageRouteInfo>[
         EntriesSectionWrapperRoute(),
         VaultsSectionWrapperRoute(),
-        AppsRoute(),
+        PasskeyListRoute(),
         SettingsRoute(),
       ],
       builder: (BuildContext context, Widget child) {
@@ -61,7 +61,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
                             const CustomBottomNavigationBarScanIcon(),
                             CustomBottomNavigationBarItem(
                               selectedBool: tabsRouter.activeIndex == 2,
-                              assetIconData: AppIcons.bottom_navigation_apps,
+                              assetIconData: AppIcons.placeholder_passkey,
                               onTap: () => tabsRouter.setActiveIndex(2),
                             ),
                             CustomBottomNavigationBarItem(
