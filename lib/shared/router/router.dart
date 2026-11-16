@@ -74,7 +74,7 @@ class AppRouter extends RootStackRouter {
               AutoRoute(page: EntryDetailsRoute.page),
             ],
           ),
-          AutoRoute(page: AppsRoute.page),
+          AutoRoute(page: PasskeyListRoute.page),
           AutoRoute(
             page: SettingsSectionWrapperRoute.page,
             children: <AutoRoute>[
