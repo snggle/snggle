@@ -1,6 +1,5 @@
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
-import 'package:snggle/config/app_colors.dart';
 
 class ContextTooltipWrapper extends StatelessWidget {
   final Widget child;
@@ -20,15 +19,18 @@ class ContextTooltipWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPopupMenu(
-      controller: controller,
-      menuBuilder: () => content,
-      pressType: pressType,
-      barrierColor: Colors.transparent,
-      arrowColor: AppColors.middleGrey,
-      enablePassEvent: false,
-      verticalMargin: verticalMargin,
-      child: child,
-    );
-  }
+    // if (const bool.fromEnvironment('DISABLE_CONTEXT_TOOLTIP')) {
+      return child;
+    }
+  //   return CustomPopupMenu(
+  //     controller: controller,
+  //     menuBuilder: () => content,
+  //     pressType: pressType,
+  //     barrierColor: Colors.transparent,
+  //     arrowColor: AppColors.middleGrey,
+  //     enablePassEvent: false,
+  //     verticalMargin: verticalMargin,
+  //     child: child,
+  //   );
+  // }
 }
