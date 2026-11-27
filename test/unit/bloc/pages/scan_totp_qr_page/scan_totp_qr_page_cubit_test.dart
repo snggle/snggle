@@ -159,4 +159,54 @@ void main() {
       expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
     });
   });
+
+  group('Test of ScanTotpQRPageCubit process (scanning supported TOTP QR with invalid secret)', () {
+    setUpAll(() {
+      actualReadTotpDataExceptionType = null;
+
+      actualScanTotpQRPageCubit = ScanTotpQRPageCubit(
+        onError: (ReadTotpDataExceptionType type) {
+          actualReadTotpDataExceptionType = type;
+        },
+      );
+    });
+
+    test('Should [return ScanTotpQRPageState] with initial values', () {
+      // Act
+      ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
+
+      // Assert
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState();
+
+      expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
+      expect(actualReadTotpDataExceptionType, null);
+      expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
+    });
+
+    test('Should [return ScanTotpQRPageState] with invalid secret', () {
+      // Act
+      actualScanTotpQRPageCubit.processQR('otpauth://totp/Example:user@example.com?secret=0000');
+      ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
+
+      // Assert
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(processingQRBool: true, secret: '0000');
+
+      expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
+      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.unsupported);
+      expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
+    });
+
+    test('Should [return ScanTotpQRPageState] with reset values', () {
+      // Act
+      actualScanTotpQRPageCubit.reset();
+      ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
+
+      // Assert
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState();
+
+      expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
+      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.unsupported);
+      expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
+    });
+  });
 }
