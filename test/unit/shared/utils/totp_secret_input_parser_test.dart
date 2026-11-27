@@ -165,4 +165,110 @@ void main() {
       );
     });
   });
+
+  group('Tests of TotpSecretInputParser.isValidTotpSecret()', () {
+    test('Should [return TRUE] for a given [UPPERCASE Base32] [WITH padding]', () {
+      // Arrange
+      String actualTotpSecret = 'ONXGOZ3MMU======';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = true;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return TRUE] for a given [LOWERCASE Base32] [WITHOUT padding]', () {
+      // Arrange
+      String actualTotpSecret = 'onxgoz3mmu';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = true;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return TRUE] for a given [EMPTY Base32]', () {
+      // Arrange
+      String actualTotpSecret = '';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return FALSE] for a given [Base32 with ILLEGAL CHARACTER]', () {
+      // Arrange
+      String actualTotpSecret = 'MZXW6YTBO1======';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return FALSE] for a given [Base32 with INVALID PADDING]', () {
+      // Arrange
+      String actualTotpSecret = 'ONXGOZ3MMU=====A';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return FALSE] if [non-ASCII character uppercases to a Base32 letter]', () {
+      // Arrange
+      String actualTotpSecret = '\u017FA======';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return FALSE] if [padded data length is not a multiple of eight]', () {
+      // Arrange
+      String actualTotpSecret = 'MY=====';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+
+    test('Should [return FALSE] if [padding count is invalid for the data length]', () {
+      // Arrange
+      String actualTotpSecret = 'MZX=====';
+
+      // Act
+      bool actualValidBool = TotpSecretInputParser.isValidTotpSecret(actualTotpSecret);
+
+      // Assert
+      bool expectedValidBool = false;
+
+      expect(actualValidBool, expectedValidBool);
+    });
+  });
 }

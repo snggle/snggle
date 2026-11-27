@@ -90,7 +90,10 @@ class EntryForm extends StatelessWidget {
           ),
           suffixWidgetConstraints: const BoxConstraints(minWidth: 34, minHeight: 34),
         ),
-        if (totpSectionExistsBool) totpSectionWidget!,
+        if (totpSectionExistsBool) ...<Widget>[
+          const SizedBox(height: 12),
+          totpSectionWidget!,
+        ],
       ],
     );
   }
