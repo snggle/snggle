@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/entities/settings_entity/settings_entity.dart';
 import 'package:snggle/infra/repositories/settings_repository.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
 import 'package:snggle/shared/models/password_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 
 import '../../../utils/database_mock.dart';
 import '../../../utils/test_database.dart';
@@ -137,7 +137,7 @@ void main() {
 
       // Act / Assert
       await expectLater(
-            () => actualSettingsRepository.saveSettings((SettingsEntity settingsEntity) {
+        () => actualSettingsRepository.saveSettings((SettingsEntity settingsEntity) {
           settingsEntity.backgroundLogoutMode = BackgroundLogoutMode.off;
           throw expectedException;
         }),
@@ -160,7 +160,7 @@ void main() {
 
       // Act / Assert
       await expectLater(
-            () => actualSettingsRepository.saveSettings((SettingsEntity settingsEntity) {
+        () => actualSettingsRepository.saveSettings((SettingsEntity settingsEntity) {
           settingsEntity
             ..inactivityLogoutEnabledBool = true
             ..backgroundLogoutMode = BackgroundLogoutMode.on

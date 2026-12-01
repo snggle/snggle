@@ -2,9 +2,9 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/settings_service.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
-import 'package:snggle/shared/models/auto_logout_settings/settings_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/settings_model.dart';
 
 part 'auto_logout_state.dart';
 

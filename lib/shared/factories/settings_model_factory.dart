@@ -1,7 +1,7 @@
 import 'package:snggle/infra/entities/settings_entity/settings_entity.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
-import 'package:snggle/shared/models/auto_logout_settings/settings_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/settings_model.dart';
 
 class SettingsModelFactory {
   SettingsModel createFromEntity(SettingsEntity? settingsEntity) {

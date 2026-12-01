@@ -18,15 +18,15 @@ class CustomSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext buildContext) {
     const Duration animationDuration = Duration(milliseconds: 200);
-    final bool disabledBool = valueChanged == null;
+    final bool enabledBool = valueChanged != null;
     final double scale = height / 28;
 
     return Semantics(
       label: semanticLabel,
       toggled: valueBool,
-      enabled: !disabledBool,
+      enabled: enabledBool,
       child: InkWell(
-        onTap: disabledBool ? null : () => valueChanged?.call(!valueBool),
+        onTap: enabledBool ? () => valueChanged?.call(valueBool == false) : null,
         splashFactory: NoSplash.splashFactory,
         customBorder: const StadiumBorder(),
         child: ConstrainedBox(
@@ -35,7 +35,7 @@ class CustomSwitch extends StatelessWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: Opacity(
-              opacity: disabledBool ? 0.5 : 1,
+              opacity: enabledBool ? 1 : 0.5,
               child: AnimatedContainer(
                 duration: animationDuration,
                 curve: Curves.easeInOut,

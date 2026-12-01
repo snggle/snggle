@@ -14,8 +14,8 @@ class TextInputActivityMessenger extends ChangeNotifier implements BinaryMesseng
     'TextInputClient.updateFloatingCursor',
     _autofillMethod,
   };
-  static const JSONMethodCodec _jsonMethodCodec = JSONMethodCodec();
 
+  static const JSONMethodCodec _jsonMethodCodec = JSONMethodCodec();
   final BinaryMessenger _delegateBinaryMessenger;
   int? _clientId;
 

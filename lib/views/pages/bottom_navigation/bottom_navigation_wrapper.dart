@@ -90,7 +90,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
                               onTap: () => tabsRouter.setActiveIndex(2),
                             ),
                             CustomBottomNavigationBarItem(
-                              selectedBool: tabsRouter.activeIndex == 3,
+                              selectedBool: false,
                               assetIconData: AppIcons.bottom_navigation_logout,
                               onTap: _logout,
                             ),
@@ -108,9 +108,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
 
   void showTooltip(Widget tooltip) {
     setState(() {
-      tooltipWidget = SafeArea(
-        child: tooltip,
-      );
+      tooltipWidget = SafeArea(child: tooltip);
     });
   }
 
@@ -126,9 +124,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
     if (mounted == false) {
       return;
     }
-    await context.router.root.replaceAll(
-      <PageRouteInfo>[AppPinAuthRoute()],
-    );
+    await context.router.root.replaceAll(<PageRouteInfo>[AppPinAuthRoute()]);
   }
 
   void _prepareSuccessDialog() {
