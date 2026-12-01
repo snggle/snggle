@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,9 +6,10 @@ import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/app_service.dart';
 import 'package:snggle/shared/controllers/active_wallet_controller.dart';
 import 'package:snggle/shared/controllers/auto_logout_controller.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/controllers/master_key_controller.dart';
 import 'package:snggle/shared/models/password_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 import 'package:snggle/shared/models/wallets/wallet_model.dart';
 import 'package:snggle/shared/router/router.dart';
 import 'package:snggle/shared/router/router.gr.dart';
@@ -83,7 +82,7 @@ void main() {
       addTearDown(testWidgetsFlutterBinding.postTest);
 
       return testWidgetsFlutterBinding.runTest(
-            () async {
+        () async {
           testWidgetsFlutterBinding.reset();
           try {
             await testBody();
@@ -94,7 +93,7 @@ void main() {
             }
           }
         },
-            () {},
+        () {},
         description: description,
       );
     });
@@ -117,10 +116,33 @@ void main() {
     await testWidgetsFlutterBinding.pump();
   }
 
+  Future<void> setBackgroundLogoutMode(BackgroundLogoutMode backgroundLogoutMode) async {
+    await testWidgetsFlutterBinding.runAsync(() => autoLogoutCubit.setBackgroundLogoutMode(backgroundLogoutMode: backgroundLogoutMode));
+    await testWidgetsFlutterBinding.pump();
+  }
+
   Future<void> navigateToAuthenticatedRoute() async {
     await appRouter.replaceAll(<PageRouteInfo>[BottomNavigationRoute()]);
     expect(appRouter.stack, hasLength(1));
     expect(appRouter.stack.single.name, BottomNavigationRoute.name);
+  }
+
+  Future<void> restoreSession() async {
+    globalLocator<MasterKeyController>().setPassword(PasswordModel.fromPlaintext('1111'));
+    activeWalletController.setActiveWallet(walletModel: walletModel);
+    await navigateToAuthenticatedRoute();
+  }
+
+  void hideApp() {
+    testWidgetsFlutterBinding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+  }
+
+  void showApp() {
+    testWidgetsFlutterBinding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   }
 
   Future<void> pumpElapsed(Duration duration) async {
@@ -186,7 +208,7 @@ void main() {
 
       // Act
       initController();
-      await pumpElapsed(const Duration(minutes: 1) - const Duration(seconds: 1));
+      await pumpElapsed(const Duration(seconds: 59));
 
       // Assert
       expectSessionPreserved();
@@ -208,7 +230,7 @@ void main() {
 
       // Act
       initController();
-      await pumpElapsed(const Duration(minutes: 5) - const Duration(seconds: 1));
+      await pumpElapsed(const Duration(minutes: 4, seconds: 59));
 
       // Assert
       expectSessionPreserved();
@@ -345,8 +367,7 @@ void main() {
       expectAppLoggedOut();
 
       // Act
-      activeWalletController.setActiveWallet(walletModel: walletModel);
-      await navigateToAuthenticatedRoute();
+      await restoreSession();
       await pumpElapsed(const Duration(seconds: 59));
 
       // Assert
@@ -354,6 +375,31 @@ void main() {
 
       // Act
       await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [preserve the pending background logout] after user interaction', () async {
+      // Arrange
+      await enableInactivityLogout();
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+      expectSessionPreserved();
+
+      // Act
+      autoLogoutController.handleUserInteraction();
+      await pumpElapsed(const Duration(milliseconds: 499));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
 
       // Assert
       expectAppLoggedOut();
@@ -409,36 +455,6 @@ void main() {
       expectAppLoggedOut();
     });
 
-    controllerTest('Should [cancel the timer] when a locked route is pushed over the authenticated stack', () async {
-      // Arrange
-      await enableInactivityLogout();
-      await navigateToAuthenticatedRoute();
-      initController();
-      await pumpElapsed(const Duration(seconds: 30));
-
-      // Act
-      await appRouter.pushAll(<PageRouteInfo>[const AppMasterKeyRemovedRoute()]);
-      await testWidgetsFlutterBinding.pump();
-      await pumpElapsed(const Duration(minutes: 6));
-
-      // Assert
-      expectSessionPreserved();
-      expect(appRouter.stack.last.name, AppMasterKeyRemovedRoute.name);
-
-      // Act
-      await navigateToAuthenticatedRoute();
-      await pumpElapsed(const Duration(seconds: 59));
-
-      // Assert
-      expectSessionPreserved();
-
-      // Act
-      await pumpElapsed(const Duration(seconds: 1));
-
-      // Assert
-      expectAppLoggedOut();
-    });
-
     controllerTest('Should [cancel the timer] after navigating away from the authenticated stack', () async {
       // Arrange
       await enableInactivityLogout();
@@ -453,6 +469,34 @@ void main() {
       // Assert
       expectSessionPreserved();
       expect(appRouter.stack.single.name, SplashRoute.name);
+    });
+
+    controllerTest('Should [cancel the pending background logout] after leaving the authenticated stack', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+      expectSessionPreserved();
+
+      // Act
+      await appRouter.replaceAll(<PageRouteInfo>[AppPinAuthRoute()]);
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, AppPinAuthRoute.name);
+
+      // Act
+      await navigateToAuthenticatedRoute();
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, BottomNavigationRoute.name);
     });
   });
 
@@ -475,10 +519,7 @@ void main() {
       expectSessionPreserved();
 
       // Act
-      await testWidgetsFlutterBinding.runAsync(() async {
-        await autoLogoutCubit.setInactivityEnabled(inactivityLogoutEnabledBool: true);
-      });
-      await testWidgetsFlutterBinding.pump();
+      await enableInactivityLogout();
       await pumpElapsed(const Duration(seconds: 59));
 
       // Assert
@@ -523,10 +564,7 @@ void main() {
       await pumpElapsed(const Duration(seconds: 30));
 
       // Act
-      await testWidgetsFlutterBinding.runAsync(() async {
-        await autoLogoutCubit.setBackgroundLogoutMode(backgroundLogoutMode: BackgroundLogoutMode.off);
-      });
-      await testWidgetsFlutterBinding.pump();
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
       await pumpElapsed(const Duration(seconds: 29));
 
       // Assert
@@ -558,32 +596,78 @@ void main() {
       expectSessionPreserved();
       expect(appRouter.stack.single.name, AppPinAuthRoute.name);
     });
-  });
 
-  group('Tests of AutoLogoutController background logout timing', () {
-    controllerTest('Should [schedule logout one second after hiding]', () async {
+    controllerTest('Should [cancel the pending background logout] when background logout is disabled', () async {
       // Arrange
-      await testWidgetsFlutterBinding.runAsync(() async {
-        await autoLogoutCubit.setBackgroundLogoutMode(
-          backgroundLogoutMode: BackgroundLogoutMode.on,
-        );
-      });
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
       await navigateToAuthenticatedRoute();
       initController();
 
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+      expectSessionPreserved();
+
       // Act
-      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(
-        AppLifecycleState.inactive,
-      );
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
       expectSessionPreserved();
 
       // Act
-      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(
-        AppLifecycleState.hidden,
-      );
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, BottomNavigationRoute.name);
+    });
+
+    controllerTest('Should [logout when hidden] after background logout is enabled', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      hideApp();
+      await pumpElapsed(const Duration(seconds: 1));
+      expectSessionPreserved();
+
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+
+      // Act
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 999));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+  });
+
+  group('Tests of AutoLogoutController background logout timing', () {
+    controllerTest('Should [schedule logout one second after hiding]', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      // Act
+      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
       await pumpElapsed(const Duration(milliseconds: 999));
 
       // Assert
@@ -596,32 +680,49 @@ void main() {
       expectAppLoggedOut();
     });
 
-    controllerTest('Should [logout immediately] when shown before the timer fires', () async {
+    controllerTest('Should [preserve the pending background logout] when the app is shown before the timer fires', () async {
       // Arrange
-      await testWidgetsFlutterBinding.runAsync(() async {
-        await autoLogoutCubit.setBackgroundLogoutMode(
-          backgroundLogoutMode: BackgroundLogoutMode.on,
-        );
-      });
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
       await navigateToAuthenticatedRoute();
       initController();
 
-      testWidgetsFlutterBinding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-
+      hideApp();
       await pumpElapsed(const Duration(milliseconds: 500));
+
+      // Act
+      showApp();
+      await pumpElapsed(const Duration(milliseconds: 499));
+
+      // Assert
       expectSessionPreserved();
 
       // Act
-      testWidgetsFlutterBinding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-
-      await testWidgetsFlutterBinding.pump();
+      await pumpElapsed(const Duration(milliseconds: 1));
 
       // Assert
       expectAppLoggedOut();
+    });
+
+    controllerTest('Should [preserve the session] when the app becomes inactive and resumes without hiding', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      // Act
+      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await pumpElapsed(const Duration(seconds: 2));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, BottomNavigationRoute.name);
     });
   });
 
@@ -633,13 +734,8 @@ void main() {
       initController();
 
       // Act
-      await testWidgetsFlutterBinding.runAsync(() async {
-        await autoLogoutCubit.setBackgroundLogoutMode(backgroundLogoutMode: BackgroundLogoutMode.off);
-      });
-      await testWidgetsFlutterBinding.pump();
-      testWidgetsFlutterBinding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
+      hideApp();
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
@@ -649,18 +745,96 @@ void main() {
 
     controllerTest('Should [not logout when hidden] before authentication', () async {
       // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
       await appRouter.replaceAll(<PageRouteInfo>[AppPinAuthRoute()]);
       initController();
 
       // Act
-      testWidgetsFlutterBinding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      hideApp();
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
       expectSessionPreserved();
       expect(appRouter.stack.single.name, AppPinAuthRoute.name);
+    });
+  });
+
+  group('Tests of AutoLogoutController simultaneous logout timers', () {
+    controllerTest('Should [cancel the inactivity timer] after background logout', () async {
+      // Arrange
+      await enableInactivityLogout();
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+      await pumpElapsed(const Duration(seconds: 30));
+
+      // Act
+      hideApp();
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+
+      // Act
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+      await restoreSession();
+
+      await pumpElapsed(const Duration(seconds: 59));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [cancel the background timer] after inactivity logout', () async {
+      // Arrange
+      await enableInactivityLogout();
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+      await pumpElapsed(const Duration(seconds: 59, milliseconds: 500));
+
+      // Act
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 499));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+
+      // Act
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+      await restoreSession();
+
+      await pumpElapsed(const Duration(milliseconds: 500));
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, BottomNavigationRoute.name);
+
+      // Act
+      await pumpElapsed(const Duration(seconds: 59, milliseconds: 499));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
     });
   });
 
@@ -679,42 +853,39 @@ void main() {
       });
       await appRouter.replaceAll(<PageRouteInfo>[const SplashRoute()]);
       await navigateToAuthenticatedRoute();
-      testWidgetsFlutterBinding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+
+      hideApp();
       await pumpElapsed(const Duration(minutes: 6));
 
       // Assert
       expectSessionPreserved();
       expect(appRouter.stack.single.name, BottomNavigationRoute.name);
     });
+
+    controllerTest('Should [cancel the pending background logout] when disposed', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      await navigateToAuthenticatedRoute();
+      initController();
+
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+      expectSessionPreserved();
+
+      // Act
+      disposeController();
+      await pumpElapsed(const Duration(seconds: 1));
+
+      // Assert
+      expectSessionPreserved();
+
+      // Act
+      showApp();
+      await testWidgetsFlutterBinding.pump();
+
+      // Assert
+      expectSessionPreserved();
+      expect(appRouter.stack.single.name, BottomNavigationRoute.name);
+    });
   });
-}
-
-class _ManualTimer implements Timer {
-  final Duration delay;
-  final void Function() _callback;
-
-  @override
-  bool isActive = true;
-
-  @override
-  int tick = 0;
-
-  _ManualTimer(this.delay, this._callback);
-
-  @override
-  void cancel() {
-    isActive = false;
-  }
-
-  void fire() {
-    if (!isActive) {
-      return;
-    }
-
-    isActive = false;
-    tick++;
-    _callback();
-  }
 }

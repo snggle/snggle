@@ -82,7 +82,7 @@ class _PinpadDotState extends State<PinpadDot> {
 
   void _toggleObscureNumber() {
     if (widget.number != null) {
-      setState(() => obscureNumberBool = !obscureNumberBool);
+      setState(() => obscureNumberBool = obscureNumberBool == false);
     }
   }
 }

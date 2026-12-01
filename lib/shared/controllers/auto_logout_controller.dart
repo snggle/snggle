@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
 import 'package:snggle/infra/services/app_service.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 import 'package:snggle/shared/router/router.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/logger/app_logger.dart';
@@ -20,8 +20,8 @@ class AutoLogoutController {
 
   bool _appUnlockedBool = false;
   bool _logoutInProgressBool = false;
-  late final AppLifecycleListener _appLifecycleListener;
-  late final StreamSubscription<AutoLogoutState> _autoLogoutStateStreamSubscription;
+  late AppLifecycleListener _appLifecycleListener;
+  late StreamSubscription<AutoLogoutState> _autoLogoutStateStreamSubscription;
   late AutoLogoutState _autoLogoutState;
   Timer? _backgroundLogoutTimer;
   Timer? _inactivityLogoutTimer;
@@ -43,7 +43,7 @@ class AutoLogoutController {
 
   void init() {
     _autoLogoutState = _autoLogoutCubit.state;
-    _appLifecycleListener = AppLifecycleListener(onHide: _handleAppHidden, onShow: _handleAppShown);
+    _appLifecycleListener = AppLifecycleListener(onHide: _handleAppHidden);
     _autoLogoutStateStreamSubscription = _autoLogoutCubit.stream.listen(_handleAutoLogoutChanged);
     _appRouter.addListener(_handleRouteChanged);
 
@@ -74,12 +74,6 @@ class AutoLogoutController {
     }
   }
 
-  void _handleAppShown() {
-    if (_backgroundLogoutTimer != null) {
-      unawaited(_handleLogout());
-    }
-  }
-
   void _handleAutoLogoutChanged(AutoLogoutState autoLogoutState) {
     bool inactivitySettingsChangedBool =
         autoLogoutState.inactivityLogoutEnabledBool != _autoLogoutState.inactivityLogoutEnabledBool ||
@@ -97,25 +91,17 @@ class AutoLogoutController {
   void _handleRouteChanged() {
     List<AutoRoutePage<dynamic>> routeStackList = _appRouter.stack;
 
-    bool lockedRouteBool = routeStackList.isEmpty || routeStackList.any(_isLockedRoute);
     bool authenticatedRouteBool = routeStackList.any((AutoRoutePage<dynamic> autoRoutePage) => autoRoutePage.name == BottomNavigationRoute.name);
-    bool unlockedBool = authenticatedRouteBool && !lockedRouteBool && !_logoutInProgressBool;
+    bool unlockedBool = authenticatedRouteBool && _logoutInProgressBool == false;
     bool unlockedChangedBool = _appUnlockedBool != unlockedBool;
     _appUnlockedBool = unlockedBool;
 
-    if (!unlockedBool) {
+    if (unlockedBool == false) {
       _cancelBackgroundLogoutTimer();
     }
     if (unlockedChangedBool) {
       handleUserInteraction();
     }
-  }
-
-  bool _isLockedRoute(AutoRoutePage<dynamic> autoRoutePage) {
-    return autoRoutePage.name == SplashRoute.name ||
-        autoRoutePage.name == AppMasterKeyRemovedRoute.name ||
-        autoRoutePage.name == AppMasterKeyCreateRoute.name ||
-        autoRoutePage.name == AppMasterKeyRecoverRoute.name;
   }
 
   Future<void> _handleLogout() async {
@@ -166,9 +152,7 @@ class AutoLogoutController {
       (_) {
         Duration remainingDuration = inactivityLogoutDuration - _stopwatch.elapsed;
         int remainingSeconds = remainingDuration.isNegative ? 0 : (remainingDuration.inMilliseconds / 1000).ceil();
-        if (kDebugMode) {
-          debugPrint('[AutoLogout] Time remaining: ${remainingSeconds}s');
-        }
+        debugPrint('[AutoLogout] Time remaining: ${remainingSeconds}s');
       },
     );
   }
