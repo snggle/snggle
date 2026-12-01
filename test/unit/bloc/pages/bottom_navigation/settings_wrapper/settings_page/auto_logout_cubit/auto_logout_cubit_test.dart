@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/settings_service.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
-import 'package:snggle/shared/models/auto_logout_settings/settings_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/settings_model.dart';
 
 import '../../../../../../../utils/database_mock.dart';
 import '../../../../../../../utils/test_database.dart';
@@ -18,10 +18,7 @@ void main() {
   group('Tests of [AutoLogoutCubit]', () {
     setUp(() async {
       testDatabase = TestDatabase();
-      await testDatabase.init(
-        databaseMock: DatabaseMock.emptyDatabaseMock,
-        appPasswordModel: PasswordModel.defaultPassword(),
-      );
+      await testDatabase.init(databaseMock: DatabaseMock.emptyDatabaseMock, appPasswordModel: PasswordModel.defaultPassword());
 
       autoLogoutSettingsService = globalLocator<SettingsService>();
       actualAutoLogoutCubit = AutoLogoutCubit();
@@ -170,7 +167,6 @@ void main() {
 
         // Assert
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
-
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
@@ -196,7 +192,6 @@ void main() {
 
         // Assert
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
-
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, true);
@@ -224,7 +219,6 @@ void main() {
 
         // Assert
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
-
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.oneMinute);
@@ -250,7 +244,6 @@ void main() {
 
         // Assert
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
-
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snggle/infra/entities/settings_entity/settings_entity.dart';
 import 'package:snggle/shared/factories/settings_model_factory.dart';
-import 'package:snggle/shared/models/auto_logout_settings/background_logout_mode.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
-import 'package:snggle/shared/models/auto_logout_settings/settings_model.dart';
+import 'package:snggle/shared/models/settings/background_logout_mode.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/settings_model.dart';
 
 void main() {
   SettingsModelFactory settingsModelFactory = SettingsModelFactory();
@@ -88,12 +88,12 @@ void main() {
         ..inactivityLogoutTimer = InactivityLogoutTimer.fiveMinutes;
 
       // Act
-      SettingsModel actuaSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
+      SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actuaSettingsModel.inactivityLogoutBool, false);
-      expect(actuaSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
-      expect(actuaSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
+      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
+      expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
     });
 
     test('Should [use default inactivity timer] and [preserve disabled flag] if [stored timer NULL]', () {

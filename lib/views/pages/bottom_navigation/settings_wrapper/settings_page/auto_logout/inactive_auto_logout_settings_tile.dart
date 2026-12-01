@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:snggle/shared/models/auto_logout_settings/inactivity_logout_timer.dart';
+import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 import 'package:snggle/views/widgets/custom/custom_switch_list_tile.dart';
 
 class InactivityAutoLogoutSettingsTile extends StatelessWidget {
+  final bool inactivityLogoutEnabledBool;
+  final ValueChanged<bool>? inactivityLogoutEnabledValueChanged;
+  final InactivityLogoutTimer inactivityLogoutTimer;
+  final ValueChanged<InactivityLogoutTimer?>? inactivityLogoutTimerValueChanged;
+
   const InactivityAutoLogoutSettingsTile({
     required this.inactivityLogoutEnabledBool,
     required this.inactivityLogoutEnabledValueChanged,
@@ -10,11 +15,6 @@ class InactivityAutoLogoutSettingsTile extends StatelessWidget {
     required this.inactivityLogoutTimerValueChanged,
     super.key,
   });
-
-  final bool inactivityLogoutEnabledBool;
-  final ValueChanged<bool>? inactivityLogoutEnabledValueChanged;
-  final InactivityLogoutTimer inactivityLogoutTimer;
-  final ValueChanged<InactivityLogoutTimer?>? inactivityLogoutTimerValueChanged;
 
   @override
   Widget build(BuildContext buildContext) {

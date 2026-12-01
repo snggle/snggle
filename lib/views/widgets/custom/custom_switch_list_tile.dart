@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:snggle/views/widgets/custom/custom_switch.dart';
 
 class CustomSwitchListTile extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final bool valueBool;
+  final ValueChanged<bool>? valueChanged;
+
   const CustomSwitchListTile({
     required this.title,
     required this.valueBool,
@@ -10,17 +15,14 @@ class CustomSwitchListTile extends StatelessWidget {
     super.key,
   });
 
-  final String title;
-  final String? subtitle;
-  final bool valueBool;
-  final ValueChanged<bool>? valueChanged;
-
   @override
   Widget build(BuildContext buildContext) {
+    final bool enabledBool = valueChanged != null;
+
     return MergeSemantics(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        enabled: valueChanged != null,
+        enabled: enabledBool,
         title: Text(
           title,
           style: const TextStyle(height: 1.0),
@@ -32,7 +34,7 @@ class CustomSwitchListTile extends StatelessWidget {
           ),
           null => null,
         },
-        onTap: valueChanged == null ? null : () => valueChanged?.call(!valueBool),
+        onTap: enabledBool ? () => valueChanged?.call(valueBool == false) : null,
         trailing: ExcludeFocus(
           child: CustomSwitch(
             valueBool: valueBool,
