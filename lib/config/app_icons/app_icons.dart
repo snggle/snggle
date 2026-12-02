@@ -49,7 +49,7 @@ class AppIcons {
   static const AssetIconData icon_entry_email = AssetIconData('assets/icons/icon_entry_email.svg');
   static const AssetIconData icon_entry_password = AssetIconData('assets/icons/icon_entry_password.svg');
   static const AssetIconData icon_entry_username = AssetIconData('assets/icons/icon_entry_username.svg');
-  static const AssetIconData icon_help = AssetIconData('assets/icons/icon_help.svg');
+  static const AssetIconData help = AssetIconData('assets/icons/help.svg');
   static const AssetIconData keyboard_arrow_left = AssetIconData('assets/icons/keyboard_arrow_left.svg');
   static const AssetIconData keyboard_arrow_right = AssetIconData('assets/icons/keyboard_arrow_right.svg');
   static const AssetIconData keyboard_collapse = AssetIconData('assets/icons/keyboard_collapse.svg');
@@ -79,9 +79,9 @@ class AppIcons {
   static const AssetIconData network_unknown_large = AssetIconData('assets/icons/network_unknown_large.svg');
   static const AssetIconData page_add_button = AssetIconData('assets/icons/page_add_button.svg');
   static const AssetIconData page_no_data = AssetIconData('assets/icons/page_no_data.svg');
-  static const AssetIconData password_generator_advanced = AssetIconData('assets/icons/password_generator_advanced.svg');
-  static const AssetIconData password_generator_snggle = AssetIconData('assets/icons/password_generator_snggle.svg');
-  static const AssetIconData password_generator_standard = AssetIconData('assets/icons/password_generator_standard.svg');
+  static const AssetIconData keyboard = AssetIconData('assets/icons/keyboard.svg');
+  static const AssetIconData keyboard_snggle = AssetIconData('assets/icons/keyboard_snggle.svg');
+  static const AssetIconData keyboard_symbols = AssetIconData('assets/icons/keyboard_symbols.svg');
   static const AssetIconData settings_privacy_policy = AssetIconData('assets/icons/settings_privacy_policy.svg');
   static const AssetIconData settings_warning = AssetIconData('assets/icons/settings_warning.svg');
   static const AssetIconData settings_change_app_pin = AssetIconData('assets/icons/settings_change_app_pin.svg');

@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:snggle/bloc/pages/password_generator/password_character_set_mode.dart';
 import 'package:snggle/bloc/pages/password_generator/password_level_type.dart';
 
-class GeneratePasswordPageState extends Equatable {
+class PasswordGeneratorPageState extends Equatable {
   static const int maximumCustomPasswordLength = 256;
   static const int minimumCustomPasswordLength = 4;
 
@@ -18,7 +18,7 @@ class GeneratePasswordPageState extends Equatable {
   final PasswordLevelType selectedPasswordLevelType;
   final bool obscurePasswordBool;
 
-  const GeneratePasswordPageState({
+  const PasswordGeneratorPageState({
     required this.checksumCharacterCount,
     required this.customPasswordLength,
     required this.password,
@@ -31,12 +31,12 @@ class GeneratePasswordPageState extends Equatable {
     this.obscurePasswordBool = true,
   });
 
-  factory GeneratePasswordPageState.initial({
+  factory PasswordGeneratorPageState.initial({
     required PasswordCharacterSetMode passwordCharacterSetMode,
     bool obscurePasswordBool = true,
   }) {
     PasswordLevelType initialPasswordLevelType = PasswordLevelType.excellent;
-    return GeneratePasswordPageState(
+    return PasswordGeneratorPageState(
       passwordCharacterSetMode: passwordCharacterSetMode,
       advancedPasswordCharactersConfig: PasswordCharactersConfig(),
       calculatedPasswordLevelType: initialPasswordLevelType,
@@ -50,7 +50,7 @@ class GeneratePasswordPageState extends Equatable {
     );
   }
 
-  GeneratePasswordPageState copyWith({
+  PasswordGeneratorPageState copyWith({
     PasswordCharacterSetMode? passwordCharacterSetMode,
     PasswordCharactersConfig? advancedPasswordCharactersConfig,
     PasswordLevelType? calculatedPasswordLevelType,
@@ -62,7 +62,7 @@ class GeneratePasswordPageState extends Equatable {
     int? randomCharacterCount,
     bool? obscurePasswordBool,
   }) {
-    return GeneratePasswordPageState(
+    return PasswordGeneratorPageState(
       passwordCharacterSetMode: passwordCharacterSetMode ?? this.passwordCharacterSetMode,
       advancedPasswordCharactersConfig: advancedPasswordCharactersConfig ?? this.advancedPasswordCharactersConfig,
       calculatedPasswordLevelType: calculatedPasswordLevelType ?? this.calculatedPasswordLevelType,

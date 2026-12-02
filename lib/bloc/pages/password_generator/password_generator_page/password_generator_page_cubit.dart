@@ -1,17 +1,21 @@
 import 'package:cryptography_utils/cryptography_utils.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:snggle/bloc/pages/password_generator/generate_password_page/generate_password_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_character_set_mode.dart';
+import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_level_type.dart';
 
-class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
-  static const int maximumCustomPasswordLength = GeneratePasswordPageState.maximumCustomPasswordLength;
-  static const int minimumCustomPasswordLength = GeneratePasswordPageState.minimumCustomPasswordLength;
+class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
+  static const int maximumCustomPasswordLength = PasswordGeneratorPageState.maximumCustomPasswordLength;
+  static const int minimumCustomPasswordLength = PasswordGeneratorPageState.minimumCustomPasswordLength;
 
-  GeneratePasswordPageCubit({
+  PasswordGeneratorPageCubit({
     PasswordCharacterSetMode passwordCharacterSetMode = PasswordCharacterSetMode.ascii,
     bool obscurePasswordBool = true,
-  }) : super(GeneratePasswordPageState.initial(passwordCharacterSetMode: passwordCharacterSetMode, obscurePasswordBool: obscurePasswordBool));
+  }) : super(PasswordGeneratorPageState.initial(passwordCharacterSetMode: passwordCharacterSetMode, obscurePasswordBool: obscurePasswordBool));
+
+  void init() {
+    generatePassword();
+  }
 
   void applyCustomPasswordLevel() {
     bool regenerationRequiredBool = state.selectedPasswordLevelType == PasswordLevelType.custom && state.passwordUpdatedBool == false;
@@ -41,10 +45,6 @@ class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
 
   void generatePassword() {
     _generatePassword(state);
-  }
-
-  void init() {
-    generatePassword();
   }
 
   void selectCustomPasswordLevel() {
@@ -81,12 +81,12 @@ class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
       return;
     }
 
-    GeneratePasswordPageState generatePasswordPageState = state.copyWith(customPasswordLength: customPasswordLength);
+    PasswordGeneratorPageState passwordGeneratorPageState = state.copyWith(customPasswordLength: customPasswordLength);
     bool customLevelSelectedBool = state.selectedPasswordLevelType == PasswordLevelType.custom;
     if (customLevelSelectedBool) {
-      _generatePassword(generatePasswordPageState);
+      _generatePassword(passwordGeneratorPageState);
     } else {
-      emit(generatePasswordPageState);
+      emit(passwordGeneratorPageState);
     }
   }
 
@@ -114,13 +114,13 @@ class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
     return PasswordLevelType.magnificent;
   }
 
-  void _generatePassword(GeneratePasswordPageState generatePasswordPageState) {
-    PasswordGeneratorConfig passwordGeneratorConfig = generatePasswordPageState.passwordGeneratorConfig;
-    int? length = generatePasswordPageState.setPasswordLength;
+  void _generatePassword(PasswordGeneratorPageState passwordGeneratorPageState) {
+    PasswordGeneratorConfig passwordGeneratorConfig = passwordGeneratorPageState.passwordGeneratorConfig;
+    int? length = passwordGeneratorPageState.setPasswordLength;
     bool invalidLengthBool = length == null;
     if (invalidLengthBool) {
       emit(
-        generatePasswordPageState.copyWith(
+        passwordGeneratorPageState.copyWith(
           password: '',
           passwordEntropy: 0,
           checksumCharacterCount: 0,
@@ -133,7 +133,7 @@ class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
 
     Password password = PasswordGenerator(passwordGeneratorConfig).generate(length);
     emit(
-      generatePasswordPageState.copyWith(
+      passwordGeneratorPageState.copyWith(
         password: password.password,
         passwordEntropy: password.entropy,
         checksumCharacterCount: password.checksumCharacterCount,
@@ -160,13 +160,13 @@ class GeneratePasswordPageCubit extends Cubit<GeneratePasswordPageState> {
       numbers: nextNumbersBool,
       special: nextSpecialBool,
     );
-    GeneratePasswordPageState generatePasswordPageState = state.copyWith(advancedPasswordCharactersConfig: passwordCharactersConfig);
+    PasswordGeneratorPageState passwordGeneratorPageState = state.copyWith(advancedPasswordCharactersConfig: passwordCharactersConfig);
 
     bool advancedModeBool = state.passwordCharacterSetMode == PasswordCharacterSetMode.advanced;
     if (advancedModeBool) {
-      _generatePassword(generatePasswordPageState);
+      _generatePassword(passwordGeneratorPageState);
     } else {
-      emit(generatePasswordPageState);
+      emit(passwordGeneratorPageState);
     }
   }
 }

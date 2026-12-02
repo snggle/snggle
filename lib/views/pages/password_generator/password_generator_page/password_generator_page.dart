@@ -2,14 +2,14 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:snggle/bloc/pages/password_generator/generate_password_page/generate_password_page_cubit.dart';
-import 'package:snggle/bloc/pages/password_generator/generate_password_page/generate_password_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_character_set_mode.dart';
+import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_cubit.dart';
+import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_level_type.dart';
 import 'package:snggle/config/app_colors.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/utils/formatters/custom_password_length_input_formatter.dart';
-import 'package:snggle/views/pages/password_generator/generate_password_page/password_character_checkbox.dart';
+import 'package:snggle/views/pages/password_generator/password_generator_page/password_character_checkbox.dart';
 import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/custom_single_select_menu.dart';
@@ -25,38 +25,38 @@ import 'package:snggle/views/widgets/keyboard/keyboard_visibility_builder.dart';
 import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.dart';
 
 @RoutePage()
-class GeneratePasswordPage extends StatefulWidget {
+class PasswordGeneratorPage extends StatefulWidget {
   final PasswordCharacterSetMode passwordCharacterSetMode;
   final bool obscurePasswordBool;
 
-  const GeneratePasswordPage({
+  const PasswordGeneratorPage({
     required this.passwordCharacterSetMode,
     this.obscurePasswordBool = true,
     super.key,
   });
 
   @override
-  State<StatefulWidget> createState() => _GeneratePasswordPageState();
+  State<StatefulWidget> createState() => _PasswordGeneratorPageState();
 }
 
-class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
+class _PasswordGeneratorPageState extends State<PasswordGeneratorPage> {
   final FocusNode customPasswordLengthFocusNode = FocusNode();
   final KeyboardValueNotifier keyboardValueNotifier = KeyboardValueNotifier();
   final ScrollController scrollController = ScrollController();
   final TextEditingController customPasswordLengthTextEditingController = TextEditingController();
   final TextEditingController passwordTextEditingController = TextEditingController();
 
-  late final GeneratePasswordPageCubit generatePasswordPageCubit;
+  late final PasswordGeneratorPageCubit passwordGeneratorPageCubit;
 
   @override
   void initState() {
     super.initState();
-    generatePasswordPageCubit = GeneratePasswordPageCubit(
+    passwordGeneratorPageCubit = PasswordGeneratorPageCubit(
       passwordCharacterSetMode: widget.passwordCharacterSetMode,
       obscurePasswordBool: widget.obscurePasswordBool,
     );
     customPasswordLengthFocusNode.addListener(_handleLengthFocus);
-    generatePasswordPageCubit.init();
+    passwordGeneratorPageCubit.init();
   }
 
   @override
@@ -67,7 +67,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
     customPasswordLengthTextEditingController.dispose();
     passwordTextEditingController.dispose();
     customPasswordLengthFocusNode.dispose();
-    generatePasswordPageCubit.close();
+    passwordGeneratorPageCubit.close();
     super.dispose();
   }
 
@@ -75,9 +75,9 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
 
-    return BlocBuilder<GeneratePasswordPageCubit, GeneratePasswordPageState>(
-      bloc: generatePasswordPageCubit,
-      builder: (BuildContext context, GeneratePasswordPageState state) {
+    return BlocBuilder<PasswordGeneratorPageCubit, PasswordGeneratorPageState>(
+      bloc: passwordGeneratorPageCubit,
+      builder: (BuildContext context, PasswordGeneratorPageState state) {
         bool passwordChangedBool = passwordTextEditingController.text != state.password;
         if (passwordChangedBool) {
           passwordTextEditingController.text = state.password;
@@ -130,17 +130,17 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                 PasswordCharacterCheckbox(
                                   title: 'Lowercase letters',
                                   selectedBool: state.advancedPasswordCharactersConfig.lowercase,
-                                  onTapVoidCallback: generatePasswordPageCubit.toggleLowercase,
+                                  onTapVoidCallback: passwordGeneratorPageCubit.toggleLowercase,
                                 ),
                                 PasswordCharacterCheckbox(
                                   title: 'Uppercase letters',
                                   selectedBool: state.advancedPasswordCharactersConfig.uppercase,
-                                  onTapVoidCallback: generatePasswordPageCubit.toggleUppercase,
+                                  onTapVoidCallback: passwordGeneratorPageCubit.toggleUppercase,
                                 ),
                                 PasswordCharacterCheckbox(
                                   title: 'Numbers',
                                   selectedBool: state.advancedPasswordCharactersConfig.numbers,
-                                  onTapVoidCallback: generatePasswordPageCubit.toggleNumbers,
+                                  onTapVoidCallback: passwordGeneratorPageCubit.toggleNumbers,
                                 ),
                                 Stack(
                                   children: <Widget>[
@@ -149,7 +149,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                       child: PasswordCharacterCheckbox(
                                         title: 'Special characters',
                                         selectedBool: state.advancedPasswordCharactersConfig.special,
-                                        onTapVoidCallback: generatePasswordPageCubit.toggleSpecial,
+                                        onTapVoidCallback: passwordGeneratorPageCubit.toggleSpecial,
                                       ),
                                     ),
                                     Positioned(
@@ -164,7 +164,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                             child: const SizedBox(
                                               width: 34,
                                               height: 34,
-                                              child: AssetIcon(AppIcons.icon_help, size: 25),
+                                              child: AssetIcon(AppIcons.help, size: 25),
                                             ),
                                           ),
                                         ),
@@ -219,13 +219,13 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                               inputBorder: InputBorder.none,
                                               inputFormatters: <TextInputFormatter>[
                                                 CustomPasswordLengthInputFormatter(
-                                                  maximumLength: GeneratePasswordPageState.maximumCustomPasswordLength,
+                                                  maximumLength: PasswordGeneratorPageState.maximumCustomPasswordLength,
                                                 ),
                                               ],
                                               keyboardType: TextInputType.number,
                                               padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                                               obscureTextBool: false,
-                                              onChanged: generatePasswordPageCubit.updateCustomLength,
+                                              onChanged: passwordGeneratorPageCubit.updateCustomLength,
                                             ),
                                           ),
                                         ),
@@ -242,7 +242,10 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                 },
                               ),
                               AnimatedOpacity(
-                                opacity: state.customPasswordLengthInvalidBool && state.selectedPasswordLevelType == PasswordLevelType.custom
+                                opacity:
+                                    state.customPasswordLength.isNotEmpty &&
+                                        state.customPasswordLengthInvalidBool &&
+                                        state.selectedPasswordLevelType == PasswordLevelType.custom
                                     ? 1.0
                                     : 0.0,
                                 duration: const Duration(milliseconds: 150),
@@ -264,7 +267,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                         width: 176,
                                         label: 'Re-roll',
                                         icon: const AssetIcon(AppIcons.dice),
-                                        onPressed: confirmButtonActiveBool ? generatePasswordPageCubit.generatePassword : null,
+                                        onPressed: confirmButtonActiveBool ? passwordGeneratorPageCubit.generatePassword : null,
                                       ),
                                     ],
                                   ),
@@ -285,7 +288,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
                                       obscureTextBool: state.obscurePasswordBool,
                                       suffixWidget: InkWell(
-                                        onTap: generatePasswordPageCubit.toggleObscurePassword,
+                                        onTap: passwordGeneratorPageCubit.toggleObscurePassword,
                                         child: Padding(
                                           padding: const EdgeInsets.only(right: 6),
                                           child: AssetIcon(
@@ -348,7 +351,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
                                               child: const SizedBox(
                                                 width: 34,
                                                 height: 34,
-                                                child: AssetIcon(AppIcons.icon_help, size: 25),
+                                                child: AssetIcon(AppIcons.help, size: 25),
                                               ),
                                             ),
                                           ),
@@ -379,17 +382,17 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
   }
 
   void _confirm() {
-    bool passwordUnavailableBool = generatePasswordPageCubit.state.passwordUpdatedBool == false;
+    bool passwordUnavailableBool = passwordGeneratorPageCubit.state.passwordUpdatedBool == false;
     if (passwordUnavailableBool) {
       return;
     }
-    AutoRouter.of(context).parent<StackRouter>()?.pop<String>(generatePasswordPageCubit.state.password);
+    AutoRouter.of(context).parent<StackRouter>()?.pop<String>(passwordGeneratorPageCubit.state.password);
   }
 
-  String _getLengthDescription(GeneratePasswordPageState state, PasswordLevelType passwordLevelType) {
+  String _getLengthDescription(PasswordGeneratorPageState state, PasswordLevelType passwordLevelType) {
     bool customLevelBool = passwordLevelType == PasswordLevelType.custom;
     if (customLevelBool) {
-      return '(${GeneratePasswordPageCubit.minimumCustomPasswordLength} - ${GeneratePasswordPageCubit.maximumCustomPasswordLength}) characters';
+      return '(${PasswordGeneratorPageCubit.minimumCustomPasswordLength} - ${PasswordGeneratorPageCubit.maximumCustomPasswordLength}) characters';
     }
 
     int? length = state.calculatePasswordLength(passwordLevelType);
@@ -415,7 +418,7 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
   void _handleLengthChanged(PasswordLevelType passwordLevelType) {
     bool customLevelBool = passwordLevelType == PasswordLevelType.custom;
     if (customLevelBool) {
-      generatePasswordPageCubit.selectCustomPasswordLevel();
+      passwordGeneratorPageCubit.selectCustomPasswordLevel();
       _requestLengthFocus();
       return;
     }
@@ -425,26 +428,26 @@ class _GeneratePasswordPageState extends State<GeneratePasswordPage> {
       _cancelLengthFocus();
     }
 
-    generatePasswordPageCubit.changePasswordLevelType(passwordLevelType);
+    passwordGeneratorPageCubit.changePasswordLevelType(passwordLevelType);
   }
 
   void _handleLengthFocus() {
     bool customLengthFocusedBool = customPasswordLengthFocusNode.hasFocus;
     if (customLengthFocusedBool) {
-      generatePasswordPageCubit.selectCustomPasswordLevel();
+      passwordGeneratorPageCubit.selectCustomPasswordLevel();
       return;
     }
 
-    generatePasswordPageCubit.applyCustomPasswordLevel();
+    passwordGeneratorPageCubit.applyCustomPasswordLevel();
   }
 
   Future<void> _initConfirm() async {
-    bool passwordUnavailableBool = generatePasswordPageCubit.state.passwordUpdatedBool == false;
+    bool passwordUnavailableBool = passwordGeneratorPageCubit.state.passwordUpdatedBool == false;
     if (passwordUnavailableBool) {
       return;
     }
 
-    bool weakPasswordBool = generatePasswordPageCubit.shouldWarnPassword();
+    bool weakPasswordBool = passwordGeneratorPageCubit.shouldWarnPassword();
 
     if (weakPasswordBool) {
       await _showWeakPasswordDialog();

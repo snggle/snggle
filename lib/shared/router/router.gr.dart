@@ -15,7 +15,7 @@ import 'package:flutter/material.dart' as _i35;
 import 'package:snggle/bloc/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page_cubit.dart'
     as _i49;
 import 'package:snggle/bloc/pages/password_generator/password_character_set_mode.dart'
-    as _i44;
+    as _i45;
 import 'package:snggle/bloc/widgets/pinpad/pinpad_keyboard/pinpad_keyboard_state.dart'
     as _i38;
 import 'package:snggle/shared/models/entries/entry_model.dart' as _i41;
@@ -27,7 +27,7 @@ import 'package:snggle/shared/models/transactions/ethereum_transaction_model.dar
     as _i42;
 import 'package:snggle/shared/models/transactions/solana_transaction_model.dart'
     as _i46;
-import 'package:snggle/shared/models/vaults/vault_model.dart' as _i45;
+import 'package:snggle/shared/models/vaults/vault_model.dart' as _i44;
 import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i47;
 import 'package:snggle/shared/utils/filesystem_path.dart' as _i40;
 import 'package:snggle/views/pages/app_master_key/app_master_key_create_page.dart'
@@ -60,7 +60,7 @@ import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_p
 import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_section_wrapper.dart'
     as _i27;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/network_list_page/network_list_page.dart'
-    as _i15;
+    as _i14;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/ethereum_transaction_details_page.dart'
     as _i13;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/solana_transaction_details_page.dart'
@@ -79,9 +79,9 @@ import 'package:snggle/views/pages/entry_create_edit/entry_create_edit_page.dart
     as _i10;
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart'
     as _i39;
-import 'package:snggle/views/pages/password_generator/generate_password_page/generate_password_page.dart'
-    as _i14;
 import 'package:snggle/views/pages/password_generator/password_generator_init_page/password_generator_init_page.dart'
+    as _i15;
+import 'package:snggle/views/pages/password_generator/password_generator_page/password_generator_page.dart'
     as _i16;
 import 'package:snggle/views/pages/password_generator/password_generator_wrapper.dart'
     as _i17;
@@ -561,79 +561,11 @@ class EthereumTransactionDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i14.GeneratePasswordPage]
-class GeneratePasswordRoute
-    extends _i33.PageRouteInfo<GeneratePasswordRouteArgs> {
-  GeneratePasswordRoute({
-    required _i44.PasswordCharacterSetMode passwordCharacterSetMode,
-    bool obscurePasswordBool = true,
-    _i35.Key? key,
-    List<_i33.PageRouteInfo>? children,
-  }) : super(
-         GeneratePasswordRoute.name,
-         args: GeneratePasswordRouteArgs(
-           passwordCharacterSetMode: passwordCharacterSetMode,
-           obscurePasswordBool: obscurePasswordBool,
-           key: key,
-         ),
-         initialChildren: children,
-       );
-
-  static const String name = 'GeneratePasswordRoute';
-
-  static _i33.PageInfo page = _i33.PageInfo(
-    name,
-    builder: (data) {
-      final args = data.argsAs<GeneratePasswordRouteArgs>();
-      return _i14.GeneratePasswordPage(
-        passwordCharacterSetMode: args.passwordCharacterSetMode,
-        obscurePasswordBool: args.obscurePasswordBool,
-        key: args.key,
-      );
-    },
-  );
-}
-
-class GeneratePasswordRouteArgs {
-  const GeneratePasswordRouteArgs({
-    required this.passwordCharacterSetMode,
-    this.obscurePasswordBool = true,
-    this.key,
-  });
-
-  final _i44.PasswordCharacterSetMode passwordCharacterSetMode;
-
-  final bool obscurePasswordBool;
-
-  final _i35.Key? key;
-
-  @override
-  String toString() {
-    return 'GeneratePasswordRouteArgs{passwordCharacterSetMode: $passwordCharacterSetMode, obscurePasswordBool: $obscurePasswordBool, key: $key}';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! GeneratePasswordRouteArgs) return false;
-    return passwordCharacterSetMode == other.passwordCharacterSetMode &&
-        obscurePasswordBool == other.obscurePasswordBool &&
-        key == other.key;
-  }
-
-  @override
-  int get hashCode =>
-      passwordCharacterSetMode.hashCode ^
-      obscurePasswordBool.hashCode ^
-      key.hashCode;
-}
-
-/// generated route for
-/// [_i15.NetworkListPage]
+/// [_i14.NetworkListPage]
 class NetworkListRoute extends _i33.PageRouteInfo<NetworkListRouteArgs> {
   NetworkListRoute({
     required String name,
-    required _i45.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i40.FilesystemPath filesystemPath,
     _i35.Key? key,
     List<_i33.PageRouteInfo>? children,
@@ -654,7 +586,7 @@ class NetworkListRoute extends _i33.PageRouteInfo<NetworkListRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<NetworkListRouteArgs>();
-      return _i15.NetworkListPage(
+      return _i14.NetworkListPage(
         name: args.name,
         vaultModel: args.vaultModel,
         filesystemPath: args.filesystemPath,
@@ -674,7 +606,7 @@ class NetworkListRouteArgs {
 
   final String name;
 
-  final _i45.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i40.FilesystemPath filesystemPath;
 
@@ -704,7 +636,7 @@ class NetworkListRouteArgs {
 }
 
 /// generated route for
-/// [_i16.PasswordGeneratorInitPage]
+/// [_i15.PasswordGeneratorInitPage]
 class PasswordGeneratorInitRoute extends _i33.PageRouteInfo<void> {
   const PasswordGeneratorInitRoute({List<_i33.PageRouteInfo>? children})
     : super(PasswordGeneratorInitRoute.name, initialChildren: children);
@@ -714,18 +646,86 @@ class PasswordGeneratorInitRoute extends _i33.PageRouteInfo<void> {
   static _i33.PageInfo page = _i33.PageInfo(
     name,
     builder: (data) {
-      return const _i16.PasswordGeneratorInitPage();
+      return const _i15.PasswordGeneratorInitPage();
     },
   );
 }
 
 /// generated route for
-/// [_i17.PasswordGeneratorWrapper]
-class PasswordGeneratorRoute extends _i33.PageRouteInfo<void> {
-  const PasswordGeneratorRoute({List<_i33.PageRouteInfo>? children})
-    : super(PasswordGeneratorRoute.name, initialChildren: children);
+/// [_i16.PasswordGeneratorPage]
+class PasswordGeneratorRoute
+    extends _i33.PageRouteInfo<PasswordGeneratorRouteArgs> {
+  PasswordGeneratorRoute({
+    required _i45.PasswordCharacterSetMode passwordCharacterSetMode,
+    bool obscurePasswordBool = true,
+    _i35.Key? key,
+    List<_i33.PageRouteInfo>? children,
+  }) : super(
+         PasswordGeneratorRoute.name,
+         args: PasswordGeneratorRouteArgs(
+           passwordCharacterSetMode: passwordCharacterSetMode,
+           obscurePasswordBool: obscurePasswordBool,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'PasswordGeneratorRoute';
+
+  static _i33.PageInfo page = _i33.PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PasswordGeneratorRouteArgs>();
+      return _i16.PasswordGeneratorPage(
+        passwordCharacterSetMode: args.passwordCharacterSetMode,
+        obscurePasswordBool: args.obscurePasswordBool,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class PasswordGeneratorRouteArgs {
+  const PasswordGeneratorRouteArgs({
+    required this.passwordCharacterSetMode,
+    this.obscurePasswordBool = true,
+    this.key,
+  });
+
+  final _i45.PasswordCharacterSetMode passwordCharacterSetMode;
+
+  final bool obscurePasswordBool;
+
+  final _i35.Key? key;
+
+  @override
+  String toString() {
+    return 'PasswordGeneratorRouteArgs{passwordCharacterSetMode: $passwordCharacterSetMode, obscurePasswordBool: $obscurePasswordBool, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PasswordGeneratorRouteArgs) return false;
+    return passwordCharacterSetMode == other.passwordCharacterSetMode &&
+        obscurePasswordBool == other.obscurePasswordBool &&
+        key == other.key;
+  }
+
+  @override
+  int get hashCode =>
+      passwordCharacterSetMode.hashCode ^
+      obscurePasswordBool.hashCode ^
+      key.hashCode;
+}
+
+/// generated route for
+/// [_i17.PasswordGeneratorWrapper]
+class PasswordGeneratorWrapperRoute extends _i33.PageRouteInfo<void> {
+  const PasswordGeneratorWrapperRoute({List<_i33.PageRouteInfo>? children})
+    : super(PasswordGeneratorWrapperRoute.name, initialChildren: children);
+
+  static const String name = 'PasswordGeneratorWrapperRoute';
 
   static _i33.PageInfo page = _i33.PageInfo(
     name,
@@ -1081,7 +1081,7 @@ class VaultsSectionWrapperRoute extends _i33.PageRouteInfo<void> {
 /// [_i29.WalletConnectPage]
 class WalletConnectRoute extends _i33.PageRouteInfo<WalletConnectRouteArgs> {
   WalletConnectRoute({
-    required _i45.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i47.WalletModel walletModel,
     required _i43.NetworkTemplateModel networkTemplateModel,
     _i35.Key? key,
@@ -1121,7 +1121,7 @@ class WalletConnectRouteArgs {
     this.key,
   });
 
-  final _i45.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i47.WalletModel walletModel;
 
@@ -1158,7 +1158,7 @@ class WalletCreateRoute extends _i33.PageRouteInfo<WalletCreateRouteArgs> {
   WalletCreateRoute({
     required _i48.NetworkGroupModel networkGroupModel,
     required _i40.FilesystemPath parentFilesystemPath,
-    required _i45.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     _i35.Key? key,
     List<_i33.PageRouteInfo>? children,
   }) : super(
@@ -1200,7 +1200,7 @@ class WalletCreateRouteArgs {
 
   final _i40.FilesystemPath parentFilesystemPath;
 
-  final _i45.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i35.Key? key;
 
@@ -1231,7 +1231,7 @@ class WalletCreateRouteArgs {
 /// [_i31.WalletDetailsPage]
 class WalletDetailsRoute extends _i33.PageRouteInfo<WalletDetailsRouteArgs> {
   WalletDetailsRoute({
-    required _i45.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i48.NetworkGroupModel networkGroupModel,
     required _i47.WalletModel walletModel,
     required _i49.WalletDetailsPageCubit walletDetailsPageCubit,
@@ -1275,7 +1275,7 @@ class WalletDetailsRouteArgs {
     this.key,
   });
 
-  final _i45.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i48.NetworkGroupModel networkGroupModel;
 
@@ -1315,7 +1315,7 @@ class WalletDetailsRouteArgs {
 class WalletListRoute extends _i33.PageRouteInfo<WalletListRouteArgs> {
   WalletListRoute({
     required String name,
-    required _i45.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i40.FilesystemPath filesystemPath,
     required _i48.NetworkGroupModel networkGroupModel,
     _i35.Key? key,
@@ -1360,7 +1360,7 @@ class WalletListRouteArgs {
 
   final String name;
 
-  final _i45.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i40.FilesystemPath filesystemPath;
 

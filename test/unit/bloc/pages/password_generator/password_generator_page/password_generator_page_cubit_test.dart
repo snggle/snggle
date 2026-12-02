@@ -1,12 +1,12 @@
 import 'package:cryptography_utils/cryptography_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snggle/bloc/pages/password_generator/generate_password_page/generate_password_page_cubit.dart';
-import 'package:snggle/bloc/pages/password_generator/generate_password_page/generate_password_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_character_set_mode.dart';
+import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_cubit.dart';
+import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_state.dart';
 import 'package:snggle/bloc/pages/password_generator/password_level_type.dart';
 
 void main() {
-  late GeneratePasswordPageCubit actualGeneratePasswordPageCubit;
+  late PasswordGeneratorPageCubit actualGeneratePasswordPageCubit;
 
   tearDown(() async {
     await actualGeneratePasswordPageCubit.close();
@@ -15,10 +15,10 @@ void main() {
   group('Tests of GeneratePasswordPageCubit initialization', () {
     test('Should [return default state] if [Cubit initialized without arguments]', () {
       // Act
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -37,13 +37,13 @@ void main() {
 
     test('Should [use provided settings] if [character set ASCII and visibility provided]', () {
       // Act
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit(
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit(
         passwordCharacterSetMode: PasswordCharacterSetMode.ascii,
         obscurePasswordBool: false,
       );
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -61,13 +61,13 @@ void main() {
 
     test('Should [use provided settings] if [character set SIP2 and visibility provided]', () {
       // Act
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit(
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit(
         passwordCharacterSetMode: PasswordCharacterSetMode.sip2,
         obscurePasswordBool: false,
       );
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -85,13 +85,13 @@ void main() {
 
     test('Should [use provided settings] if [character set ADVANCED and visibility provided]', () {
       // Act
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit(
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit(
         passwordCharacterSetMode: PasswordCharacterSetMode.advanced,
         obscurePasswordBool: false,
       );
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -110,16 +110,16 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.init()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [generate EXCELLENT ASCII password] if [default settings used]', () {
       // Act
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -141,7 +141,7 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.generatePassword()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [regenerate password and preserve settings] if [custom SIP2 password configured]', () {
@@ -151,14 +151,14 @@ void main() {
         ..selectCustomPasswordLevel()
         ..updateCustomLength('24')
         ..toggleObscurePassword();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.generatePassword();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '24',
         password: actualGeneratePasswordPageState.password,
@@ -192,7 +192,7 @@ void main() {
       actualGeneratePasswordPageCubit.generatePassword();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '3',
         password: '',
@@ -217,7 +217,7 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.changeCharacterSetMode()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [generate SIP2 password] if [SIP2 character set selected]', () {
@@ -227,10 +227,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.sip2);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -256,10 +256,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.ascii);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -289,10 +289,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.advanced);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -322,7 +322,7 @@ void main() {
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.sip2);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 1,
         customPasswordLength: '16',
         password: actualGeneratePasswordPageCubit.state.password,
@@ -349,7 +349,7 @@ void main() {
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.sip2);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -369,13 +369,13 @@ void main() {
     test('Should [NOT change state] if [character set mode ALREADY selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.ascii);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -395,7 +395,7 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.changePasswordLevelType()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [select GOOD level] if [GOOD preset selected]', () {
@@ -405,10 +405,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.good);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -433,10 +433,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.magnificent);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -461,10 +461,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.excellent);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -491,10 +491,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.good);
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '32',
         password: actualGeneratePasswordPageState.password,
@@ -515,13 +515,13 @@ void main() {
     test('Should [NOT change state] if [security level UNSAFE UNAVAILABLE]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.unsafe);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -541,13 +541,13 @@ void main() {
     test('Should [NOT change state] if [security level WEAK UNAVAILABLE]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.weak);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -567,13 +567,13 @@ void main() {
     test('Should [NOT change state] if [security level EXCELLENT ALREADY selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.changePasswordLevelType(PasswordLevelType.excellent);
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -593,7 +593,7 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.selectCustomPasswordLevel()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [clear generated password] if [custom length EMPTY]', () {
@@ -605,7 +605,7 @@ void main() {
       actualGeneratePasswordPageCubit.selectCustomPasswordLevel();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -632,10 +632,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.selectCustomPasswordLevel();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '32',
         password: actualGeneratePasswordPageState.password,
@@ -656,19 +656,19 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.updateCustomLength()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [save custom length WITHOUT regenerating password] if [preset level selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.updateCustomLength('32');
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '32',
         password: actualPreviousPasswordPageState.password,
@@ -692,10 +692,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('4');
-      GeneratePasswordPageState actualMinimumLengthPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualMinimumLengthPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '4',
         password: actualMinimumLengthPasswordPageState.password,
@@ -720,10 +720,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('256');
-      GeneratePasswordPageState actualMaximumLengthPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualMaximumLengthPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '256',
         password: actualMaximumLengthPasswordPageState.password,
@@ -751,10 +751,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -783,10 +783,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('0');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '0',
         password: '',
@@ -815,10 +815,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('3');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '3',
         password: '',
@@ -847,10 +847,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('257');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '257',
         password: '',
@@ -879,10 +879,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('-4');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '-4',
         password: '',
@@ -911,10 +911,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('invalid');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: 'invalid',
         password: '',
@@ -943,10 +943,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('4.5');
-      GeneratePasswordPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualInvalidPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '4.5',
         password: '',
@@ -975,10 +975,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('24');
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '24',
         password: actualGeneratePasswordPageState.password,
@@ -1001,13 +1001,13 @@ void main() {
       actualGeneratePasswordPageCubit
         ..updateCustomLength('24')
         ..selectCustomPasswordLevel();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.updateCustomLength('24');
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '24',
         password: actualPreviousPasswordPageState.password,
@@ -1034,10 +1034,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('14');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 1,
         customPasswordLength: '14',
         password: actualChangedPasswordPageState.password,
@@ -1065,10 +1065,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('15');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 1,
         customPasswordLength: '15',
         password: actualChangedPasswordPageState.password,
@@ -1096,10 +1096,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('19');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 1,
         customPasswordLength: '19',
         password: actualChangedPasswordPageState.password,
@@ -1127,10 +1127,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('20');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 1,
         customPasswordLength: '20',
         password: actualChangedPasswordPageState.password,
@@ -1158,10 +1158,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('23');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '23',
         password: actualChangedPasswordPageState.password,
@@ -1189,10 +1189,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('24');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '24',
         password: actualChangedPasswordPageState.password,
@@ -1220,10 +1220,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('44');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '44',
         password: actualChangedPasswordPageState.password,
@@ -1251,10 +1251,10 @@ void main() {
       // Act
       // ignore: cascade_invocations
       actualGeneratePasswordPageCubit.updateCustomLength('45');
-      GeneratePasswordPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualChangedPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '45',
         password: actualChangedPasswordPageState.password,
@@ -1275,19 +1275,19 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.applyCustomPasswordLevel()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [NOT regenerate password] if [preset level selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.applyCustomPasswordLevel();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1309,13 +1309,13 @@ void main() {
       actualGeneratePasswordPageCubit
         ..updateCustomLength('24')
         ..selectCustomPasswordLevel();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.applyCustomPasswordLevel();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '24',
         password: actualPreviousPasswordPageState.password,
@@ -1344,7 +1344,7 @@ void main() {
       actualGeneratePasswordPageCubit.applyCustomPasswordLevel();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: '',
@@ -1365,20 +1365,20 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.toggleLowercase()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [disable lowercase without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleLowercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1399,14 +1399,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..init()
         ..toggleLowercase();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleLowercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1425,14 +1425,14 @@ void main() {
     test('Should [disable lowercase and regenerate password] if [ADVANCED mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.advanced);
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleLowercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1457,14 +1457,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..changeCharacterSetMode(PasswordCharacterSetMode.advanced)
         ..toggleLowercase();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleLowercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1490,13 +1490,13 @@ void main() {
         ..toggleUppercase()
         ..toggleNumbers()
         ..toggleSpecial();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleLowercase();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1517,20 +1517,20 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.toggleNumbers()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [disable numbers without regenerating password] if [SIP2 mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.sip2);
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleNumbers();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1551,14 +1551,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..changeCharacterSetMode(PasswordCharacterSetMode.sip2)
         ..toggleNumbers();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleNumbers();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 2,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1577,14 +1577,14 @@ void main() {
     test('Should [disable numbers and regenerate password] if [ADVANCED mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.advanced);
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleNumbers();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1609,14 +1609,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..changeCharacterSetMode(PasswordCharacterSetMode.advanced)
         ..toggleNumbers();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleNumbers();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1642,13 +1642,13 @@ void main() {
         ..toggleLowercase()
         ..toggleUppercase()
         ..toggleSpecial();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleNumbers();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1669,20 +1669,20 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.toggleSpecial()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [disable special without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleSpecial();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1703,14 +1703,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..init()
         ..toggleSpecial();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleSpecial();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1729,14 +1729,14 @@ void main() {
     test('Should [disable special and regenerate password] if [ADVANCED mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.advanced);
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleSpecial();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1761,14 +1761,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..changeCharacterSetMode(PasswordCharacterSetMode.advanced)
         ..toggleSpecial();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleSpecial();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1794,13 +1794,13 @@ void main() {
         ..toggleLowercase()
         ..toggleUppercase()
         ..toggleNumbers();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleSpecial();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1821,20 +1821,20 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.toggleUppercase()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [disable uppercase without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleUppercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1855,14 +1855,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..init()
         ..toggleUppercase();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleUppercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1881,14 +1881,14 @@ void main() {
     test('Should [disable uppercase and regenerate password] if [ADVANCED mode and category ENABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.changeCharacterSetMode(PasswordCharacterSetMode.advanced);
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleUppercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1913,14 +1913,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..changeCharacterSetMode(PasswordCharacterSetMode.advanced)
         ..toggleUppercase();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleUppercase();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualGeneratePasswordPageState.password,
@@ -1946,13 +1946,13 @@ void main() {
         ..toggleLowercase()
         ..toggleNumbers()
         ..toggleSpecial();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleUppercase();
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -1973,7 +1973,7 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.shouldWarnPassword()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [return TRUE] if [password security level UNSAFE]', () {
@@ -2077,20 +2077,20 @@ void main() {
 
   group('Tests of GeneratePasswordPageCubit.toggleObscurePassword()', () {
     setUp(() {
-      actualGeneratePasswordPageCubit = GeneratePasswordPageCubit();
+      actualGeneratePasswordPageCubit = PasswordGeneratorPageCubit();
     });
 
     test('Should [reveal password without regeneration] if [password OBSCURED]', () {
       // Arrange
       actualGeneratePasswordPageCubit.init();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleObscurePassword();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,
@@ -2111,14 +2111,14 @@ void main() {
       actualGeneratePasswordPageCubit
         ..init()
         ..toggleObscurePassword();
-      GeneratePasswordPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
       actualGeneratePasswordPageCubit.toggleObscurePassword();
-      GeneratePasswordPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
+      PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
-      GeneratePasswordPageState expectedGeneratePasswordPageState = GeneratePasswordPageState(
+      PasswordGeneratorPageState expectedGeneratePasswordPageState = PasswordGeneratorPageState(
         checksumCharacterCount: 0,
         customPasswordLength: '',
         password: actualPreviousPasswordPageState.password,

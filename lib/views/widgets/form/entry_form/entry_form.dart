@@ -77,6 +77,7 @@ class EntryForm extends StatelessWidget {
           textEditingController: passwordTextEditingController,
           obscureTextBool: obscurePasswordBool,
           obscureClipboardContentBool: true,
+          maxLength: 256,
           suffixWidget: InkWell(
             onTap: onTogglePasswordVisibility,
             child: Padding(

@@ -26,93 +26,103 @@ class PasswordGeneratorInitPage extends StatelessWidget {
           parentRouter.maybePop();
         }
       },
-      body: Column(
-        children: <Widget>[
-          const Spacer(flex: 75),
-          Stack(
-            children: <Widget>[
-              TextButton(
-                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-                onPressed: () => AutoRouter.of(context).push<String>(GeneratePasswordRoute(passwordCharacterSetMode: PasswordCharacterSetMode.ascii)),
-                child: const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    AssetIcon(AppIcons.password_generator_standard, size: 114),
-                    SizedBox(height: 4),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 34,
-                      child: Center(child: Text('STANDARD')),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: 12,
-                bottom: 8,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => _showStandardHintDialog(context),
-                    child: const SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: AssetIcon(AppIcons.icon_help, size: 25),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Spacer(flex: 75),
-          Stack(
-            children: <Widget>[
-              TextButton(
-                style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-                onPressed: () => AutoRouter.of(context).push<String>(GeneratePasswordRoute(passwordCharacterSetMode: PasswordCharacterSetMode.sip2)),
-                child: const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    AssetIcon(AppIcons.password_generator_snggle, size: 114),
-                    SizedBox(height: 4),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 34,
-                      child: Center(child: Text('DISAMBIGUATED')),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: 12,
-                bottom: 8,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => _showDisambiguatedHintDialog(context),
-                    child: const SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: AssetIcon(AppIcons.icon_help, size: 25),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Spacer(flex: 75),
-          TextButton(
-            onPressed: () => AutoRouter.of(context).push<String>(GeneratePasswordRoute(passwordCharacterSetMode: PasswordCharacterSetMode.advanced)),
-            child: const Column(
-              mainAxisSize: MainAxisSize.min,
+      body: CustomScrollView(
+        slivers: <Widget>[
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Column(
               children: <Widget>[
-                AssetIcon(AppIcons.password_generator_advanced, size: 114),
-                SizedBox(height: 4),
-                Text('ADVANCED'),
+                const Spacer(flex: 75),
+                Stack(
+                  children: <Widget>[
+                    TextButton(
+                      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+                      onPressed: () =>
+                          AutoRouter.of(context).push<String>(PasswordGeneratorRoute(passwordCharacterSetMode: PasswordCharacterSetMode.ascii)),
+                      child: const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          AssetIcon(AppIcons.keyboard, size: 114),
+                          SizedBox(height: 4),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 34,
+                            child: Center(child: Text('STANDARD')),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      bottom: 8,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => _showStandardHintDialog(context),
+                          child: const SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: AssetIcon(AppIcons.help, size: 25),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(flex: 75),
+                Stack(
+                  children: <Widget>[
+                    TextButton(
+                      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+                      onPressed: () =>
+                          AutoRouter.of(context).push<String>(PasswordGeneratorRoute(passwordCharacterSetMode: PasswordCharacterSetMode.sip2)),
+                      child: const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          AssetIcon(AppIcons.keyboard_snggle, size: 114),
+                          SizedBox(height: 4),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 34,
+                            child: Center(child: Text('DISAMBIGUATED')),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      right: 12,
+                      bottom: 8,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => _showDisambiguatedHintDialog(context),
+                          child: const SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: AssetIcon(AppIcons.help, size: 25),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(flex: 75),
+                TextButton(
+                  onPressed: () =>
+                      AutoRouter.of(context).push<String>(PasswordGeneratorRoute(passwordCharacterSetMode: PasswordCharacterSetMode.advanced)),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      AssetIcon(AppIcons.keyboard_symbols, size: 114),
+                      SizedBox(height: 4),
+                      Text('ADVANCED'),
+                    ],
+                  ),
+                ),
+                const Spacer(flex: 200),
               ],
             ),
           ),
-          const Spacer(flex: 200),
         ],
       ),
     );

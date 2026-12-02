@@ -113,20 +113,17 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
                         onTogglePasswordVisibility: () => setState(() => _obscurePasswordBool = _obscurePasswordBool == false),
                       ),
                       const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 22.5, vertical: 25),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: <Widget>[
-                              GradientOutlinedButton.small(
-                                width: 186,
-                                label: 'Generate password',
-                                onPressed: _showGeneratePasswordPage,
-                              ),
-                            ],
-                          ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: <Widget>[
+                            GradientOutlinedButton.small(
+                              width: 186,
+                              label: 'Generate password',
+                              onPressed: _showPasswordGeneratorPage,
+                            ),
+                          ],
                         ),
                       ),
                       SizedBox(height: anyKeyboardVisibleBool ? 40 : 100),
@@ -188,9 +185,9 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
     );
   }
 
-  Future<void> _showGeneratePasswordPage() async {
+  Future<void> _showPasswordGeneratorPage() async {
     String? generatedPassword = await AutoRouter.of(context).push<String>(
-      const PasswordGeneratorRoute(),
+      const PasswordGeneratorWrapperRoute(),
     );
 
     bool passwordApplicableBool = mounted && generatedPassword != null;
