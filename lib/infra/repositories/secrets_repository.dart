@@ -29,4 +29,8 @@ class SecretsRepository {
   Future<void> delete(FilesystemPath filesystemPath) async {
     await _filesystemStorageManager.delete(filesystemPath);
   }
+
+  Future<void> deleteIfExists(FilesystemPath filesystemPath) async {
+    await _filesystemStorageManager.deleteIfExists(filesystemPath);
+  }
 }

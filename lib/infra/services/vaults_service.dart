@@ -80,7 +80,7 @@ class VaultsService implements IListItemsService<VaultModel> {
   Future<void> deleteById(int id) async {
     VaultModel vaultModel = await getById(id);
 
-    await _secretsService.delete(vaultModel.filesystemPath);
+    await _secretsService.deleteIfExists(vaultModel.filesystemPath);
     await _vaultsRepository.deleteById(id);
   }
 
