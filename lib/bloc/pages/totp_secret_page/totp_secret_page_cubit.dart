@@ -7,7 +7,7 @@ class TotpSecretPageCubit extends Cubit<TotpSecretPageState> {
   final TextEditingController secretTextEditingController = TextEditingController();
 
   TotpSecretPageCubit() : super(const TotpSecretPageState()) {
-    secretTextEditingController.addListener(_clearValidation);
+    secretTextEditingController.addListener(_refreshSecretValidation);
   }
 
   @override
@@ -18,7 +18,7 @@ class TotpSecretPageCubit extends Cubit<TotpSecretPageState> {
 
   String? confirm() {
     String totpSecret = TotpSecretInputParser.fromInput(secretTextEditingController.text);
-    bool secretValidBool = totpSecret.isEmpty || TotpSecretInputParser.isValidTotpSecret(totpSecret);
+    bool secretValidBool = _isSecretValid(totpSecret);
     if (secretValidBool) {
       return totpSecret;
     }
@@ -31,11 +31,23 @@ class TotpSecretPageCubit extends Cubit<TotpSecretPageState> {
     return secretTextEditingController.text.trim().isEmpty;
   }
 
-  // TODO(Kamil): incons
-  void _clearValidation() {
-    bool secretInvalidBool = state.secretInvalidBool;
-    if (secretInvalidBool) {
+  void _refreshSecretValidation() {
+    String totpSecret = TotpSecretInputParser.fromInput(secretTextEditingController.text);
+    bool secretValidBool = _isSecretValid(totpSecret);
+    if (secretValidBool) {
       emit(const TotpSecretPageState());
+      return;
     }
+
+    emit(const TotpSecretPageState(secretInvalidBool: true));
+  }
+
+  bool _isSecretValid(String totpSecret) {
+    bool secretValidBool = totpSecret.isEmpty || TotpSecretInputParser.isValidPopulatedSecret(totpSecret);
+    if (secretValidBool) {
+      return true;
+    }
+
+    return false;
   }
 }
