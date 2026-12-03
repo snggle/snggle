@@ -48,14 +48,25 @@ class FilesystemStorageManager {
   }
 
   Future<void> delete(FilesystemPath filesystemPath) async {
-    File file = await _getFile(filesystemPath);
-    if (await file.exists()) {
-      await file.delete();
-    } else {
+    if (await _deleteFile(filesystemPath) == false) {
       throw ChildKeyNotFoundException();
+    }
+  }
+
+  Future<void> deleteIfExists(FilesystemPath filesystemPath) async {
+    await _deleteFile(filesystemPath);
+  }
+
+  Future<bool> _deleteFile(FilesystemPath filesystemPath) async {
+    File file = await _getFile(filesystemPath);
+    try {
+      await file.delete();
+    } on PathNotFoundException {
+      return false;
     }
 
     await _deleteEmptyParentDirectories(filesystemPath);
+    return true;
   }
 
   Future<bool> exists(FilesystemPath filesystemPath) async {

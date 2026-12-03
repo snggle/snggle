@@ -353,5 +353,97 @@ void main() {
     });
   });
 
+  group('Tests of SecretsRepository.deleteIfExists()', () {
+    test('Should [REMOVE secrets] if [secrets path EXISTS] in filesystem storage (1st depth)', () async {
+      // Arrange
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/id3');
+
+      // Act
+      await globalLocator<SecretsRepository>().deleteIfExists(actualFilesystemPath);
+
+      Map<String, dynamic> actualUpdatedFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      // Assert
+      Map<String, dynamic> expectedUpdatedFilesystemStructure = <String, dynamic>{
+        'vaults': <String, dynamic>{
+          'id1': <String, String>{
+            'id2.snggle': encryptedFileContent2,
+          },
+          'id1.snggle': encryptedFileContent1,
+          'id3': <String, String>{
+            'id4.snggle': encryptedFileContent4,
+          },
+        },
+      };
+
+      expect(actualUpdatedFilesystemStructure, expectedUpdatedFilesystemStructure);
+    });
+
+    test('Should [REMOVE secrets] if [secrets path EXISTS] in filesystem storage (2nd depth)', () async {
+      // Arrange
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/id1/id2');
+
+      // Act
+      await globalLocator<SecretsRepository>().deleteIfExists(actualFilesystemPath);
+
+      Map<String, dynamic> actualUpdatedFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      // Assert
+      Map<String, dynamic> expectedUpdatedFilesystemStructure = <String, dynamic>{
+        'vaults': <String, dynamic>{
+          'id1.snggle': encryptedFileContent1,
+          'id3': <String, String>{
+            'id4.snggle': encryptedFileContent4,
+          },
+          'id3.snggle': encryptedFileContent3,
+        },
+      };
+
+      expect(actualUpdatedFilesystemStructure, expectedUpdatedFilesystemStructure);
+    });
+
+    test('Should [NOT MODIFY filesystem storage] if [secrets path NOT EXISTS] (1st depth)', () async {
+      // Arrange
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/not_existing_path');
+
+      Map<String, dynamic> expectedFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      // Act
+      await globalLocator<SecretsRepository>().deleteIfExists(actualFilesystemPath);
+
+      // Assert
+      Map<String, dynamic> actualFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      expect(actualFilesystemStructure, expectedFilesystemStructure);
+    });
+
+    test('Should [NOT MODIFY filesystem storage] if [secrets path NOT EXISTS] (2nd depth)', () async {
+      // Arrange
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/id1/not_existing_path');
+
+      Map<String, dynamic> expectedFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      // Act
+      await globalLocator<SecretsRepository>().deleteIfExists(actualFilesystemPath);
+
+      // Assert
+      Map<String, dynamic> actualFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      expect(actualFilesystemStructure, expectedFilesystemStructure);
+    });
+  });
+
   tearDown(testDatabase.close);
 }

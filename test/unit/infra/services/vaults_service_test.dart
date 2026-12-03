@@ -4,8 +4,10 @@ import 'package:snggle/config/locator.dart';
 import 'package:snggle/config/predefined_network_templates.dart';
 import 'package:snggle/infra/entities/vault_entity/vault_entity.dart';
 import 'package:snggle/infra/exceptions/child_key_not_found_exception.dart';
+import 'package:snggle/infra/managers/filesystem_storage/filesystem_storage_root_dir.dart';
 import 'package:snggle/infra/managers/filesystem_storage/filesystem_storage_tab_dir.dart';
 import 'package:snggle/infra/managers/isar_database_manager.dart';
+import 'package:snggle/infra/repositories/secrets_repository.dart';
 import 'package:snggle/infra/services/vaults_service.dart';
 import 'package:snggle/shared/models/a_list_item_model.dart';
 import 'package:snggle/shared/models/groups/group_model.dart';
@@ -507,6 +509,13 @@ void main() {
       // Arrange
       await testDatabase.updateDatabaseMock(DatabaseMock.fullDatabaseMock);
 
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/vault1');
+      FilesystemPath otherFilesystemPath = FilesystemPath.fromString('vaults/vault2');
+
+      String expectedOtherSecrets = await globalLocator<SecretsRepository>().getEncrypted(otherFilesystemPath);
+
+      expect(await globalLocator<SecretsRepository>().getEncrypted(actualFilesystemPath), isNotEmpty);
+
       // Act
       await globalLocator<VaultsService>().deleteById(1);
 
@@ -525,6 +534,66 @@ void main() {
       ];
 
       expect(actualVaultsDatabaseValue, expectedVaultsDatabaseValue);
+
+      await expectLater(
+        globalLocator<SecretsRepository>().getEncrypted(actualFilesystemPath),
+        throwsA(isA<ChildKeyNotFoundException>()),
+      );
+
+      expect(await globalLocator<SecretsRepository>().getEncrypted(otherFilesystemPath), expectedOtherSecrets);
+    });
+
+    test('Should [REMOVE vault] if [vault EXISTS] in database and [secrets NOT EXISTS]', () async {
+      // Arrange
+      await testDatabase.updateDatabaseMock(DatabaseMock.fullDatabaseMock);
+
+      FilesystemPath actualFilesystemPath = FilesystemPath.fromString('vaults/vault99999');
+
+      List<VaultEntity> expectedVaultsDatabaseValue = await globalLocator<IsarDatabaseManager>().perform((Isar isar) {
+        return isar.vaults.where().findAll();
+      });
+
+      Map<String, dynamic> expectedFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      int actualVaultId = await globalLocator<VaultsService>().save(
+        VaultModel(
+          id: 99999,
+          encryptedBool: false,
+          pinnedBool: false,
+          index: 5,
+          filesystemPath: actualFilesystemPath,
+          fingerprint: 'NEW_FINGERPRINT',
+          name: 'EMPTY VAULT',
+          listItemsPreview: <AListItemModel>[],
+        ),
+      );
+
+      VaultModel actualVaultModel = await globalLocator<VaultsService>().getById(actualVaultId);
+
+      expect(actualVaultModel.filesystemPath, actualFilesystemPath);
+      expect(actualVaultModel.listItemsPreview, isEmpty);
+
+      await expectLater(
+        globalLocator<SecretsRepository>().getEncrypted(actualFilesystemPath),
+        throwsA(isA<ChildKeyNotFoundException>()),
+      );
+
+      // Act
+      await globalLocator<VaultsService>().deleteById(actualVaultId);
+
+      // Assert
+      List<VaultEntity> actualVaultsDatabaseValue = await globalLocator<IsarDatabaseManager>().perform((Isar isar) {
+        return isar.vaults.where().findAll();
+      });
+
+      Map<String, dynamic> actualFilesystemStructure = testDatabase.readRawFilesystem(
+        path: FilesystemStorageRootDir.filesystem_storage.name,
+      );
+
+      expect(actualVaultsDatabaseValue, expectedVaultsDatabaseValue);
+      expect(actualFilesystemStructure, expectedFilesystemStructure);
     });
 
     test('Should [throw ChildKeyNotFoundException] if [vault NOT EXISTS] in database', () async {
@@ -643,5 +712,22 @@ void main() {
     });
   });
 
-  //tearDownAll(testDatabase.close);
+  test('Should [return vaults with EMPTY previews] if [previewEmptyBool == TRUE]', () async {
+    // Arrange
+    await testDatabase.updateDatabaseMock(DatabaseMock.fullDatabaseMock);
+
+    // Act
+    List<VaultModel> actualVaultModelList = await globalLocator<VaultsService>().getAllByParentPath(
+      FilesystemPath.fromString(FilesystemStorageTabDir.vaults.name),
+      firstLevelBool: true,
+      previewEmptyBool: true,
+    );
+
+    // Assert
+    expect(actualVaultModelList.map((VaultModel vaultModel) => vaultModel.id).toList(), <int>[1, 2, 3]);
+    expect(actualVaultModelList[0].listItemsPreview, isEmpty);
+    expect(actualVaultModelList[1].listItemsPreview, isEmpty);
+    expect(actualVaultModelList[2].listItemsPreview, isEmpty);
+  });
+  tearDownAll(testDatabase.close);
 }

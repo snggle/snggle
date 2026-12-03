@@ -51,6 +51,9 @@ class _VaultMnemonicFormGeneratedState extends State<VaultMnemonicFormGenerated>
       title: 'Saving...',
       futureFunction: widget.vaultCreatePageCubit.saveMnemonic,
       onSuccess: (_) async {
+        if (mounted == false) {
+          return;
+        }
         if (widget.vaultCreatePageCubit.state.repeatedVaultModel != null) {
           await scrollController.animateTo(
             scrollController.position.minScrollExtent,
