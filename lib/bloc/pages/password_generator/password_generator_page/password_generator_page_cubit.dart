@@ -13,10 +13,6 @@ class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
     bool obscurePasswordBool = true,
   }) : super(PasswordGeneratorPageState.initial(passwordCharacterSetMode: passwordCharacterSetMode, obscurePasswordBool: obscurePasswordBool));
 
-  void init() {
-    generatePassword();
-  }
-
   void applyCustomPasswordLevel() {
     bool regenerationRequiredBool = state.selectedPasswordLevelType == PasswordLevelType.custom && state.passwordUpdatedBool == false;
     if (regenerationRequiredBool) {

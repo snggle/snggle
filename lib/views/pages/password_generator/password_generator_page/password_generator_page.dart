@@ -9,13 +9,13 @@ import 'package:snggle/bloc/pages/password_generator/password_level_type.dart';
 import 'package:snggle/config/app_colors.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/utils/formatters/custom_password_length_input_formatter.dart';
-import 'package:snggle/views/pages/password_generator/password_generator_page/password_character_checkbox.dart';
 import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/custom_single_select_menu.dart';
 import 'package:snggle/views/widgets/custom/custom_text_field.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
+import 'package:snggle/views/widgets/custom/password_character_checkbox.dart';
 import 'package:snggle/views/widgets/generic/error_message_list_tile.dart';
 import 'package:snggle/views/widgets/generic/label_wrapper_vertical.dart';
 import 'package:snggle/views/widgets/generic/scrollable_layout.dart';
@@ -56,7 +56,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage> {
       obscurePasswordBool: widget.obscurePasswordBool,
     );
     customPasswordLengthFocusNode.addListener(_handleLengthFocus);
-    passwordGeneratorPageCubit.init();
+    passwordGeneratorPageCubit.generatePassword();
   }
 
   @override

@@ -115,7 +115,7 @@ void main() {
 
     test('Should [generate EXCELLENT ASCII password] if [default settings used]', () {
       // Act
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualGeneratePasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Assert
@@ -183,7 +183,7 @@ void main() {
     test('Should [keep password EMPTY] if [custom length INVALID]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..selectCustomPasswordLevel()
         ..updateCustomLength('3');
 
@@ -222,7 +222,7 @@ void main() {
 
     test('Should [generate SIP2 password] if [SIP2 character set selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
 
       // Act
       // ignore: cascade_invocations
@@ -281,7 +281,7 @@ void main() {
     test('Should [apply saved advanced settings] if [ADVANCED mode selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..toggleUppercase()
         ..toggleNumbers()
         ..toggleSpecial();
@@ -368,7 +368,7 @@ void main() {
 
     test('Should [NOT change state] if [character set mode ALREADY selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -400,7 +400,7 @@ void main() {
 
     test('Should [select GOOD level] if [GOOD preset selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
 
       // Act
       // ignore: cascade_invocations
@@ -428,7 +428,7 @@ void main() {
 
     test('Should [select MAGNIFICENT level] if [MAGNIFICENT preset selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
 
       // Act
       // ignore: cascade_invocations
@@ -514,7 +514,7 @@ void main() {
 
     test('Should [NOT change state] if [security level UNSAFE UNAVAILABLE]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -540,7 +540,7 @@ void main() {
 
     test('Should [NOT change state] if [security level WEAK UNAVAILABLE]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -566,7 +566,7 @@ void main() {
 
     test('Should [NOT change state] if [security level EXCELLENT ALREADY selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -626,7 +626,7 @@ void main() {
     test('Should [generate password with saved length] if [CUSTOM level selected]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..updateCustomLength('32');
 
       // Act
@@ -661,7 +661,7 @@ void main() {
 
     test('Should [save custom length WITHOUT regenerating password] if [preset level selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -1280,7 +1280,7 @@ void main() {
 
     test('Should [NOT regenerate password] if [preset level selected]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -1336,7 +1336,7 @@ void main() {
     test('Should [keep password EMPTY] if [custom length INVALID]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..selectCustomPasswordLevel();
 
       // Act
@@ -1370,7 +1370,7 @@ void main() {
 
     test('Should [disable lowercase without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -1397,7 +1397,7 @@ void main() {
     test('Should [enable lowercase without regenerating password] if [ASCII mode and category DISABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..toggleLowercase();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
@@ -1674,7 +1674,7 @@ void main() {
 
     test('Should [disable special without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -1701,7 +1701,7 @@ void main() {
     test('Should [enable special without regenerating password] if [ASCII mode and category DISABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..toggleSpecial();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
@@ -1826,7 +1826,7 @@ void main() {
 
     test('Should [disable uppercase without regenerating password] if [ASCII mode and category ENABLED]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -1853,7 +1853,7 @@ void main() {
     test('Should [enable uppercase without regenerating password] if [ASCII mode and category DISABLED]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..toggleUppercase();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
@@ -2082,7 +2082,7 @@ void main() {
 
     test('Should [reveal password without regeneration] if [password OBSCURED]', () {
       // Arrange
-      actualGeneratePasswordPageCubit.init();
+      actualGeneratePasswordPageCubit.generatePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
       // Act
@@ -2109,7 +2109,7 @@ void main() {
     test('Should [obscure password without regeneration] if [password VISIBLE]', () {
       // Arrange
       actualGeneratePasswordPageCubit
-        ..init()
+        ..generatePassword()
         ..toggleObscurePassword();
       PasswordGeneratorPageState actualPreviousPasswordPageState = actualGeneratePasswordPageCubit.state;
 
