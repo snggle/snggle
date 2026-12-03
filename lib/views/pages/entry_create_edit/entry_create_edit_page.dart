@@ -147,7 +147,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 16),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
@@ -285,6 +285,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
             bottomBorderVisibleBool: false,
             child: CopyWrapper(
               value: totpSecret,
+              obscureContentBool: true,
               copyWrapperBuilder: (BuildContext context) {
                 return Text(totpSecret);
               },
