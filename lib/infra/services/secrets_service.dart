@@ -66,6 +66,10 @@ class SecretsService {
     await _secretsRepository.delete(filesystemPath);
   }
 
+  Future<void> deleteIfExists(FilesystemPath filesystemPath) async {
+    await _secretsRepository.deleteIfExists(filesystemPath);
+  }
+
   Future<bool> isPasswordValid(FilesystemPath filesystemPath, PasswordModel passwordModel) async {
     String encryptedSecrets = await _secretsRepository.getEncrypted(filesystemPath);
     return passwordModel.isValidForData(encryptedSecrets);
