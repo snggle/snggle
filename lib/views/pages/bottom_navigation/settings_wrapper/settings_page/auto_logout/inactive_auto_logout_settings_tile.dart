@@ -33,7 +33,7 @@ class InactivityAutoLogoutSettingsTile extends StatelessWidget {
           enabled: timeoutSelectionEnabledBool,
           title: const Text('Inactivity timeout'),
           trailing: AnimatedSwitcher(
-            duration: kThemeChangeDuration,
+            duration: const Duration(milliseconds: 200),
             child: DropdownButton<InactivityLogoutTimer>(
               key: ValueKey<bool>(timeoutSelectionEnabledBool),
               value: inactivityLogoutTimer,
