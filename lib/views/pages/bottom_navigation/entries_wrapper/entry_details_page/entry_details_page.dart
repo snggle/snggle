@@ -22,10 +22,14 @@ import 'package:snggle/views/widgets/icons/asset_icon.dart';
 class EntryDetailsPage extends StatefulWidget {
   final EntryModel entryModel;
   final bool newEntryBool;
+  final VoidCallback? onOpeningAnimationCompleted;
+  final Future<void>? creationRouteCompleted;
 
   const EntryDetailsPage({
     required this.entryModel,
     this.newEntryBool = false,
+    this.onOpeningAnimationCompleted,
+    this.creationRouteCompleted,
     super.key,
   });
 
@@ -48,7 +52,7 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
     if (widget.newEntryBool) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _showSuccessDialog('The entry creation process has been completed.');
+          unawaited(_handleEntryCreated());
         }
       });
     }
@@ -149,5 +153,55 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _handleEntryCreated() async {
+    bool animationCompletedBool = await _waitForOpeningAnimation();
+
+    if (mounted == false || animationCompletedBool == false) {
+      return;
+    }
+
+    widget.onOpeningAnimationCompleted?.call();
+
+    await widget.creationRouteCompleted;
+
+    if (mounted == false) {
+      return;
+    }
+
+    _showSuccessDialog(
+      'The entry creation process has been completed.',
+    );
+  }
+
+  Future<bool> _waitForOpeningAnimation() async {
+    ModalRoute<dynamic>? route = ModalRoute.of(context);
+    Animation<double>? animation = route?.animation;
+
+    if (animation == null ||
+        animation.status == AnimationStatus.completed) {
+      return true;
+    }
+
+    Completer<bool> animationCompleter = Completer<bool>();
+
+    void animationStatusListener(AnimationStatus status) {
+      if (status == AnimationStatus.completed &&
+          animationCompleter.isCompleted == false) {
+        animationCompleter.complete(true);
+      }
+    }
+
+    animation.addStatusListener(animationStatusListener);
+
+    try {
+      return await Future.any<bool>(<Future<bool>>[
+        animationCompleter.future,
+        route!.popped.then((_) => false),
+      ]);
+    } finally {
+      animation.removeStatusListener(animationStatusListener);
+    }
   }
 }

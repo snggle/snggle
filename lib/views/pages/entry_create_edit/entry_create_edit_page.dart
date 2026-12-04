@@ -30,10 +30,15 @@ class EntryCreateEditPage extends StatefulWidget {
   final EntryModel? entryModel;
   final EntryPageType entryPageType;
   final bool? obscurePasswordBool;
+  final Future<bool> Function(
+      EntryModel entryModel,
+      Future<void> creationRouteCompleted,
+      )? onEntryCreated;
 
   const EntryCreateEditPage({
     required this.entryPageType,
     required this.parentFilesystemPath,
+    this.onEntryCreated,
     this.entryModel,
     this.obscurePasswordBool = true,
     super.key,
@@ -183,7 +188,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
       context: context,
       title: 'Saving...',
       futureFunction: entryCreateEditPageCubit.save,
-      onSuccess: (EntryModel? entryModel) {
+      onSuccess: (EntryModel? entryModel) async {
         bool savedEntryAvailableBool = entryModel != null && mounted;
         if (savedEntryAvailableBool == false) {
           return;
@@ -191,6 +196,22 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
 
         bool newEntryBool = widget.entryPageType == EntryPageType.create;
         if (newEntryBool) {
+          ModalRoute<dynamic> creationRoute = ModalRoute.of(context)!;
+
+          Future<void> creationRouteCompleted =
+          creationRoute.completed.then<void>((_) {});
+
+          bool detailsOpenedBool =
+              await widget.onEntryCreated?.call(
+                entryModel!,
+                creationRouteCompleted,
+              ) ??
+                  true;
+
+          if (mounted == false || detailsOpenedBool == false) {
+            return;
+          }
+
           AutoRouter.of(context).pop<EntryModel>(entryModel);
         } else {
           AutoRouter.of(context).pop<bool>(true);

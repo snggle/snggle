@@ -10,23 +10,25 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'dart:async' as _i40;
+
 import 'package:auto_route/auto_route.dart' as _i32;
 import 'package:flutter/material.dart' as _i34;
 import 'package:snggle/bloc/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page_cubit.dart'
-    as _i47;
+    as _i48;
 import 'package:snggle/bloc/widgets/pinpad/pinpad_keyboard/pinpad_keyboard_state.dart'
     as _i37;
-import 'package:snggle/shared/models/entries/entry_model.dart' as _i40;
-import 'package:snggle/shared/models/groups/network_group_model.dart' as _i46;
+import 'package:snggle/shared/models/entries/entry_model.dart' as _i41;
+import 'package:snggle/shared/models/groups/network_group_model.dart' as _i47;
 import 'package:snggle/shared/models/mnemonic_model.dart' as _i36;
 import 'package:snggle/shared/models/networks/network_template_model.dart'
-    as _i42;
+    as _i43;
 import 'package:snggle/shared/models/transactions/ethereum_transaction_model.dart'
-    as _i41;
+    as _i42;
 import 'package:snggle/shared/models/transactions/solana_transaction_model.dart'
-    as _i44;
-import 'package:snggle/shared/models/vaults/vault_model.dart' as _i43;
-import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i45;
+    as _i45;
+import 'package:snggle/shared/models/vaults/vault_model.dart' as _i44;
+import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i46;
 import 'package:snggle/shared/utils/filesystem_path.dart' as _i39;
 import 'package:snggle/views/pages/app_master_key/app_master_key_create_page.dart'
     as _i1;
@@ -348,7 +350,9 @@ class EntryCreateEditRoute
   EntryCreateEditRoute({
     required _i38.EntryPageType entryPageType,
     required _i39.FilesystemPath parentFilesystemPath,
-    _i40.EntryModel? entryModel,
+    _i40.Future<bool> Function(_i41.EntryModel, _i40.Future<void>)?
+    onEntryCreated,
+    _i41.EntryModel? entryModel,
     bool? obscurePasswordBool = true,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
@@ -357,6 +361,7 @@ class EntryCreateEditRoute
          args: EntryCreateEditRouteArgs(
            entryPageType: entryPageType,
            parentFilesystemPath: parentFilesystemPath,
+           onEntryCreated: onEntryCreated,
            entryModel: entryModel,
            obscurePasswordBool: obscurePasswordBool,
            key: key,
@@ -373,6 +378,7 @@ class EntryCreateEditRoute
       return _i10.EntryCreateEditPage(
         entryPageType: args.entryPageType,
         parentFilesystemPath: args.parentFilesystemPath,
+        onEntryCreated: args.onEntryCreated,
         entryModel: args.entryModel,
         obscurePasswordBool: args.obscurePasswordBool,
         key: args.key,
@@ -385,6 +391,7 @@ class EntryCreateEditRouteArgs {
   const EntryCreateEditRouteArgs({
     required this.entryPageType,
     required this.parentFilesystemPath,
+    this.onEntryCreated,
     this.entryModel,
     this.obscurePasswordBool = true,
     this.key,
@@ -394,7 +401,10 @@ class EntryCreateEditRouteArgs {
 
   final _i39.FilesystemPath parentFilesystemPath;
 
-  final _i40.EntryModel? entryModel;
+  final _i40.Future<bool> Function(_i41.EntryModel, _i40.Future<void>)?
+  onEntryCreated;
+
+  final _i41.EntryModel? entryModel;
 
   final bool? obscurePasswordBool;
 
@@ -402,7 +412,7 @@ class EntryCreateEditRouteArgs {
 
   @override
   String toString() {
-    return 'EntryCreateEditRouteArgs{entryPageType: $entryPageType, parentFilesystemPath: $parentFilesystemPath, entryModel: $entryModel, obscurePasswordBool: $obscurePasswordBool, key: $key}';
+    return 'EntryCreateEditRouteArgs{entryPageType: $entryPageType, parentFilesystemPath: $parentFilesystemPath, onEntryCreated: $onEntryCreated, entryModel: $entryModel, obscurePasswordBool: $obscurePasswordBool, key: $key}';
   }
 
   @override
@@ -429,8 +439,10 @@ class EntryCreateEditRouteArgs {
 /// [_i11.EntryDetailsPage]
 class EntryDetailsRoute extends _i32.PageRouteInfo<EntryDetailsRouteArgs> {
   EntryDetailsRoute({
-    required _i40.EntryModel entryModel,
+    required _i41.EntryModel entryModel,
     bool newEntryBool = false,
+    _i34.VoidCallback? onOpeningAnimationCompleted,
+    _i40.Future<void>? creationRouteCompleted,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -438,6 +450,8 @@ class EntryDetailsRoute extends _i32.PageRouteInfo<EntryDetailsRouteArgs> {
          args: EntryDetailsRouteArgs(
            entryModel: entryModel,
            newEntryBool: newEntryBool,
+           onOpeningAnimationCompleted: onOpeningAnimationCompleted,
+           creationRouteCompleted: creationRouteCompleted,
            key: key,
          ),
          initialChildren: children,
@@ -452,6 +466,8 @@ class EntryDetailsRoute extends _i32.PageRouteInfo<EntryDetailsRouteArgs> {
       return _i11.EntryDetailsPage(
         entryModel: args.entryModel,
         newEntryBool: args.newEntryBool,
+        onOpeningAnimationCompleted: args.onOpeningAnimationCompleted,
+        creationRouteCompleted: args.creationRouteCompleted,
         key: args.key,
       );
     },
@@ -462,18 +478,24 @@ class EntryDetailsRouteArgs {
   const EntryDetailsRouteArgs({
     required this.entryModel,
     this.newEntryBool = false,
+    this.onOpeningAnimationCompleted,
+    this.creationRouteCompleted,
     this.key,
   });
 
-  final _i40.EntryModel entryModel;
+  final _i41.EntryModel entryModel;
 
   final bool newEntryBool;
+
+  final _i34.VoidCallback? onOpeningAnimationCompleted;
+
+  final _i40.Future<void>? creationRouteCompleted;
 
   final _i34.Key? key;
 
   @override
   String toString() {
-    return 'EntryDetailsRouteArgs{entryModel: $entryModel, newEntryBool: $newEntryBool, key: $key}';
+    return 'EntryDetailsRouteArgs{entryModel: $entryModel, newEntryBool: $newEntryBool, onOpeningAnimationCompleted: $onOpeningAnimationCompleted, creationRouteCompleted: $creationRouteCompleted, key: $key}';
   }
 
   @override
@@ -482,12 +504,18 @@ class EntryDetailsRouteArgs {
     if (other is! EntryDetailsRouteArgs) return false;
     return entryModel == other.entryModel &&
         newEntryBool == other.newEntryBool &&
+        onOpeningAnimationCompleted == other.onOpeningAnimationCompleted &&
+        creationRouteCompleted == other.creationRouteCompleted &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
-      entryModel.hashCode ^ newEntryBool.hashCode ^ key.hashCode;
+      entryModel.hashCode ^
+      newEntryBool.hashCode ^
+      onOpeningAnimationCompleted.hashCode ^
+      creationRouteCompleted.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for
@@ -511,8 +539,8 @@ class EntryListRoute extends _i32.PageRouteInfo<void> {
 class EthereumTransactionDetailsRoute
     extends _i32.PageRouteInfo<EthereumTransactionDetailsRouteArgs> {
   EthereumTransactionDetailsRoute({
-    required _i41.EthereumTransactionModel ethereumTransactionModel,
-    required _i42.NetworkTemplateModel networkTemplateModel,
+    required _i42.EthereumTransactionModel ethereumTransactionModel,
+    required _i43.NetworkTemplateModel networkTemplateModel,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -547,9 +575,9 @@ class EthereumTransactionDetailsRouteArgs {
     this.key,
   });
 
-  final _i41.EthereumTransactionModel ethereumTransactionModel;
+  final _i42.EthereumTransactionModel ethereumTransactionModel;
 
-  final _i42.NetworkTemplateModel networkTemplateModel;
+  final _i43.NetworkTemplateModel networkTemplateModel;
 
   final _i34.Key? key;
 
@@ -579,7 +607,7 @@ class EthereumTransactionDetailsRouteArgs {
 class NetworkListRoute extends _i32.PageRouteInfo<NetworkListRouteArgs> {
   NetworkListRoute({
     required String name,
-    required _i43.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i39.FilesystemPath filesystemPath,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
@@ -620,7 +648,7 @@ class NetworkListRouteArgs {
 
   final String name;
 
-  final _i43.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i39.FilesystemPath filesystemPath;
 
@@ -686,8 +714,8 @@ class SettingsRoute extends _i32.PageRouteInfo<void> {
 class SolanaTransactionDetailsRoute
     extends _i32.PageRouteInfo<SolanaTransactionDetailsRouteArgs> {
   SolanaTransactionDetailsRoute({
-    required _i44.SolanaTransactionModel solanaTransactionModel,
-    required _i42.NetworkTemplateModel networkTemplateModel,
+    required _i45.SolanaTransactionModel solanaTransactionModel,
+    required _i43.NetworkTemplateModel networkTemplateModel,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -722,9 +750,9 @@ class SolanaTransactionDetailsRouteArgs {
     this.key,
   });
 
-  final _i44.SolanaTransactionModel solanaTransactionModel;
+  final _i45.SolanaTransactionModel solanaTransactionModel;
 
-  final _i42.NetworkTemplateModel networkTemplateModel;
+  final _i43.NetworkTemplateModel networkTemplateModel;
 
   final _i34.Key? key;
 
@@ -769,7 +797,7 @@ class SplashRoute extends _i32.PageRouteInfo<void> {
 /// [_i19.TotpSecretPage]
 class TotpSecretRoute extends _i32.PageRouteInfo<TotpSecretRouteArgs> {
   TotpSecretRoute({
-    required _i40.EntryModel? entryModel,
+    required _i41.EntryModel? entryModel,
     required bool totpExistsBool,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
@@ -805,7 +833,7 @@ class TotpSecretRouteArgs {
     this.key,
   });
 
-  final _i40.EntryModel? entryModel;
+  final _i41.EntryModel? entryModel;
 
   final bool totpExistsBool;
 
@@ -836,7 +864,7 @@ class TwoFactorOptionsRoute
     extends _i32.PageRouteInfo<TwoFactorOptionsRouteArgs> {
   TwoFactorOptionsRoute({
     required bool totpExistsBool,
-    _i40.EntryModel? entryModel,
+    _i41.EntryModel? entryModel,
     _i39.FilesystemPath? parentFilesystemPath,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
@@ -877,7 +905,7 @@ class TwoFactorOptionsRouteArgs {
 
   final bool totpExistsBool;
 
-  final _i40.EntryModel? entryModel;
+  final _i41.EntryModel? entryModel;
 
   final _i39.FilesystemPath? parentFilesystemPath;
 
@@ -1136,9 +1164,9 @@ class VaultsSectionWrapperRoute extends _i32.PageRouteInfo<void> {
 /// [_i28.WalletConnectPage]
 class WalletConnectRoute extends _i32.PageRouteInfo<WalletConnectRouteArgs> {
   WalletConnectRoute({
-    required _i43.VaultModel vaultModel,
-    required _i45.WalletModel walletModel,
-    required _i42.NetworkTemplateModel networkTemplateModel,
+    required _i44.VaultModel vaultModel,
+    required _i46.WalletModel walletModel,
+    required _i43.NetworkTemplateModel networkTemplateModel,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -1176,11 +1204,11 @@ class WalletConnectRouteArgs {
     this.key,
   });
 
-  final _i43.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
-  final _i45.WalletModel walletModel;
+  final _i46.WalletModel walletModel;
 
-  final _i42.NetworkTemplateModel networkTemplateModel;
+  final _i43.NetworkTemplateModel networkTemplateModel;
 
   final _i34.Key? key;
 
@@ -1211,9 +1239,9 @@ class WalletConnectRouteArgs {
 /// [_i29.WalletCreatePage]
 class WalletCreateRoute extends _i32.PageRouteInfo<WalletCreateRouteArgs> {
   WalletCreateRoute({
-    required _i46.NetworkGroupModel networkGroupModel,
+    required _i47.NetworkGroupModel networkGroupModel,
     required _i39.FilesystemPath parentFilesystemPath,
-    required _i43.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -1251,11 +1279,11 @@ class WalletCreateRouteArgs {
     this.key,
   });
 
-  final _i46.NetworkGroupModel networkGroupModel;
+  final _i47.NetworkGroupModel networkGroupModel;
 
   final _i39.FilesystemPath parentFilesystemPath;
 
-  final _i43.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i34.Key? key;
 
@@ -1286,10 +1314,10 @@ class WalletCreateRouteArgs {
 /// [_i30.WalletDetailsPage]
 class WalletDetailsRoute extends _i32.PageRouteInfo<WalletDetailsRouteArgs> {
   WalletDetailsRoute({
-    required _i43.VaultModel vaultModel,
-    required _i46.NetworkGroupModel networkGroupModel,
-    required _i45.WalletModel walletModel,
-    required _i47.WalletDetailsPageCubit walletDetailsPageCubit,
+    required _i44.VaultModel vaultModel,
+    required _i47.NetworkGroupModel networkGroupModel,
+    required _i46.WalletModel walletModel,
+    required _i48.WalletDetailsPageCubit walletDetailsPageCubit,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -1330,13 +1358,13 @@ class WalletDetailsRouteArgs {
     this.key,
   });
 
-  final _i43.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
-  final _i46.NetworkGroupModel networkGroupModel;
+  final _i47.NetworkGroupModel networkGroupModel;
 
-  final _i45.WalletModel walletModel;
+  final _i46.WalletModel walletModel;
 
-  final _i47.WalletDetailsPageCubit walletDetailsPageCubit;
+  final _i48.WalletDetailsPageCubit walletDetailsPageCubit;
 
   final _i34.Key? key;
 
@@ -1370,9 +1398,9 @@ class WalletDetailsRouteArgs {
 class WalletListRoute extends _i32.PageRouteInfo<WalletListRouteArgs> {
   WalletListRoute({
     required String name,
-    required _i43.VaultModel vaultModel,
+    required _i44.VaultModel vaultModel,
     required _i39.FilesystemPath filesystemPath,
-    required _i46.NetworkGroupModel networkGroupModel,
+    required _i47.NetworkGroupModel networkGroupModel,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -1415,11 +1443,11 @@ class WalletListRouteArgs {
 
   final String name;
 
-  final _i43.VaultModel vaultModel;
+  final _i44.VaultModel vaultModel;
 
   final _i39.FilesystemPath filesystemPath;
 
-  final _i46.NetworkGroupModel networkGroupModel;
+  final _i47.NetworkGroupModel networkGroupModel;
 
   final _i34.Key? key;
 
