@@ -25,7 +25,7 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
 
     try {
       String totpSecret = TotpSecretInputParser.fromInput(data, inputFromQrBool: true);
-      bool secretInvalidBool = TotpSecretInputParser.isValidPopulatedSecret(totpSecret) == false;
+      bool secretInvalidBool = TotpSecretInputParser.isUsableSecret(totpSecret) == false;
       if (secretInvalidBool) {
         throw const ReadTotpDataException(ReadTotpDataExceptionType.secretInvalid);
       }

@@ -189,10 +189,10 @@ void main() {
       ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
 
       // Assert
-      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(processingQRBool: true, secret: '0000');
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(processingQRBool: false, secret: null);
 
       expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
-      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.unsupported);
+      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.secretInvalid);
       expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
     });
 
@@ -205,7 +205,7 @@ void main() {
       ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState();
 
       expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
-      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.unsupported);
+      expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.secretInvalid);
       expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
     });
   });
