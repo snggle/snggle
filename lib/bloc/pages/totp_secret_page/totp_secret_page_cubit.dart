@@ -43,7 +43,7 @@ class TotpSecretPageCubit extends Cubit<TotpSecretPageState> {
   }
 
   bool _isSecretValid(String totpSecret) {
-    bool secretValidBool = totpSecret.isEmpty || TotpSecretInputParser.isValidPopulatedSecret(totpSecret);
+    bool secretValidBool = totpSecret.isEmpty || TotpSecretInputParser.isUsableSecret(totpSecret);
     if (secretValidBool) {
       return true;
     }

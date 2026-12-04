@@ -67,13 +67,7 @@ class AppRouter extends RootStackRouter {
             page: EntriesSectionWrapperRoute.page,
             children: <AutoRoute>[
               AutoRoute(page: EntryListRoute.page, initial: true),
-              CustomRoute<void>(
-                page: EntryDetailsRoute.page,
-                opaque: false,
-                transitionsBuilder: TransitionsBuilders.fadeIn,
-                duration: Duration.zero,
-                reverseDuration: _fadeDuration,
-              ),
+              AutoRoute(page: EntryDetailsRoute.page),
             ],
           ),
           AutoRoute(page: AppsRoute.page),

@@ -26,16 +26,22 @@ import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.
 
 @RoutePage()
 class EntryCreateEditPage extends StatefulWidget {
-  final FilesystemPath parentFilesystemPath;
-  final EntryModel? entryModel;
   final EntryPageType entryPageType;
+  final FilesystemPath parentFilesystemPath;
   final bool? obscurePasswordBool;
+  final Future<bool> Function(
+    EntryModel entryModel,
+    Future<void> creationRouteCompletedFuture,
+  )?
+  entryCreatedFunction;
+  final EntryModel? entryModel;
 
   const EntryCreateEditPage({
     required this.entryPageType,
     required this.parentFilesystemPath,
-    this.entryModel,
     this.obscurePasswordBool = true,
+    this.entryCreatedFunction,
+    this.entryModel,
     super.key,
   });
 
@@ -179,12 +185,18 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
   }
 
   void _save() {
+    ModalRoute<dynamic>? entryRoute = ModalRoute.of(context);
+    bool routeUnavailableBool = entryRoute == null || entryRoute.isCurrent == false;
+    if (routeUnavailableBool) {
+      return;
+    }
+
     CustomLoadingDialog.show<EntryModel?>(
       context: context,
       title: 'Saving...',
-      futureFunction: entryCreateEditPageCubit.save,
+      futureFunction: () => _saveAndOpenDetails(entryRoute),
       onSuccess: (EntryModel? entryModel) {
-        bool savedEntryAvailableBool = entryModel != null && mounted;
+        bool savedEntryAvailableBool = entryModel != null && mounted && entryRoute.isCurrent;
         if (savedEntryAvailableBool == false) {
           return;
         }
@@ -197,6 +209,19 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
         }
       },
     );
+  }
+
+  Future<EntryModel?> _saveAndOpenDetails(ModalRoute<dynamic> modalRoute) async {
+    EntryModel? entryModel = await entryCreateEditPageCubit.save();
+    bool detailsUnavailableBool = entryModel == null || mounted == false || widget.entryPageType != EntryPageType.create;
+    if (detailsUnavailableBool) {
+      return entryModel;
+    }
+
+    Future<void> creationRouteCompletedFuture = modalRoute.completed.then<void>((_) {});
+    bool detailsOpenedBool = await widget.entryCreatedFunction?.call(entryModel, creationRouteCompletedFuture) ?? true;
+
+    return detailsOpenedBool ? entryModel : null;
   }
 
   Future<void> _showTwoFactorOptions() async {
