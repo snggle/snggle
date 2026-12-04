@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
 import 'package:snggle/shared/models/settings/background_logout_mode.dart';
 import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
-import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout/background_logout_settings_tile.dart';
 import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout/inactive_auto_logout_settings_tile.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
+import 'package:snggle/views/widgets/custom/custom_switch_list_tile.dart';
 
 @RoutePage()
 class AutoLogoutSettingsPage extends StatelessWidget {
@@ -34,10 +34,11 @@ class AutoLogoutSettingsPage extends StatelessWidget {
                       _handleTimeoutChanged(buildContext, inactivityLogoutTimer),
                 ),
                 const Divider(height: 32, indent: 24, endIndent: 24),
-                BackgroundLogoutSettingsTile(
-                  backgroundLogoutEnabledBool: autoLogoutState.backgroundLogoutMode == BackgroundLogoutMode.on,
-                  backgroundLogoutEnabledValueChanged: (bool backgroundLogoutEnabledBool) =>
-                      _handleModeChanged(buildContext, backgroundLogoutEnabledBool),
+                CustomSwitchListTile(
+                  title: 'Logout when the app is in the background',
+                  valueBool: autoLogoutState.backgroundLogoutMode == BackgroundLogoutMode.on,
+                  valueChanged: (bool backgroundLogoutEnabledBool) => _handleModeChanged(buildContext, backgroundLogoutEnabledBool),
+                  subtitle: 'Log out immediately when the app goes into the background or the screen is locked.',
                 ),
               ],
             ),
