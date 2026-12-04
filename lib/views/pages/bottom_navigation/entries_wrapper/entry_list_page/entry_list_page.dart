@@ -135,21 +135,41 @@ class _EntryListPageState extends State<EntryListPage> {
   }
 
   Future<void> _navigateToEntryCreateRoute() async {
-    EntryModel? entryModel = await AutoRouter.of(context).push<EntryModel>(
+    StackRouter entriesRouter = AutoRouter.of(context);
+
+    await entriesRouter.push<EntryModel>(
       EntryCreateEditRoute(
         parentFilesystemPath: entryListPageCubit.state.filesystemPath,
         entryPageType: EntryPageType.create,
+        onEntryCreated:
+            (
+              EntryModel entryModel,
+              Future<void> creationRouteCompleted,
+            ) {
+              Completer<bool> animationCompleter = Completer<bool>();
+
+              Future<void> detailsRouteFuture = entriesRouter.push<void>(
+                EntryDetailsRoute(
+                  entryModel: entryModel,
+                  newEntryBool: true,
+                  onOpeningAnimationCompleted: () {
+                    if (animationCompleter.isCompleted == false) {
+                      animationCompleter.complete(true);
+                    }
+                  },
+                  creationRouteCompleted: creationRouteCompleted,
+                ),
+              );
+
+              unawaited(entryListPageCubit.refreshAll());
+
+              return Future.any<bool>(<Future<bool>>[
+                animationCompleter.future,
+                detailsRouteFuture.then((_) => false),
+              ]);
+            },
       ),
     );
-
-    bool creationUnavailableBool = entryModel == null || mounted == false;
-    if (creationUnavailableBool) {
-      return;
-    }
-
-    EntryDetailsRoute entryDetailsRoute = EntryDetailsRoute(entryModel: entryModel, newEntryBool: true);
-    await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const EntryListRoute(), entryDetailsRoute]);
-    unawaited(entryListPageCubit.refreshAll());
   }
 
   Future<void> _navigateToNextPage(AListItemModel listItemModel, PasswordModel passwordModel) async {

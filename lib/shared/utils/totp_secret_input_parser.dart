@@ -36,7 +36,7 @@ class TotpSecretInputParser {
     return _normalizeSecret(trimmedInput);
   }
 
-  static bool isValidPopulatedSecret(String totpSecret) {
+  static bool isUsableSecret(String totpSecret) {
     try {
       return Base32Decoder.decode(totpSecret).isNotEmpty;
     } catch (_) {

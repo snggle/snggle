@@ -30,10 +30,16 @@ class EntryCreateEditPage extends StatefulWidget {
   final EntryModel? entryModel;
   final EntryPageType entryPageType;
   final bool? obscurePasswordBool;
+  final Future<bool> Function(
+    EntryModel entryModel,
+    Future<void> creationRouteCompleted,
+  )?
+  onEntryCreated;
 
   const EntryCreateEditPage({
     required this.entryPageType,
     required this.parentFilesystemPath,
+    this.onEntryCreated,
     this.entryModel,
     this.obscurePasswordBool = true,
     super.key,
@@ -179,12 +185,18 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
   }
 
   void _save() {
+    ModalRoute<dynamic>? entryRoute = ModalRoute.of(context);
+    bool routeUnavailableBool = entryRoute == null || entryRoute.isCurrent == false;
+    if (routeUnavailableBool) {
+      return;
+    }
+
     CustomLoadingDialog.show<EntryModel?>(
       context: context,
       title: 'Saving...',
-      futureFunction: entryCreateEditPageCubit.save,
+      futureFunction: () => _saveAndOpenDetails(entryRoute),
       onSuccess: (EntryModel? entryModel) {
-        bool savedEntryAvailableBool = entryModel != null && mounted;
+        bool savedEntryAvailableBool = entryModel != null && mounted && entryRoute.isCurrent;
         if (savedEntryAvailableBool == false) {
           return;
         }
@@ -197,6 +209,19 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
         }
       },
     );
+  }
+
+  Future<EntryModel?> _saveAndOpenDetails(ModalRoute<dynamic> modalRoute) async {
+    EntryModel? entryModel = await entryCreateEditPageCubit.save();
+    bool detailsUnavailableBool = entryModel == null || mounted == false || widget.entryPageType != EntryPageType.create;
+    if (detailsUnavailableBool) {
+      return entryModel;
+    }
+
+    Future<void> creationRouteCompleted = modalRoute.completed.then<void>((_) {});
+    bool detailsOpenedBool = await widget.onEntryCreated?.call(entryModel, creationRouteCompleted) ?? true;
+
+    return detailsOpenedBool ? entryModel : null;
   }
 
   Future<void> _showTwoFactorOptions() async {

@@ -172,7 +172,7 @@ void main() {
       String actualTotpSecret = 'ONXGOZ3MMU======';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = true;
@@ -185,7 +185,7 @@ void main() {
       String actualTotpSecret = 'onxgoz3mmu';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = true;
@@ -198,7 +198,7 @@ void main() {
       String actualTotpSecret = '';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
@@ -211,7 +211,7 @@ void main() {
       String actualTotpSecret = 'MZXW6YTBO1======';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
@@ -224,7 +224,7 @@ void main() {
       String actualTotpSecret = 'ONXGOZ3MMU=====A';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
@@ -237,7 +237,7 @@ void main() {
       String actualTotpSecret = '\u017FA======';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
@@ -250,7 +250,7 @@ void main() {
       String actualTotpSecret = 'MY=====';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
@@ -263,7 +263,7 @@ void main() {
       String actualTotpSecret = 'MZX=====';
 
       // Act
-      bool actualValidBool = TotpSecretInputParser.isValidPopulatedSecret(actualTotpSecret);
+      bool actualValidBool = TotpSecretInputParser.isUsableSecret(actualTotpSecret);
 
       // Assert
       bool expectedValidBool = false;
