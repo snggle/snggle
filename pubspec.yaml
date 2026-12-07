@@ -70,7 +70,7 @@ dependencies:
 
   # Wrap a widget with CustomPopupMenu, Tap or Long Press this widget, a popup menu would display in a suitable position.
   # https://pub.dev/packages/custom_pop_up_menu
-  custom_pop_up_menu: 1.2.4
+
 
   # Extremely fast, easy to use, and fully async NoSQL database for Flutter.
   # https://pub.dev/packages/isar_community:
@@ -111,6 +111,11 @@ dependencies:
     git:
       url: https://github.com/snggle/cryptography_utils.git
       ref: master
+
+  custom_pop_up_menu:
+    git:
+      url: https://github.com/balladyna/custom_pop_up_menu.git
+      ref: ow-bugfix/will-pop-scope
 
 dev_dependencies:
   flutter_test:
