@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_state.dart';
@@ -33,6 +34,8 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
   EntryModel get entryModel => _entryModel;
 
   TextEditingController get totpCodeTextEditingController => _totpController.totpCodeTextEditingController;
+
+  ValueListenable<double> get totpTimerValueListenable => _totpController.timerValueListenable;
 
   @override
   Future<void> close() async {

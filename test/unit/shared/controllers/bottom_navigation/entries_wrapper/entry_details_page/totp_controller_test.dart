@@ -31,7 +31,7 @@ void main() {
         // Assert
         const List<int?> expectedUpdates = <int?>[8];
 
-        expect(actualTotpController.totpCodeTextEditingController.text, '578 294');
+        expect(actualTotpController.totpCodeTextEditingController.text, '578294');
         expect(actualUpdates, expectedUpdates);
       },
     );
@@ -55,10 +55,7 @@ void main() {
         // Assert
         const List<int?> expectedUpdates = <int?>[30];
 
-        expect(
-          actualTotpController.totpCodeTextEditingController.text,
-          '578 294',
-        );
+        expect(actualTotpController.totpCodeTextEditingController.text, '578294');
         expect(actualUpdates, expectedUpdates);
       },
     );

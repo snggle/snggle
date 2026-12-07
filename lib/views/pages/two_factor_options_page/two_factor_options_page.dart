@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/router/router.gr.dart';
-import 'package:snggle/shared/utils/filesystem_path.dart';
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/scan_totp_qr_page/scan_totp_qr_page.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
@@ -14,12 +13,10 @@ import 'package:snggle/views/widgets/icons/asset_icon.dart';
 class TwoFactorOptionsPage extends StatelessWidget {
   final bool totpExistsBool;
   final EntryModel? entryModel;
-  final FilesystemPath? parentFilesystemPath;
 
   const TwoFactorOptionsPage({
     required this.totpExistsBool,
     this.entryModel,
-    this.parentFilesystemPath,
     super.key,
   });
 
@@ -129,8 +126,6 @@ class TwoFactorOptionsPage extends StatelessWidget {
   }
 
   void _closeEntryFlow(BuildContext context) {
-    Navigator.of(context, rootNavigator: true)
-      ..pop()
-      ..pop();
+    Navigator.of(context, rootNavigator: true).popUntil(ModalRoute.withName(BottomNavigationRoute.name));
   }
 }

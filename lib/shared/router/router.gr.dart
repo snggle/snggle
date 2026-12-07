@@ -868,7 +868,6 @@ class TwoFactorOptionsRoute
   TwoFactorOptionsRoute({
     required bool totpExistsBool,
     _i41.EntryModel? entryModel,
-    _i39.FilesystemPath? parentFilesystemPath,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
@@ -876,7 +875,6 @@ class TwoFactorOptionsRoute
          args: TwoFactorOptionsRouteArgs(
            totpExistsBool: totpExistsBool,
            entryModel: entryModel,
-           parentFilesystemPath: parentFilesystemPath,
            key: key,
          ),
          initialChildren: children,
@@ -891,7 +889,6 @@ class TwoFactorOptionsRoute
       return _i20.TwoFactorOptionsPage(
         totpExistsBool: args.totpExistsBool,
         entryModel: args.entryModel,
-        parentFilesystemPath: args.parentFilesystemPath,
         key: args.key,
       );
     },
@@ -902,7 +899,6 @@ class TwoFactorOptionsRouteArgs {
   const TwoFactorOptionsRouteArgs({
     required this.totpExistsBool,
     this.entryModel,
-    this.parentFilesystemPath,
     this.key,
   });
 
@@ -910,13 +906,11 @@ class TwoFactorOptionsRouteArgs {
 
   final _i41.EntryModel? entryModel;
 
-  final _i39.FilesystemPath? parentFilesystemPath;
-
   final _i34.Key? key;
 
   @override
   String toString() {
-    return 'TwoFactorOptionsRouteArgs{totpExistsBool: $totpExistsBool, entryModel: $entryModel, parentFilesystemPath: $parentFilesystemPath, key: $key}';
+    return 'TwoFactorOptionsRouteArgs{totpExistsBool: $totpExistsBool, entryModel: $entryModel, key: $key}';
   }
 
   @override
@@ -925,16 +919,12 @@ class TwoFactorOptionsRouteArgs {
     if (other is! TwoFactorOptionsRouteArgs) return false;
     return totpExistsBool == other.totpExistsBool &&
         entryModel == other.entryModel &&
-        parentFilesystemPath == other.parentFilesystemPath &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
-      totpExistsBool.hashCode ^
-      entryModel.hashCode ^
-      parentFilesystemPath.hashCode ^
-      key.hashCode;
+      totpExistsBool.hashCode ^ entryModel.hashCode ^ key.hashCode;
 }
 
 /// generated route for

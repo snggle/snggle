@@ -132,13 +132,13 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
 
     EntrySecretsModel currentSecrets = _entrySecretsModel ?? await _secretsService.get(entryModel.filesystemPath, entryPasswordModel);
 
-    Map<String, dynamic> json = currentSecrets.toJson()
-      ..['email'] = email
-      ..['username'] = username
-      ..['password'] = password
-      ..['totpSecret'] = totpSecret;
+    EntrySecretsModel updatedSecrets = currentSecrets.copyWith(
+      email: email,
+      username: username,
+      password: password,
+      totpSecret: totpSecret,
+    );
 
-    EntrySecretsModel updatedSecrets = EntrySecretsModel.fromJson(entryModel.filesystemPath, json);
     EntryModel updatedEntryModel = entryModel.copyWith(
       name: name.trim(),
       website: website.trim(),

@@ -25,6 +25,21 @@ class EntrySecretsModel extends ASecretsModel {
     );
   }
 
+  EntrySecretsModel copyWith({
+    String? email,
+    String? username,
+    String? password,
+    String? totpSecret,
+  }) {
+    return EntrySecretsModel(
+      filesystemPath: filesystemPath,
+      email: email ?? this.email,
+      username: username ?? this.username,
+      password: password ?? this.password,
+      totpSecret: totpSecret ?? this.totpSecret,
+    );
+  }
+
   @override
   Map<String, dynamic> toJson() {
     return <String, dynamic>{

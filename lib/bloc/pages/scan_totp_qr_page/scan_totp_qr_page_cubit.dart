@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/scan_totp_qr_page/scan_totp_qr_page_state.dart';
@@ -44,9 +42,9 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
     emit(const ScanTotpQRPageState());
   }
 
-  Future<void> _finishScanning(String totpSecret) async {
+  void _finishScanning(String totpSecret) {
     try {
-      emit(ScanTotpQRPageState(processingQRBool: true, secret: totpSecret));
+      emit(ScanTotpQRPageState(secret: totpSecret));
     } catch (_) {
       _onError(ReadTotpDataExceptionType.unsupported);
     }
