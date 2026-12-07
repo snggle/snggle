@@ -7,8 +7,8 @@ void main() {
   late ScanTotpQRPageCubit actualScanTotpQRPageCubit;
   late ReadTotpDataExceptionType? actualReadTotpDataExceptionType;
 
-  group('Test of ScanTotpQRPageCubit process (scanning supported TOTP QR)', () {
-    setUpAll(() {
+  group('Tests of ScanTotpQRPageCubit process (scanning supported TOTP QR)', () {
+    setUp(() {
       actualReadTotpDataExceptionType = null;
 
       actualScanTotpQRPageCubit = ScanTotpQRPageCubit(
@@ -16,6 +16,10 @@ void main() {
           actualReadTotpDataExceptionType = type;
         },
       );
+    });
+
+    tearDown(() async {
+      await actualScanTotpQRPageCubit.close();
     });
 
     test('Should [return ScanTotpQRPageState] with initial values', () {
@@ -36,18 +40,34 @@ void main() {
       ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
 
       // Assert
-      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(
-        processingQRBool: true,
-        secret: 'jbswy3dpehpk3pxp',
-      );
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(secret: 'jbswy3dpehpk3pxp');
 
       expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
       expect(actualReadTotpDataExceptionType, null);
       expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
     });
 
-    test('Should [return ScanTotpQRPageState] with reset values', () {
+    test('Should [keep the first secret] if [another valid QR code arrives after success]', () {
+      // Arrange
+      actualScanTotpQRPageCubit.processQR('otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP');
+
       // Act
+      // ignore: cascade_invocations
+      actualScanTotpQRPageCubit.processQR('otpauth://totp/Example?secret=MZXW6YTBOI');
+      ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
+
+      // Assert
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(secret: 'jbswy3dpehpk3pxp');
+
+      expect(actualScanTotpQRPageState, expectedScanTotpQRPageState);
+    });
+
+    test('Should [clear the stored secret] if [reset after a valid QR scan]', () {
+      // Arrange
+      actualScanTotpQRPageCubit.processQR('otpauth://totp/Example?secret=JBSWY3DPEHPK3PXP');
+
+      // Act
+      // ignore: cascade_invocations
       actualScanTotpQRPageCubit.reset();
       ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
 
@@ -189,7 +209,7 @@ void main() {
       ScanTotpQRPageState actualScanTotpQRPageState = actualScanTotpQRPageCubit.state;
 
       // Assert
-      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState(processingQRBool: false, secret: null);
+      ScanTotpQRPageState expectedScanTotpQRPageState = const ScanTotpQRPageState();
 
       expect(actualScanTotpQRPageCubit.progressNotifier.value, 0);
       expect(actualReadTotpDataExceptionType, ReadTotpDataExceptionType.secretInvalid);

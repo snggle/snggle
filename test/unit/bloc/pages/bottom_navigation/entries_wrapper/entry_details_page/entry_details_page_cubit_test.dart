@@ -16,7 +16,7 @@ import '../../../../../../utils/test_database.dart';
 
 void main() {
   final TestDatabase testDatabase = TestDatabase();
-  
+
   group('Tests of EntryDetailsPageCubit without TOTP', () {
     late EntryDetailsPageCubit actualEntryDetailsPageCubit;
     late EntryModel actualEntryModel;
@@ -165,7 +165,7 @@ void main() {
         );
 
         expect(actualEntryDetailsPageCubit.state, expectedEntryDetailsPageState);
-        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578 294');
+        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578294');
       });
     });
 
@@ -213,7 +213,7 @@ void main() {
         expect(actualSavedEntryModel, expectedSavedEntryModel);
         expect(actualSavedEntrySecrets, expectedSavedEntrySecrets);
         expect(actualEntryDetailsPageCubit.state, expectedEntryDetailsPageState);
-        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578 294');
+        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578294');
       });
     });
   });
