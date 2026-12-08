@@ -1,5 +1,4 @@
 import 'package:cryptography_utils/cryptography_utils.dart';
-import 'package:flutter/foundation.dart';
 import 'package:isar_community/isar.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/entities/vault_entity/vault_entity.dart';
@@ -39,10 +38,10 @@ class VaultModelFactory {
     int vaultId = await _vaultsService.save(vaultModel);
     vaultModel = await _vaultsService.updateFilesystemPath(vaultId, parentFilesystemPath);
 
-    if (kDebugMode) { // for test purpose only, to delete before merge!
-      debugPrint('[VaultSaveTest] Vault $vaultId saved in Isar. Press Home now.');
-      await Future<void>.delayed(const Duration(seconds: 15));
-    }
+    // if (kDebugMode) { // for test purpose only, to delete before merge!
+    //   debugPrint('[VaultSaveTest] Vault $vaultId saved in Isar. Press Home now.');
+    //   await Future<void>.delayed(const Duration(seconds: 2));
+    // }
 
     VaultSecretsModel vaultSecretsModel = VaultSecretsModel(
       filesystemPath: vaultModel.filesystemPath,

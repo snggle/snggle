@@ -43,7 +43,7 @@ class _AppMasterKeyCreatePageState extends State<AppMasterKeyCreatePage> {
     await CustomLoadingDialog.show<void>(
       context: buildContext,
       title: 'Saving...',
-      futureFunction: () {},
+      futureFunction: () async {},
       onSuccess: (_) async {
         await AutoRouter.of(buildContext).push(
           AppPinSetUpRoute(
