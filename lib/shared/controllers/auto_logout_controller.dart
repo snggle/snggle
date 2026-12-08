@@ -16,6 +16,7 @@ class AutoLogoutController {
   final AppRouter _appRouter;
   final AppService _appService;
   final AutoLogoutCubit _autoLogoutCubit;
+  final ValueChanged<bool>? _onBackgroundLockChanged;
   final Stopwatch _stopwatch = Stopwatch();
 
   bool _appUnlockedBool = false;
@@ -31,6 +32,7 @@ class AutoLogoutController {
     required this._appRouter,
     required this._appService,
     required this._autoLogoutCubit,
+    this._onBackgroundLockChanged,
   });
 
   void dispose() {
@@ -69,8 +71,9 @@ class AutoLogoutController {
 
   void _handleAppHidden() {
     bool backgroundLogoutEnabledBool = _autoLogoutState.backgroundLogoutMode == BackgroundLogoutMode.on;
-    if (backgroundLogoutEnabledBool && _appUnlockedBool) {
-      _backgroundLogoutTimer ??= Timer(const Duration(seconds: 1), _handleLogout);
+    if (backgroundLogoutEnabledBool && _appUnlockedBool && _backgroundLogoutTimer == null) {
+      _backgroundLogoutTimer = Timer(const Duration(seconds: 1), _handleLogout);
+      _onBackgroundLockChanged?.call(true);
     }
   }
 
@@ -81,7 +84,7 @@ class AutoLogoutController {
     _autoLogoutState = autoLogoutState;
 
     if (autoLogoutState.backgroundLogoutMode == BackgroundLogoutMode.off) {
-      _cancelBackgroundLogoutTimer();
+      _cancelBackgroundLogoutTimer(dismissLockBool: true);
     }
     if (inactivitySettingsChangedBool) {
       handleUserInteraction();
@@ -124,9 +127,17 @@ class AutoLogoutController {
     }
   }
 
-  void _cancelBackgroundLogoutTimer() {
+  void _cancelBackgroundLogoutTimer({bool dismissLockBool = false}) {
+    if (_backgroundLogoutTimer == null) {
+      return;
+    }
+
     _backgroundLogoutTimer?.cancel();
     _backgroundLogoutTimer = null;
+
+    if (dismissLockBool) {
+      _onBackgroundLockChanged?.call(false);
+    }
   }
 
   void _cancelInactivityLogoutTimer() {
