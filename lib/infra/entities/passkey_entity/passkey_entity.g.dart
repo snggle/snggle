@@ -32,32 +32,33 @@ const PasskeyEntitySchema = CollectionSchema(
       name: r'encryptedBool',
       type: IsarType.bool,
     ),
+    r'entryId': PropertySchema(id: 3, name: r'entryId', type: IsarType.long),
     r'filesystemPathString': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'filesystemPathString',
       type: IsarType.string,
     ),
-    r'name': PropertySchema(id: 4, name: r'name', type: IsarType.string),
+    r'name': PropertySchema(id: 5, name: r'name', type: IsarType.string),
     r'pinnedBool': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'pinnedBool',
       type: IsarType.bool,
     ),
-    r'rpId': PropertySchema(id: 6, name: r'rpId', type: IsarType.string),
-    r'rpName': PropertySchema(id: 7, name: r'rpName', type: IsarType.string),
+    r'rpId': PropertySchema(id: 7, name: r'rpId', type: IsarType.string),
+    r'rpName': PropertySchema(id: 8, name: r'rpName', type: IsarType.string),
     r'signCount': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'signCount',
       type: IsarType.long,
     ),
     r'userDisplayName': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'userDisplayName',
       type: IsarType.string,
     ),
-    r'userId': PropertySchema(id: 10, name: r'userId', type: IsarType.longList),
+    r'userId': PropertySchema(id: 11, name: r'userId', type: IsarType.longList),
     r'userName': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'userName',
       type: IsarType.string,
     ),
@@ -118,15 +119,16 @@ void _passkeyEntitySerialize(
   writer.writeLong(offsets[0], object.algorithm);
   writer.writeLongList(offsets[1], object.credentialId);
   writer.writeBool(offsets[2], object.encryptedBool);
-  writer.writeString(offsets[3], object.filesystemPathString);
-  writer.writeString(offsets[4], object.name);
-  writer.writeBool(offsets[5], object.pinnedBool);
-  writer.writeString(offsets[6], object.rpId);
-  writer.writeString(offsets[7], object.rpName);
-  writer.writeLong(offsets[8], object.signCount);
-  writer.writeString(offsets[9], object.userDisplayName);
-  writer.writeLongList(offsets[10], object.userId);
-  writer.writeString(offsets[11], object.userName);
+  writer.writeLong(offsets[3], object.entryId);
+  writer.writeString(offsets[4], object.filesystemPathString);
+  writer.writeString(offsets[5], object.name);
+  writer.writeBool(offsets[6], object.pinnedBool);
+  writer.writeString(offsets[7], object.rpId);
+  writer.writeString(offsets[8], object.rpName);
+  writer.writeLong(offsets[9], object.signCount);
+  writer.writeString(offsets[10], object.userDisplayName);
+  writer.writeLongList(offsets[11], object.userId);
+  writer.writeString(offsets[12], object.userName);
 }
 
 PasskeyEntity _passkeyEntityDeserialize(
@@ -139,16 +141,17 @@ PasskeyEntity _passkeyEntityDeserialize(
     algorithm: reader.readLong(offsets[0]),
     credentialId: reader.readLongList(offsets[1]) ?? [],
     encryptedBool: reader.readBool(offsets[2]),
-    filesystemPathString: reader.readString(offsets[3]),
+    entryId: reader.readLong(offsets[3]),
+    filesystemPathString: reader.readString(offsets[4]),
     id: id,
-    name: reader.readString(offsets[4]),
-    pinnedBool: reader.readBool(offsets[5]),
-    rpId: reader.readString(offsets[6]),
-    rpName: reader.readString(offsets[7]),
-    signCount: reader.readLong(offsets[8]),
-    userDisplayName: reader.readString(offsets[9]),
-    userId: reader.readLongList(offsets[10]) ?? [],
-    userName: reader.readString(offsets[11]),
+    name: reader.readString(offsets[5]),
+    pinnedBool: reader.readBool(offsets[6]),
+    rpId: reader.readString(offsets[7]),
+    rpName: reader.readString(offsets[8]),
+    signCount: reader.readLong(offsets[9]),
+    userDisplayName: reader.readString(offsets[10]),
+    userId: reader.readLongList(offsets[11]) ?? [],
+    userName: reader.readString(offsets[12]),
   );
   return object;
 }
@@ -167,22 +170,24 @@ P _passkeyEntityDeserializeProp<P>(
     case 2:
       return (reader.readBool(offset)) as P;
     case 3:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 4:
       return (reader.readString(offset)) as P;
     case 5:
-      return (reader.readBool(offset)) as P;
-    case 6:
       return (reader.readString(offset)) as P;
+    case 6:
+      return (reader.readBool(offset)) as P;
     case 7:
       return (reader.readString(offset)) as P;
     case 8:
-      return (reader.readLong(offset)) as P;
-    case 9:
       return (reader.readString(offset)) as P;
+    case 9:
+      return (reader.readLong(offset)) as P;
     case 10:
-      return (reader.readLongList(offset) ?? []) as P;
+      return (reader.readString(offset)) as P;
     case 11:
+      return (reader.readLongList(offset) ?? []) as P;
+    case 12:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -512,6 +517,61 @@ extension PasskeyEntityQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(property: r'encryptedBool', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterFilterCondition>
+  entryIdEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'entryId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterFilterCondition>
+  entryIdGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'entryId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterFilterCondition>
+  entryIdLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'entryId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterFilterCondition>
+  entryIdBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'entryId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
       );
     });
   }
@@ -1636,6 +1696,18 @@ extension PasskeyEntityQuerySortBy
     });
   }
 
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterSortBy> sortByEntryId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entryId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterSortBy> sortByEntryIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entryId', Sort.desc);
+    });
+  }
+
   QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterSortBy>
   sortByFilesystemPathString() {
     return QueryBuilder.apply(this, (query) {
@@ -1766,6 +1838,18 @@ extension PasskeyEntityQuerySortThenBy
   thenByEncryptedBoolDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'encryptedBool', Sort.desc);
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterSortBy> thenByEntryId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entryId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QAfterSortBy> thenByEntryIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'entryId', Sort.desc);
     });
   }
 
@@ -1907,6 +1991,12 @@ extension PasskeyEntityQueryWhereDistinct
     });
   }
 
+  QueryBuilder<PasskeyEntity, PasskeyEntity, QDistinct> distinctByEntryId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'entryId');
+    });
+  }
+
   QueryBuilder<PasskeyEntity, PasskeyEntity, QDistinct>
   distinctByFilesystemPathString({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2002,6 +2092,12 @@ extension PasskeyEntityQueryProperty
   QueryBuilder<PasskeyEntity, bool, QQueryOperations> encryptedBoolProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'encryptedBool');
+    });
+  }
+
+  QueryBuilder<PasskeyEntity, int, QQueryOperations> entryIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'entryId');
     });
   }
 

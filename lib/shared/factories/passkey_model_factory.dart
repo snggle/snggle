@@ -15,6 +15,7 @@ class PasskeyModelFactory {
   final SecretsService _secretsService = globalLocator<SecretsService>();
 
   Future<PasskeyModel> createNewPasskey({
+    required int entryId,
     required String rpId,
     required String rpName,
     required String userName,
@@ -24,6 +25,7 @@ class PasskeyModelFactory {
     required Uint8List privateKey,
   }) async {
     PasskeyModel passkeyModel = PasskeyModel(
+      entryId: entryId,
       id: Isar.autoIncrement,
       encryptedBool: false,
       pinnedBool: false,
@@ -65,6 +67,7 @@ class PasskeyModelFactory {
 
   PasskeyModel createFromEntity(PasskeyEntity entity) {
     return PasskeyModel(
+      entryId: entity.entryId,
       id: entity.id,
       encryptedBool: entity.encryptedBool,
       pinnedBool: entity.pinnedBool,

@@ -21,6 +21,7 @@ class PasskeyEntity extends Equatable {
 
   final int algorithm;
   final int signCount;
+  final int entryId;
 
   @Index()
   final String filesystemPathString;
@@ -39,6 +40,7 @@ class PasskeyEntity extends Equatable {
     required this.credentialId,
     required this.algorithm,
     required this.signCount,
+    required this.entryId,
     required this.filesystemPathString,
     required this.name,
   });
@@ -56,6 +58,7 @@ class PasskeyEntity extends Equatable {
       credentialId: passkeyModel.credentialId,
       algorithm: passkeyModel.algorithm,
       signCount: passkeyModel.signCount,
+      entryId: passkeyModel.entryId,
       filesystemPathString: passkeyModel.filesystemPath.fullPath,
       name: passkeyModel.name,
     );
@@ -73,6 +76,7 @@ class PasskeyEntity extends Equatable {
     List<int>? credentialId,
     int? algorithm,
     int? signCount,
+    int? entryId,
     String? filesystemPathString,
     String? name,
   }) {
@@ -88,6 +92,7 @@ class PasskeyEntity extends Equatable {
       credentialId: credentialId ?? this.credentialId,
       algorithm: algorithm ?? this.algorithm,
       signCount: signCount ?? this.signCount,
+      entryId: entryId ?? this.entryId,
       filesystemPathString: filesystemPathString ?? this.filesystemPathString,
       name: name ?? this.name,
     );
@@ -109,6 +114,7 @@ class PasskeyEntity extends Equatable {
     credentialId,
     algorithm,
     signCount,
+    entryId,
     filesystemPathString,
     name,
   ];

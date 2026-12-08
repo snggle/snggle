@@ -12,6 +12,7 @@ class PasskeyModel extends AListItemModel {
   final Uint8List credentialId;
   final int algorithm;
   final int signCount;
+  final int entryId;
 
   PasskeyModel({
     required super.id,
@@ -27,6 +28,7 @@ class PasskeyModel extends AListItemModel {
     required this.credentialId,
     required this.algorithm,
     required this.signCount,
+    required this.entryId,
   });
 
   @override
@@ -44,6 +46,7 @@ class PasskeyModel extends AListItemModel {
     Uint8List? credentialId,
     int? algorithm,
     int? signCount,
+    int? entryId,
   }) {
     return PasskeyModel(
       id: id ?? this.id,
@@ -59,6 +62,7 @@ class PasskeyModel extends AListItemModel {
       credentialId: credentialId ?? this.credentialId,
       algorithm: algorithm ?? this.algorithm,
       signCount: signCount ?? this.signCount,
+      entryId: entryId ?? this.entryId,
     );
   }
 
@@ -83,5 +87,6 @@ class PasskeyModel extends AListItemModel {
     credentialId,
     algorithm,
     signCount,
+    entryId,
   ];
 }

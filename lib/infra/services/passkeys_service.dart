@@ -29,6 +29,14 @@ class PasskeysService implements IListItemsService<PasskeyModel> {
     return globalLocator<PasskeyModelFactory>().createFromEntities(entities);
   }
 
+  Future<List<PasskeyModel>> getAllByEntryId(int entryId) async {
+    List<PasskeyEntity> entities =
+    await _passkeysRepository.getAllByEntryId(entryId);
+
+    return globalLocator<PasskeyModelFactory>()
+        .createFromEntities(entities);
+  }
+
   Future<PasskeyModel> getByCredentialId(List<int> credentialId) async {
     PasskeyEntity entity = await _passkeysRepository.getByCredentialId(credentialId);
     return globalLocator<PasskeyModelFactory>().createFromEntity(entity);
@@ -81,6 +89,14 @@ class PasskeysService implements IListItemsService<PasskeyModel> {
     PasskeyModel item = await getById(id);
     await _secretsService.delete(item.filesystemPath);
     await _passkeysRepository.deleteById(id);
+  }
+
+  Future<void> deleteAllByEntryId(int entryId) async {
+    List<PasskeyModel> passkeys = await getAllByEntryId(entryId);
+
+    for (PasskeyModel passkey in passkeys) {
+      await deleteById(passkey.id);
+    }
   }
 
   @override

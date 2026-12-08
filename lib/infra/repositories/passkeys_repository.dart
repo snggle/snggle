@@ -23,6 +23,16 @@ class PasskeysRepository {
     return isarDatabaseManager.perform((Isar isar) => isar.passkeys.where().filter().rpIdEqualTo(rpId).findAll());
   }
 
+  Future<List<PasskeyEntity>> getAllByEntryId(int entryId) async {
+    return isarDatabaseManager.perform(
+          (Isar isar) => isar.passkeys
+          .where()
+          .filter()
+          .entryIdEqualTo(entryId)
+          .findAll(),
+    );
+  }
+
   Future<PasskeyEntity> getByCredentialId(List<int> credentialId) async {
     // Comparing binary IDs in Dart avoids relying on a generated Isar list-equality filter.
     List<PasskeyEntity> entities = await getAll();
