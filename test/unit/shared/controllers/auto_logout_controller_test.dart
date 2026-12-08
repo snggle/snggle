@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,7 @@ import '../../../utils/test_database.dart';
 void main() {
   TestWidgetsFlutterBinding testWidgetsFlutterBinding = TestWidgetsFlutterBinding.ensureInitialized();
 
+  late List<bool> backgroundLockChanges;
   late TestDatabase testDatabase;
   late AppRouter appRouter;
   late AutoLogoutCubit autoLogoutCubit;
@@ -57,10 +60,12 @@ void main() {
     activeWalletController.setActiveWallet(walletModel: walletModel);
 
     controllerInitializedBool = false;
+    backgroundLockChanges = <bool>[];
     autoLogoutController = AutoLogoutController(
       appRouter: appRouter,
       appService: globalLocator<AppService>(),
       autoLogoutCubit: autoLogoutCubit,
+      onBackgroundLockChanged: backgroundLockChanges.add,
     );
   });
 
@@ -82,7 +87,7 @@ void main() {
       addTearDown(testWidgetsFlutterBinding.postTest);
 
       return testWidgetsFlutterBinding.runTest(
-        () async {
+            () async {
           testWidgetsFlutterBinding.reset();
           try {
             await testBody();
@@ -93,7 +98,7 @@ void main() {
             }
           }
         },
-        () {},
+            () {},
         description: description,
       );
     });
@@ -415,9 +420,9 @@ void main() {
       await pumpElapsed(const Duration(seconds: 30));
 
       // Act
-      await appRouter.pushAll(<PageRouteInfo>[
+      unawaited(appRouter.pushAll(<PageRouteInfo>[
         AppPinChangeRoute(children: <PageRouteInfo>[AppPinAuthRoute(appPinType: AppPinType.change)]),
-      ]);
+      ]));
       await testWidgetsFlutterBinding.pump();
       expect(appRouter.stack.last.name, AppPinChangeRoute.name);
       await pumpElapsed(const Duration(seconds: 29));
@@ -440,7 +445,7 @@ void main() {
       await pumpElapsed(const Duration(seconds: 30));
 
       // Act
-      await appRouter.pushAll(<PageRouteInfo>[const PrivacyPolicyRoute()]);
+      unawaited(appRouter.pushAll(<PageRouteInfo>[const PrivacyPolicyRoute()]));
       await testWidgetsFlutterBinding.pump();
       expect(appRouter.stack.last.name, PrivacyPolicyRoute.name);
       await pumpElapsed(const Duration(seconds: 29));
@@ -609,6 +614,7 @@ void main() {
 
       // Act
       await setBackgroundLogoutMode(BackgroundLogoutMode.off);
+      expect(backgroundLockChanges, <bool>[true, false]);
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
@@ -653,9 +659,9 @@ void main() {
   });
 
   group('Tests of AutoLogoutController background logout timing', () {
-    controllerTest('Should [schedule logout one second after hiding]', () async {
+    controllerTest('Should [log out one second after hiding] with the default background setting', () async {
       // Arrange
-      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+      expect(autoLogoutCubit.state.backgroundLogoutMode, BackgroundLogoutMode.on);
       await navigateToAuthenticatedRoute();
       initController();
 
@@ -668,6 +674,7 @@ void main() {
 
       // Act
       testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      expect(backgroundLockChanges, <bool>[true]);
       await pumpElapsed(const Duration(milliseconds: 999));
 
       // Assert
@@ -694,6 +701,77 @@ void main() {
       await pumpElapsed(const Duration(milliseconds: 499));
 
       // Assert
+      expect(backgroundLockChanges, <bool>[true]);
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [keep the first deadline and request the lock once] when hidden twice', () async {
+      // Arrange
+      await navigateToAuthenticatedRoute();
+      initController();
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+
+      // Act
+      showApp();
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 499));
+
+      // Assert
+      expect(backgroundLockChanges, <bool>[true]);
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [start a fresh background timeout] after cancelling a pending logout and enabling it again', () async {
+      // Arrange
+      await navigateToAuthenticatedRoute();
+      initController();
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
+      showApp();
+      await setBackgroundLogoutMode(BackgroundLogoutMode.on);
+
+      // Act
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 999));
+
+      // Assert
+      expect(backgroundLockChanges, <bool>[true, false, true]);
+      expectSessionPreserved();
+
+      // Act
+      await pumpElapsed(const Duration(milliseconds: 1));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [keep the background deadline] when inactivity logout is enabled during the delay', () async {
+      // Arrange
+      await navigateToAuthenticatedRoute();
+      initController();
+      hideApp();
+      await pumpElapsed(const Duration(milliseconds: 500));
+
+      // Act
+      await enableInactivityLogout();
+      await pumpElapsed(const Duration(milliseconds: 499));
+
+      // Assert
+      expect(backgroundLockChanges, <bool>[true]);
       expectSessionPreserved();
 
       // Act
@@ -711,7 +789,7 @@ void main() {
 
       // Act
       testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-      await pumpElapsed(const Duration(seconds: 2));
+      await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
       expectSessionPreserved();
@@ -722,6 +800,7 @@ void main() {
 
       // Assert
       expectSessionPreserved();
+      expect(backgroundLockChanges, isEmpty);
       expect(appRouter.stack.single.name, BottomNavigationRoute.name);
     });
   });
@@ -739,6 +818,7 @@ void main() {
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
+      expect(backgroundLockChanges, isEmpty);
       expectSessionPreserved();
       expect(appRouter.stack.single.name, BottomNavigationRoute.name);
     });
@@ -754,6 +834,7 @@ void main() {
       await pumpElapsed(const Duration(seconds: 1));
 
       // Assert
+      expect(backgroundLockChanges, isEmpty);
       expectSessionPreserved();
       expect(appRouter.stack.single.name, AppPinAuthRoute.name);
     });

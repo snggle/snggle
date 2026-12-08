@@ -12,6 +12,7 @@ import 'package:snggle/shared/bindings/text_input_activity_binding.dart';
 import 'package:snggle/shared/controllers/auto_logout_controller.dart';
 import 'package:snggle/shared/platform/text_input_activity_messenger.dart';
 import 'package:snggle/shared/router/router.dart';
+import 'package:snggle/views/widgets/custom/dialog/custom_locking_dialog.dart';
 
 Future<void> main() async {
   TextInputActivityBinding();
@@ -50,6 +51,7 @@ class _AppCoreState extends State<AppCore> {
       appRouter: _appRouter,
       appService: globalLocator<AppService>(),
       autoLogoutCubit: context.read<AutoLogoutCubit>(),
+      onBackgroundLockChanged: _handleBackgroundLock,
     );
     _autoLogoutController.init();
 
@@ -97,5 +99,12 @@ class _AppCoreState extends State<AppCore> {
 
   void _handlePointerInteraction(PointerEvent pointerEvent) {
     _autoLogoutController.handleUserInteraction();
+  }
+
+  void _handleBackgroundLock(bool pendingBool) {
+    final NavigatorState? navigator = _appRouter.navigatorKey.currentState;
+    if (navigator != null) {
+      CustomLockingDialog.setLocking(navigator, pendingBool: pendingBool);
+    }
   }
 }
