@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snggle/shared/controllers/bottom_navigation/entries_wrapper/entry_details_page/totp_controller.dart';
 
@@ -6,11 +8,13 @@ void main() {
   final DateTime timestamp = DateTime.fromMillisecondsSinceEpoch(1779174562000, isUtc: true);
 
   group('Tests of TotpController.start()', () {
+    late DateTime actualTimestamp;
     late TotpController actualTotpController;
     late List<int?> actualUpdates;
 
     setUp(() {
-      actualTotpController = TotpController();
+      actualTimestamp = timestamp;
+      actualTotpController = TotpController(currentTimeCallback: () => actualTimestamp);
       actualUpdates = <int?>[];
     });
 
@@ -24,7 +28,6 @@ void main() {
         // Act
         actualTotpController.start(
           totpSecret: totpSecret,
-          timestamp: timestamp,
           onUpdate: actualUpdates.add,
         );
 
@@ -40,7 +43,7 @@ void main() {
       'Should [report 30 remaining seconds] if [a TOTP period has just started]',
       () {
         // Arrange
-        DateTime actualPeriodStart = DateTime.fromMillisecondsSinceEpoch(
+        actualTimestamp = DateTime.fromMillisecondsSinceEpoch(
           1779174540000,
           isUtc: true,
         );
@@ -48,7 +51,6 @@ void main() {
         // Act
         actualTotpController.start(
           totpSecret: totpSecret,
-          timestamp: actualPeriodStart,
           onUpdate: actualUpdates.add,
         );
 
@@ -61,12 +63,43 @@ void main() {
     );
 
     test(
+      'Should [refresh the code and reset the countdown] if [the clock crosses a TOTP period boundary]',
+      () async {
+        // Arrange
+        actualTimestamp = DateTime.fromMillisecondsSinceEpoch(1779174569000, isUtc: true);
+        Completer<void> actualPeriodUpdateCompleter = Completer<void>();
+
+        // Act
+        actualTotpController.start(
+          totpSecret: totpSecret,
+          onUpdate: (int? remainingSeconds) {
+            actualUpdates.add(remainingSeconds);
+            bool newPeriodBool = remainingSeconds == 30;
+            if (newPeriodBool) {
+              actualPeriodUpdateCompleter.complete();
+            }
+          },
+        );
+        actualTimestamp = actualTimestamp.add(const Duration(seconds: 1));
+        await actualPeriodUpdateCompleter.future.timeout(const Duration(seconds: 1));
+
+        // Assert
+        const String expectedTotpCode = '328407';
+        const double expectedProgress = 1;
+        const List<int?> expectedUpdates = <int?>[1, 30];
+
+        expect(actualTotpController.totpCodeTextEditingController.text, expectedTotpCode);
+        expect(actualTotpController.timerValueListenable.value, expectedProgress);
+        expect(actualUpdates, expectedUpdates);
+      },
+    );
+
+    test(
       'Should [report NULL and leave the code empty] if [the secret is invalid]',
       () {
         // Act
         actualTotpController.start(
           totpSecret: '0000',
-          timestamp: timestamp,
           onUpdate: actualUpdates.add,
         );
 
@@ -88,7 +121,6 @@ void main() {
         List<int?> actualPreviousUpdates = <int?>[];
         actualTotpController.start(
           totpSecret: totpSecret,
-          timestamp: timestamp,
           onUpdate: actualPreviousUpdates.add,
         );
 
@@ -96,9 +128,9 @@ void main() {
         // ignore: cascade_invocations
         actualTotpController.start(
           totpSecret: '',
-          timestamp: timestamp,
           onUpdate: actualUpdates.add,
         );
+        actualTimestamp = actualTimestamp.add(const Duration(seconds: 1));
         await Future<void>.delayed(const Duration(milliseconds: 1100));
 
         // Assert

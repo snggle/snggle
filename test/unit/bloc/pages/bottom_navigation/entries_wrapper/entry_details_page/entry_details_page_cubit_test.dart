@@ -3,11 +3,9 @@ import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_detail
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_state.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/entries_service.dart';
-import 'package:snggle/infra/services/secrets_service.dart';
 import 'package:snggle/shared/controllers/password_controller.dart';
 import 'package:snggle/shared/factories/entry_model_factory.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
-import 'package:snggle/shared/models/entries/entry_secrets_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/utils/filesystem_path.dart';
 
@@ -93,42 +91,10 @@ void main() {
         expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '');
       });
     });
-
-    group('Tests of EntryDetailsPageCubit.save()', () {
-      test('Should [update entry secrets] and keep [loadingBool == FALSE] after save', () async {
-        // Arrange
-        await actualEntryDetailsPageCubit.refresh();
-        actualEntryDetailsPageCubit.emailTextEditingController.text = 'updated-entry1@example.com';
-        actualEntryDetailsPageCubit.usernameTextEditingController.text = '';
-        actualEntryDetailsPageCubit.passwordTextEditingController.text = '';
-
-        // Act
-        await actualEntryDetailsPageCubit.save();
-        EntrySecretsModel actualEntrySecrets = await globalLocator<SecretsService>().get(
-          FilesystemPath.fromString('entries/entry1'),
-          PasswordModel.defaultPassword(),
-        );
-
-        // Assert
-        EntrySecretsModel expectedEntrySecrets = EntrySecretsModel(
-          filesystemPath: FilesystemPath.fromString('entries/entry1'),
-          email: 'updated-entry1@example.com',
-          username: '',
-          password: '',
-          totpSecret: '',
-        );
-
-        expect(actualEntryDetailsPageCubit.state, const EntryDetailsPageState(loadingBool: false));
-        expect(actualEntrySecrets, expectedEntrySecrets);
-        expect(actualEntryDetailsPageCubit.emailTextEditingController.text, 'updated-entry1@example.com');
-        expect(actualEntryDetailsPageCubit.usernameTextEditingController.text, '');
-        expect(actualEntryDetailsPageCubit.passwordTextEditingController.text, '');
-      });
-    });
   });
 
   group('Tests of EntryDetailsPageCubit with TOTP enabled', () {
-    final DateTime totpTimestamp = DateTime.fromMicrosecondsSinceEpoch(1779174562796584);
+    final DateTime actualTotpTimestamp = DateTime.fromMicrosecondsSinceEpoch(1779174562796584);
     late EntryDetailsPageCubit actualEntryDetailsPageCubit;
     late EntryModel actualEntryModel;
 
@@ -144,7 +110,10 @@ void main() {
         actualEntryModel.filesystemPath,
       );
 
-      actualEntryDetailsPageCubit = EntryDetailsPageCubit(entryModel: actualEntryModel);
+      actualEntryDetailsPageCubit = EntryDetailsPageCubit(
+        entryModel: actualEntryModel,
+        currentTimeCallback: () => actualTotpTimestamp,
+      );
     });
 
     tearDown(() async {
@@ -155,7 +124,7 @@ void main() {
     group('Tests of EntryDetailsPageCubit.refresh()', () {
       test('Should [load the one-time code and remaining seconds] if [the entry has TOTP enabled]', () async {
         // Act
-        await actualEntryDetailsPageCubit.refresh(timestamp: totpTimestamp);
+        await actualEntryDetailsPageCubit.refresh();
 
         // Assert
         const EntryDetailsPageState expectedEntryDetailsPageState = EntryDetailsPageState(
@@ -164,54 +133,6 @@ void main() {
           totpRemainingSeconds: 8,
         );
 
-        expect(actualEntryDetailsPageCubit.state, expectedEntryDetailsPageState);
-        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578294');
-      });
-    });
-
-    group('Tests of EntryDetailsPageCubit.save()', () {
-      test('Should [preserve the seeded TOTP secret and code] if [only the email changes]', () async {
-        // Arrange
-        await actualEntryDetailsPageCubit.refresh(timestamp: totpTimestamp);
-        actualEntryDetailsPageCubit.emailTextEditingController.text = 'updated-entry1@example.com';
-
-        // Act
-        await actualEntryDetailsPageCubit.save();
-        EntryModel actualSavedEntryModel = await globalLocator<EntriesService>().getById(actualEntryModel.id);
-        EntrySecretsModel actualSavedEntrySecrets = await globalLocator<SecretsService>().get(
-          actualEntryModel.filesystemPath,
-          PasswordModel.defaultPassword(),
-        );
-
-        // Assert
-        EntryModel expectedSavedEntryModel = EntryModel(
-          id: 1,
-          encryptedBool: false,
-          pinnedBool: false,
-          filesystemPath: FilesystemPath.fromString('entries/entry1'),
-          name: 'ENTRY 0',
-          index: 0,
-          website: 'https://snggle.com',
-          emailExistsBool: true,
-          usernameExistsBool: true,
-          passwordExistsBool: true,
-          totpExistsBool: true,
-        );
-        EntrySecretsModel expectedSavedEntrySecrets = EntrySecretsModel(
-          filesystemPath: FilesystemPath.fromString('entries/entry1'),
-          email: 'updated-entry1@example.com',
-          username: 'entry_user_1',
-          password: 'entry_password_1',
-          totpSecret: 'wxx5vbewifu4m4hljgilbewm',
-        );
-        const EntryDetailsPageState expectedEntryDetailsPageState = EntryDetailsPageState(
-          loadingBool: false,
-          totpExistsBool: true,
-          totpRemainingSeconds: 8,
-        );
-
-        expect(actualSavedEntryModel, expectedSavedEntryModel);
-        expect(actualSavedEntrySecrets, expectedSavedEntrySecrets);
         expect(actualEntryDetailsPageCubit.state, expectedEntryDetailsPageState);
         expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578294');
       });

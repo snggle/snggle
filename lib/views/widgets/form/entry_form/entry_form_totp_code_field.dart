@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:snggle/config/app_colors.dart';
-import 'package:snggle/views/widgets/form/entry_form/entry_form_field.dart';
+import 'package:snggle/views/widgets/generic/copy_wrapper.dart';
+import 'package:snggle/views/widgets/generic/label_wrapper_vertical.dart';
 
 class EntryFormTotpCodeField extends StatelessWidget {
   final int remainingSeconds;
+  final ValueListenable<TextEditingValue> totpCodeValueListenable;
   final ValueListenable<double> totpTimerValueListenable;
-  final TextEditingController totpTextEditingController;
 
   const EntryFormTotpCodeField({
     required this.remainingSeconds,
+    required this.totpCodeValueListenable,
     required this.totpTimerValueListenable,
-    required this.totpTextEditingController,
     super.key,
   });
 
@@ -19,12 +20,33 @@ class EntryFormTotpCodeField extends StatelessWidget {
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
 
-    return EntryFormField(
-      label: 'One-Time Password',
-      textEditingController: totpTextEditingController,
-      readOnlyBool: true,
-      obscureClipboardContentBool: true,
-      suffixWidget: Stack(
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: totpCodeValueListenable,
+      builder: (BuildContext context, TextEditingValue textEditingValue, Widget? child) {
+        String totpCode = textEditingValue.text;
+        String displayedTotpCode = totpCode.length > 3 ? '${totpCode.substring(0, 3)} ${totpCode.substring(3)}' : totpCode;
+
+        return CopyWrapper(
+          value: totpCode,
+          obscureContentBool: true,
+          copyWrapperBuilder: (BuildContext context) => LabelWrapperVertical.textField(
+            label: 'One-Time Password',
+            labelStyle: textTheme.bodyMedium?.copyWith(color: AppColors.darkGrey),
+            labelPadding: EdgeInsets.zero,
+            child: InputDecorator(
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 5),
+                suffixIcon: child,
+                suffixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              ),
+              child: Text(displayedTotpCode, style: textTheme.bodyMedium?.copyWith(color: AppColors.body3)),
+            ),
+          ),
+        );
+      },
+      child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
           Transform.flip(
@@ -47,7 +69,6 @@ class EntryFormTotpCodeField extends StatelessWidget {
           ),
         ],
       ),
-      suffixWidgetConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
     );
   }
 }
