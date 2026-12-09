@@ -12,8 +12,11 @@ class TotpController {
 
   final TextEditingController totpCodeTextEditingController = TextEditingController();
 
+  final DateTime Function() _currentTimeCallback;
   final ValueNotifier<double> _timerValueNotifier = ValueNotifier<double>(0);
   Timer? _timer;
+
+  TotpController({this._currentTimeCallback = DateTime.now});
 
   ValueListenable<double> get timerValueListenable => _timerValueNotifier;
 
@@ -23,22 +26,20 @@ class TotpController {
     _timerValueNotifier.dispose();
   }
 
-  void start({required String totpSecret, required void Function(int? remainingSeconds) onUpdate, DateTime? timestamp}) {
+  void start({required String totpSecret, required void Function(int? remainingSeconds) onUpdate}) {
     _timer?.cancel();
     _timer = null;
 
-    DateTime startTimestamp = DateTime.now();
-    DateTime initialTimestamp = timestamp ?? startTimestamp;
+    DateTime initialTimestamp = _currentTimeCallback();
     int? remainingSeconds = _refreshCode(totpSecret, initialTimestamp);
     _updateTimer(initialTimestamp, remainingSeconds);
 
     bool codeAvailableBool = remainingSeconds != null;
     if (codeAvailableBool) {
-      int previousElapsedSeconds = startTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+      int previousElapsedSeconds = initialTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
       _timer = Timer.periodic(_timerInterval, (Timer timer) {
-        DateTime wallClockTimestamp = DateTime.now();
-        DateTime currentTimestamp = timestamp ?? wallClockTimestamp;
-        int elapsedSeconds = wallClockTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
+        DateTime currentTimestamp = _currentTimeCallback();
+        int elapsedSeconds = currentTimestamp.millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond;
         bool elapsedSecondChangedBool = elapsedSeconds != previousElapsedSeconds;
         if (elapsedSecondChangedBool) {
           previousElapsedSeconds = elapsedSeconds;

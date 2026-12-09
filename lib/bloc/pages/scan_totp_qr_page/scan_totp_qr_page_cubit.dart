@@ -28,7 +28,7 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
         throw const ReadTotpDataException(ReadTotpDataExceptionType.secretInvalid);
       }
 
-      _finishScanning(totpSecret);
+      emit(ScanTotpQRPageState(secret: totpSecret));
     } on ReadTotpDataException catch (e) {
       _onError(e.readTotpDataExceptionType);
     } catch (e) {
@@ -40,13 +40,5 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
     progressNotifier.value = 0;
 
     emit(const ScanTotpQRPageState());
-  }
-
-  void _finishScanning(String totpSecret) {
-    try {
-      emit(ScanTotpQRPageState(secret: totpSecret));
-    } catch (_) {
-      _onError(ReadTotpDataExceptionType.unsupported);
-    }
   }
 }

@@ -15,7 +15,7 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
   final EntriesService _entriesService = globalLocator<EntriesService>();
   final SecretsService _secretsService = globalLocator<SecretsService>();
   final PasswordController _passwordController = globalLocator<PasswordController>();
-  final TotpController _totpController = TotpController();
+  final TotpController _totpController;
 
   EntryModel _entryModel;
 
@@ -25,11 +25,11 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
   final TextEditingController usernameTextEditingController = TextEditingController();
   final TextEditingController passwordTextEditingController = TextEditingController();
 
-  EntrySecretsModel? _entrySecretsModel;
-
   EntryDetailsPageCubit({
     required this._entryModel,
-  }) : super(const EntryDetailsPageState.loading());
+    DateTime Function() currentTimeCallback = DateTime.now,
+  }) : _totpController = TotpController(currentTimeCallback: currentTimeCallback),
+       super(const EntryDetailsPageState.loading());
 
   EntryModel get entryModel => _entryModel;
 
@@ -51,7 +51,7 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
     await super.close();
   }
 
-  Future<void> refresh({DateTime? timestamp}) async {
+  Future<void> refresh() async {
     emit(state.copyWith(loadingBool: true));
 
     _entryModel = await _entriesService.getById(_entryModel.id);
@@ -63,7 +63,6 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
       entryPasswordModel,
     );
 
-    _entrySecretsModel = entrySecretsModel;
     nameTextEditingController.text = _entryModel.name;
     websiteTextEditingController.text = _entryModel.website;
     emailTextEditingController.text = entrySecretsModel.email;
@@ -72,7 +71,6 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
 
     _totpController.start(
       totpSecret: entrySecretsModel.totpSecret,
-      timestamp: timestamp,
       onUpdate: (int? remainingSeconds) {
         bool tmpTotpExistsBool = remainingSeconds != null;
         emit(
@@ -83,31 +81,6 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
         );
       },
     );
-    emit(state.copyWith(loadingBool: false));
-  }
-
-  Future<void> save() async {
-    emit(state.copyWith(loadingBool: true));
-
-    PasswordModel entryPasswordModel = await _passwordController.getPasswordByFilesystemPath(_entryModel.filesystemPath);
-
-    EntrySecretsModel currentSecrets =
-        _entrySecretsModel ?? await _secretsService.get<EntrySecretsModel>(_entryModel.filesystemPath, entryPasswordModel);
-
-    Map<String, dynamic> json = currentSecrets.toJson()
-      ..['email'] = emailTextEditingController.text
-      ..['username'] = usernameTextEditingController.text
-      ..['password'] = passwordTextEditingController.text;
-
-    EntrySecretsModel updatedSecrets = EntrySecretsModel.fromJson(_entryModel.filesystemPath, json);
-
-    await _secretsService.save(updatedSecrets, entryPasswordModel);
-
-    _entrySecretsModel = updatedSecrets;
-    emailTextEditingController.text = updatedSecrets.email;
-    usernameTextEditingController.text = updatedSecrets.username;
-    passwordTextEditingController.text = updatedSecrets.password;
-
     emit(state.copyWith(loadingBool: false));
   }
 }

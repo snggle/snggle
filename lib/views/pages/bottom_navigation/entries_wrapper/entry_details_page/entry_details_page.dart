@@ -39,7 +39,6 @@ class EntryDetailsPage extends StatefulWidget {
 
 class _EntryDetailsPageState extends State<EntryDetailsPage> {
   final ScrollController scrollController = ScrollController();
-  final TextEditingController _displayedTotpCodeTextEditingController = TextEditingController();
 
   late final EntryDetailsPageCubit entryDetailsPageCubit = EntryDetailsPageCubit(entryModel: widget.entryModel);
 
@@ -48,7 +47,6 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
   @override
   void initState() {
     super.initState();
-    entryDetailsPageCubit.totpCodeTextEditingController.addListener(_updateDisplayedTotpCode);
     entryDetailsPageCubit.refresh();
 
     if (widget.newEntryBool) {
@@ -62,8 +60,6 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
 
   @override
   void dispose() {
-    entryDetailsPageCubit.totpCodeTextEditingController.removeListener(_updateDisplayedTotpCode);
-    _displayedTotpCodeTextEditingController.dispose();
     scrollController.dispose();
     entryDetailsPageCubit.close();
     super.dispose();
@@ -106,8 +102,8 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
                       totpSectionWidget: entryDetailsPageState.totpExistsBool
                           ? EntryFormTotpCodeField(
                               remainingSeconds: entryDetailsPageState.totpRemainingSeconds,
+                              totpCodeValueListenable: entryDetailsPageCubit.totpCodeTextEditingController,
                               totpTimerValueListenable: entryDetailsPageCubit.totpTimerValueListenable,
-                              totpTextEditingController: _displayedTotpCodeTextEditingController,
                             )
                           : null,
                     ),
@@ -209,14 +205,5 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
         ],
       ),
     );
-  }
-
-  void _updateDisplayedTotpCode() {
-    String totpCode = entryDetailsPageCubit.totpCodeTextEditingController.text;
-    String displayedTotpCode = '${totpCode.substring(0, 3)} ${totpCode.substring(3)}';
-
-    setState(() {
-      _displayedTotpCodeTextEditingController.text = displayedTotpCode;
-    });
   }
 }
