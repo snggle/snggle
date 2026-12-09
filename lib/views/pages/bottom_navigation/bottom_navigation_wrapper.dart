@@ -27,7 +27,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
       routes: const <PageRouteInfo>[
         EntriesSectionWrapperRoute(),
         VaultsSectionWrapperRoute(),
-        PasskeyListRoute(),
+        AppsRoute(),
         SettingsRoute(),
       ],
       builder: (BuildContext context, Widget child) {

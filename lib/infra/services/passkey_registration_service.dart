@@ -17,6 +17,7 @@ class PasskeyRegistrationService {
 
   Future<PasskeyRegistrationResult> register({
     required PasskeyRegistrationContext context,
+    required int entryId,
   }) async {
     PasskeyCreateOptions options = PasskeyCreateOptions.fromJson(context.requestJson);
 
@@ -50,6 +51,7 @@ class PasskeyRegistrationService {
     ).toSerializedCbor();
 
     PasskeyModel passkeyModel = await _passkeyModelFactory.createNewPasskey(
+      entryId: entryId,
       rpId: options.rpId,
       rpName: options.rpName,
       userName: options.userName,

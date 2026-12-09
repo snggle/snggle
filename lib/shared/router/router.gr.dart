@@ -43,16 +43,15 @@ import 'package:snggle/views/pages/app_pin_page/app_pin_change_wrapper.dart'
 import 'package:snggle/views/pages/app_pin_page/app_pin_set_up_page.dart'
     as _i6;
 import 'package:snggle/views/pages/app_pin_page/app_pin_type.dart' as _i38;
+import 'package:snggle/views/pages/bottom_navigation/apps_page.dart' as _i7;
 import 'package:snggle/views/pages/bottom_navigation/bottom_navigation_wrapper.dart'
-    as _i8;
-import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entries_section_wrapper.dart'
     as _i9;
+import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entries_section_wrapper.dart'
+    as _i10;
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page.dart'
-    as _i11;
-import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_page.dart'
     as _i12;
-import 'package:snggle/views/pages/bottom_navigation/passkeys_wrapper/passkey_list_page/passkey_list_page.dart'
-    as _i16;
+import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_page.dart'
+    as _i13;
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_section_wrapper.dart'
     as _i18;
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_details_page.dart'
@@ -66,9 +65,9 @@ import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_p
 import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_section_wrapper.dart'
     as _i30;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/network_list_page/network_list_page.dart'
-    as _i14;
+    as _i15;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/ethereum_transaction_details_page.dart'
-    as _i13;
+    as _i14;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/transaction_details_page/solana_transaction_details_page.dart'
     as _i22;
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/vault_list_page/vault_list_page.dart'
@@ -82,13 +81,13 @@ import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_detai
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_page/wallet_list_page.dart'
     as _i34;
 import 'package:snggle/views/pages/entry_create_edit/entry_create_edit_page.dart'
-    as _i10;
+    as _i11;
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart'
     as _i42;
 import 'package:snggle/views/pages/entry_details_editable/entry_details_editable_page/autofill_save_entry_page.dart'
-    as _i7;
+    as _i8;
 import 'package:snggle/views/pages/passkey_create_page/passkey_create_page.dart'
-    as _i15;
+    as _i16;
 import 'package:snggle/views/pages/splash_page.dart' as _i23;
 import 'package:snggle/views/pages/vault_create_recover/vault_create_page/vault_create_page.dart'
     as _i24;
@@ -340,7 +339,23 @@ class AppPinSetUpRouteArgs {
 }
 
 /// generated route for
-/// [_i7.AutofillSaveEntryPage]
+/// [_i7.AppsPage]
+class AppsRoute extends _i35.PageRouteInfo<void> {
+  const AppsRoute({List<_i35.PageRouteInfo>? children})
+    : super(AppsRoute.name, initialChildren: children);
+
+  static const String name = 'AppsRoute';
+
+  static _i35.PageInfo page = _i35.PageInfo(
+    name,
+    builder: (data) {
+      return const _i7.AppsPage();
+    },
+  );
+}
+
+/// generated route for
+/// [_i8.AutofillSaveEntryPage]
 class AutofillSaveEntryRoute extends _i35.PageRouteInfo<void> {
   const AutofillSaveEntryRoute({List<_i35.PageRouteInfo>? children})
     : super(AutofillSaveEntryRoute.name, initialChildren: children);
@@ -350,13 +365,13 @@ class AutofillSaveEntryRoute extends _i35.PageRouteInfo<void> {
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i7.AutofillSaveEntryPage();
+      return const _i8.AutofillSaveEntryPage();
     },
   );
 }
 
 /// generated route for
-/// [_i8.BottomNavigationWrapper]
+/// [_i9.BottomNavigationWrapper]
 class BottomNavigationRoute extends _i35.PageRouteInfo<void> {
   const BottomNavigationRoute({List<_i35.PageRouteInfo>? children})
     : super(BottomNavigationRoute.name, initialChildren: children);
@@ -366,13 +381,13 @@ class BottomNavigationRoute extends _i35.PageRouteInfo<void> {
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i8.BottomNavigationWrapper();
+      return const _i9.BottomNavigationWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i9.EntriesSectionWrapper]
+/// [_i10.EntriesSectionWrapper]
 class EntriesSectionWrapperRoute extends _i35.PageRouteInfo<void> {
   const EntriesSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
     : super(EntriesSectionWrapperRoute.name, initialChildren: children);
@@ -382,13 +397,13 @@ class EntriesSectionWrapperRoute extends _i35.PageRouteInfo<void> {
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i9.EntriesSectionWrapper();
+      return const _i10.EntriesSectionWrapper();
     },
   );
 }
 
 /// generated route for
-/// [_i10.EntryCreateEditPage]
+/// [_i11.EntryCreateEditPage]
 class EntryCreateEditRoute
     extends _i35.PageRouteInfo<EntryCreateEditRouteArgs> {
   EntryCreateEditRoute({
@@ -416,7 +431,7 @@ class EntryCreateEditRoute
     name,
     builder: (data) {
       final args = data.argsAs<EntryCreateEditRouteArgs>();
-      return _i10.EntryCreateEditPage(
+      return _i11.EntryCreateEditPage(
         entryPageType: args.entryPageType,
         parentFilesystemPath: args.parentFilesystemPath,
         entryModel: args.entryModel,
@@ -472,7 +487,7 @@ class EntryCreateEditRouteArgs {
 }
 
 /// generated route for
-/// [_i11.EntryDetailsPage]
+/// [_i12.EntryDetailsPage]
 class EntryDetailsRoute extends _i35.PageRouteInfo<EntryDetailsRouteArgs> {
   EntryDetailsRoute({
     required _i44.EntryModel entryModel,
@@ -490,7 +505,7 @@ class EntryDetailsRoute extends _i35.PageRouteInfo<EntryDetailsRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<EntryDetailsRouteArgs>();
-      return _i11.EntryDetailsPage(entryModel: args.entryModel, key: args.key);
+      return _i12.EntryDetailsPage(entryModel: args.entryModel, key: args.key);
     },
   );
 }
@@ -519,7 +534,7 @@ class EntryDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i12.EntryListPage]
+/// [_i13.EntryListPage]
 class EntryListRoute extends _i35.PageRouteInfo<void> {
   const EntryListRoute({List<_i35.PageRouteInfo>? children})
     : super(EntryListRoute.name, initialChildren: children);
@@ -529,13 +544,13 @@ class EntryListRoute extends _i35.PageRouteInfo<void> {
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i12.EntryListPage();
+      return const _i13.EntryListPage();
     },
   );
 }
 
 /// generated route for
-/// [_i13.EthereumTransactionDetailsPage]
+/// [_i14.EthereumTransactionDetailsPage]
 class EthereumTransactionDetailsRoute
     extends _i35.PageRouteInfo<EthereumTransactionDetailsRouteArgs> {
   EthereumTransactionDetailsRoute({
@@ -559,7 +574,7 @@ class EthereumTransactionDetailsRoute
     name,
     builder: (data) {
       final args = data.argsAs<EthereumTransactionDetailsRouteArgs>();
-      return _i13.EthereumTransactionDetailsPage(
+      return _i14.EthereumTransactionDetailsPage(
         ethereumTransactionModel: args.ethereumTransactionModel,
         networkTemplateModel: args.networkTemplateModel,
         key: args.key,
@@ -603,7 +618,7 @@ class EthereumTransactionDetailsRouteArgs {
 }
 
 /// generated route for
-/// [_i14.NetworkListPage]
+/// [_i15.NetworkListPage]
 class NetworkListRoute extends _i35.PageRouteInfo<NetworkListRouteArgs> {
   NetworkListRoute({
     required String name,
@@ -628,7 +643,7 @@ class NetworkListRoute extends _i35.PageRouteInfo<NetworkListRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<NetworkListRouteArgs>();
-      return _i14.NetworkListPage(
+      return _i15.NetworkListPage(
         name: args.name,
         vaultModel: args.vaultModel,
         filesystemPath: args.filesystemPath,
@@ -678,7 +693,7 @@ class NetworkListRouteArgs {
 }
 
 /// generated route for
-/// [_i15.PasskeyCreatePage]
+/// [_i16.PasskeyCreatePage]
 class PasskeyCreateRoute extends _i35.PageRouteInfo<void> {
   const PasskeyCreateRoute({List<_i35.PageRouteInfo>? children})
     : super(PasskeyCreateRoute.name, initialChildren: children);
@@ -688,23 +703,7 @@ class PasskeyCreateRoute extends _i35.PageRouteInfo<void> {
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i15.PasskeyCreatePage();
-    },
-  );
-}
-
-/// generated route for
-/// [_i16.PasskeyListPage]
-class PasskeyListRoute extends _i35.PageRouteInfo<void> {
-  const PasskeyListRoute({List<_i35.PageRouteInfo>? children})
-    : super(PasskeyListRoute.name, initialChildren: children);
-
-  static const String name = 'PasskeyListRoute';
-
-  static _i35.PageInfo page = _i35.PageInfo(
-    name,
-    builder: (data) {
-      return const _i16.PasskeyListPage();
+      return const _i16.PasskeyCreatePage();
     },
   );
 }
