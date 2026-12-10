@@ -137,7 +137,8 @@ class _ScanTotpQRPageState extends State<ScanTotpQRPage> {
   }
 
   void _handleQRScanned(Barcode barcode) {
-    if (barcode.code != null) {
+    bool scanAllowedBool = barcode.code != null && errorDialogVisibleBool == false;
+    if (scanAllowedBool) {
       scanTotpQRPageCubit.processQR(barcode.code!);
     }
   }
