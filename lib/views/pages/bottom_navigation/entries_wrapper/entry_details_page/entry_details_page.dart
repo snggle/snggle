@@ -102,7 +102,7 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
                       totpSectionWidget: entryDetailsPageState.totpExistsBool
                           ? EntryFormTotpCodeField(
                               remainingSeconds: entryDetailsPageState.totpRemainingSeconds,
-                              totpCodeValueListenable: entryDetailsPageCubit.totpCodeTextEditingController,
+                              totpCodeValueListenable: entryDetailsPageCubit.totpCodeValueListenable,
                               totpTimerValueListenable: entryDetailsPageCubit.totpTimerValueListenable,
                             )
                           : null,

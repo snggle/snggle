@@ -21,19 +21,22 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
       return;
     }
 
+    String totpSecret;
     try {
-      String totpSecret = TotpSecretInputParser.fromInput(data, inputFromQrBool: true);
+      totpSecret = TotpSecretInputParser.fromInput(data, inputFromQrBool: true);
       bool secretInvalidBool = TotpSecretInputParser.isUsableSecret(totpSecret) == false;
       if (secretInvalidBool) {
         throw const ReadTotpDataException(ReadTotpDataExceptionType.secretInvalid);
       }
-
-      emit(ScanTotpQRPageState(secret: totpSecret));
-    } on ReadTotpDataException catch (e) {
-      _onError(e.readTotpDataExceptionType);
-    } catch (e) {
+    } on ReadTotpDataException catch (exception) {
+      _onError(exception.readTotpDataExceptionType);
+      return;
+    } catch (_) {
       AppLogger().log(message: 'Camera received a QR code that could not be processed', logLevel: LogLevel.warning);
+      return;
     }
+
+    emit(ScanTotpQRPageState(secret: totpSecret));
   }
 
   void reset() {
