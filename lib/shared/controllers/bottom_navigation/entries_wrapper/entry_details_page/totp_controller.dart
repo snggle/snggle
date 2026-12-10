@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cryptography_utils/cryptography_utils.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:snggle/shared/utils/logger/app_logger.dart';
 
 class TotpController {
@@ -10,20 +9,21 @@ class TotpController {
   static const int _periodMilliseconds = periodSeconds * Duration.millisecondsPerSecond;
   static const Duration _timerInterval = Duration(milliseconds: 16);
 
-  final TextEditingController totpCodeTextEditingController = TextEditingController();
-
   final DateTime Function() _currentTimeCallback;
   final ValueNotifier<double> _timerValueNotifier = ValueNotifier<double>(0);
+  final ValueNotifier<String> _totpCodeValueNotifier = ValueNotifier<String>('');
   Timer? _timer;
 
   TotpController({this._currentTimeCallback = DateTime.now});
 
   ValueListenable<double> get timerValueListenable => _timerValueNotifier;
 
+  ValueListenable<String> get totpCodeValueListenable => _totpCodeValueNotifier;
+
   void dispose() {
     _timer?.cancel();
-    totpCodeTextEditingController.dispose();
     _timerValueNotifier.dispose();
+    _totpCodeValueNotifier.dispose();
   }
 
   void start({required String totpSecret, required void Function(int? remainingSeconds) onUpdate}) {
@@ -81,10 +81,7 @@ class TotpController {
 
   int? _refreshCode(String totpSecret, DateTime timestamp) {
     String totpCode = _generateCode(totpSecret, timestamp);
-    bool codeChangedBool = totpCodeTextEditingController.text != totpCode;
-    if (codeChangedBool) {
-      totpCodeTextEditingController.text = totpCode;
-    }
+    _totpCodeValueNotifier.value = totpCode;
 
     return totpCode.isEmpty ? null : _getRemainingSeconds(timestamp);
   }

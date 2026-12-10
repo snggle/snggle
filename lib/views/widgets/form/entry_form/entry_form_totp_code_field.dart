@@ -6,7 +6,7 @@ import 'package:snggle/views/widgets/generic/label_wrapper_vertical.dart';
 
 class EntryFormTotpCodeField extends StatelessWidget {
   final int remainingSeconds;
-  final ValueListenable<TextEditingValue> totpCodeValueListenable;
+  final ValueListenable<String> totpCodeValueListenable;
   final ValueListenable<double> totpTimerValueListenable;
 
   const EntryFormTotpCodeField({
@@ -20,10 +20,9 @@ class EntryFormTotpCodeField extends StatelessWidget {
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
 
-    return ValueListenableBuilder<TextEditingValue>(
+    return ValueListenableBuilder<String>(
       valueListenable: totpCodeValueListenable,
-      builder: (BuildContext context, TextEditingValue textEditingValue, Widget? child) {
-        String totpCode = textEditingValue.text;
+      builder: (BuildContext context, String totpCode, Widget? child) {
         String displayedTotpCode = totpCode.length > 3 ? '${totpCode.substring(0, 3)} ${totpCode.substring(3)}' : totpCode;
 
         return CopyWrapper(

@@ -88,7 +88,7 @@ void main() {
         expect(actualEntryDetailsPageCubit.emailTextEditingController.text, 'entry1@example.com');
         expect(actualEntryDetailsPageCubit.usernameTextEditingController.text, 'entry_user_1');
         expect(actualEntryDetailsPageCubit.passwordTextEditingController.text, 'entry_password_1');
-        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '');
+        expect(actualEntryDetailsPageCubit.totpCodeValueListenable.value, '');
       });
     });
   });
@@ -134,7 +134,7 @@ void main() {
         );
 
         expect(actualEntryDetailsPageCubit.state, expectedEntryDetailsPageState);
-        expect(actualEntryDetailsPageCubit.totpCodeTextEditingController.text, '578294');
+        expect(actualEntryDetailsPageCubit.totpCodeValueListenable.value, '578294');
       });
     });
   });

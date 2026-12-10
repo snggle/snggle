@@ -23,7 +23,7 @@ void main() {
     });
 
     test(
-      'Should [format the code and report the remaining seconds] if [the secret is valid]',
+      'Should [report the remaining seconds] if [the secret is valid]',
       () {
         // Act
         actualTotpController.start(
@@ -34,7 +34,7 @@ void main() {
         // Assert
         const List<int?> expectedUpdates = <int?>[8];
 
-        expect(actualTotpController.totpCodeTextEditingController.text, '578294');
+        expect(actualTotpController.totpCodeValueListenable.value, '578294');
         expect(actualUpdates, expectedUpdates);
       },
     );
@@ -57,7 +57,7 @@ void main() {
         // Assert
         const List<int?> expectedUpdates = <int?>[30];
 
-        expect(actualTotpController.totpCodeTextEditingController.text, '578294');
+        expect(actualTotpController.totpCodeValueListenable.value, '578294');
         expect(actualUpdates, expectedUpdates);
       },
     );
@@ -88,7 +88,7 @@ void main() {
         const double expectedProgress = 1;
         const List<int?> expectedUpdates = <int?>[1, 30];
 
-        expect(actualTotpController.totpCodeTextEditingController.text, expectedTotpCode);
+        expect(actualTotpController.totpCodeValueListenable.value, expectedTotpCode);
         expect(actualTotpController.timerValueListenable.value, expectedProgress);
         expect(actualUpdates, expectedUpdates);
       },
@@ -107,7 +107,7 @@ void main() {
         const List<int?> expectedUpdates = <int?>[null];
 
         expect(
-          actualTotpController.totpCodeTextEditingController.text,
+          actualTotpController.totpCodeValueListenable.value,
           isEmpty,
         );
         expect(actualUpdates, expectedUpdates);
@@ -138,7 +138,7 @@ void main() {
         const List<int?> expectedUpdates = <int?>[null];
 
         expect(
-          actualTotpController.totpCodeTextEditingController.text,
+          actualTotpController.totpCodeValueListenable.value,
           isEmpty,
         );
         expect(actualPreviousUpdates, expectedPreviousUpdates);

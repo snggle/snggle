@@ -33,7 +33,7 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
 
   EntryModel get entryModel => _entryModel;
 
-  TextEditingController get totpCodeTextEditingController => _totpController.totpCodeTextEditingController;
+  ValueListenable<String> get totpCodeValueListenable => _totpController.totpCodeValueListenable;
 
   ValueListenable<double> get totpTimerValueListenable => _totpController.timerValueListenable;
 
