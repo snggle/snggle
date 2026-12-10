@@ -16,6 +16,12 @@ class ScanTotpQRPageCubit extends Cubit<ScanTotpQRPageState> {
   }) : progressNotifier = ValueNotifier<double>(0),
        super(const ScanTotpQRPageState());
 
+  @override
+  Future<void> close() {
+    progressNotifier.dispose();
+    return super.close();
+  }
+
   void processQR(String data) {
     if (state.canReceiveQRCode() == false) {
       return;
