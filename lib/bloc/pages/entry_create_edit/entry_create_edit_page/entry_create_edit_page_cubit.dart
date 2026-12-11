@@ -156,6 +156,18 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     return updatedEntryModel;
   }
 
+  Uri getTotpExportUri() {
+    String label = _entryPageType == EntryPageType.create ? 'Snggle' : 'Snggle:Entry ${_entryModel!.id}';
+    String secret = TotpSecretInputParser.fromInput(totpSecretTextEditingController.text).toUpperCase();
+
+    return Uri(
+      scheme: 'otpauth',
+      host: 'totp',
+      pathSegments: <String>[label],
+      queryParameters: <String, String>{'secret': secret},
+    );
+  }
+
   void _updateEntryNameEmptyState() {
     bool entryNameEmptyBool = nameTextEditingController.text.trim().isEmpty;
     bool entryNameStateChangedBool = state.entryNameEmptyBool != entryNameEmptyBool;
@@ -171,16 +183,5 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
     bool emailValidBool = atSignExistsBool && atSignNotLastBool;
 
     emit(state.copyWith(emailInvalidBool: email.isNotEmpty && emailValidBool == false));
-  }
-
-  Uri getTotpExportUri() {
-    String secret = TotpSecretInputParser.fromInput(totpSecretTextEditingController.text).toUpperCase();
-
-    return Uri(
-      scheme: 'otpauth',
-      host: 'totp',
-      pathSegments: const <String>['Snggle'],
-      queryParameters: <String, String>{'secret': secret},
-    );
   }
 }
