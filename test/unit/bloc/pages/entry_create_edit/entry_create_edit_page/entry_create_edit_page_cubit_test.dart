@@ -126,6 +126,22 @@ void main() {
       expect(actualEntryCreateEditPageCubit.state, const EntryCreateEditPageState());
     });
 
+    group('Tests of EntryCreateEditPageCubit.getTotpExportUri()', () {
+      test('Should [return an otpauth URI excluding Entry ID] with [current TOTP secret]', () async {
+        // Arrange
+        await actualEntryCreateEditPageCubit.init();
+        actualEntryCreateEditPageCubit.updateTotpSecret('jbswy3dpee======');
+
+        // Act
+        Uri actualExportUri = actualEntryCreateEditPageCubit.getTotpExportUri();
+
+        // Assert
+        Uri expectedExportUri = Uri.parse('otpauth://totp/Snggle?secret=JBSWY3DPEE%3D%3D%3D%3D%3D%3D');
+
+        expect(actualExportUri, expectedExportUri);
+      });
+    });
+
     tearDown(() async {
       await actualEntryCreateEditPageCubit.close();
       await testDatabase.close();
@@ -281,7 +297,7 @@ void main() {
       });
 
       group('Tests of EntryCreateEditPageCubit.getTotpExportUri()', () {
-        test('Should [return an otpauth URI] with [current TOTP secret]', () async {
+        test('Should [return an otpauth URI including Entry ID] with [current TOTP secret]', () async {
           // Arrange
           await actualEntryCreateEditPageCubit.init();
           actualEntryCreateEditPageCubit.updateTotpSecret('jbswy3dpee======');
@@ -290,7 +306,7 @@ void main() {
           Uri actualExportUri = actualEntryCreateEditPageCubit.getTotpExportUri();
 
           // Assert
-          Uri expectedExportUri = Uri.parse('otpauth://totp/Snggle?secret=JBSWY3DPEE%3D%3D%3D%3D%3D%3D');
+          Uri expectedExportUri = Uri.parse('otpauth://totp/Snggle:Entry%201?secret=JBSWY3DPEE%3D%3D%3D%3D%3D%3D');
 
           expect(actualExportUri, expectedExportUri);
         });

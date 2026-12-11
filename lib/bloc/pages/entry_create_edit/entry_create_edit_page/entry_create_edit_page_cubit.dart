@@ -157,7 +157,7 @@ class EntryCreateEditPageCubit extends Cubit<EntryCreateEditPageState> {
   }
 
   Uri getTotpExportUri() {
-    String label = _entryPageType == EntryPageType.create ? 'Snggle' : 'Snggle:Entry ${_entryModel!.id}';
+    String label = _entryModel == null ? 'Snggle' : 'Snggle:Entry ${_entryModel.id}';
     String secret = TotpSecretInputParser.fromInput(totpSecretTextEditingController.text).toUpperCase();
 
     return Uri(
