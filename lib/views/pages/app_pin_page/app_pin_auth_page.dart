@@ -121,6 +121,9 @@ class _AppPinAuthPageState extends State<AppPinAuthPage> {
           case AppLaunchMode.autofillSave:
             await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const AutofillSaveEntryRoute()]);
 
+          case AppLaunchMode.passkeyCreate:
+            await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const ReadOnlyEntriesSectionWrapperRoute()]);
+
           case AppLaunchMode.main:
             await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const BottomNavigationRoute()]);
         }
