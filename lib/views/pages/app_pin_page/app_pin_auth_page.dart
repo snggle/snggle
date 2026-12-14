@@ -12,6 +12,7 @@ import 'package:snggle/shared/native/native_app_launch.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/logger/app_logger.dart';
 import 'package:snggle/views/pages/app_pin_page/app_pin_type.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode.dart';
 import 'package:snggle/views/widgets/button/custom_text_button.dart';
 import 'package:snggle/views/widgets/pinpad/pinpad_banner.dart';
 import 'package:snggle/views/widgets/pinpad/pinpad_scaffold.dart';
@@ -49,33 +50,33 @@ class _AppPinAuthPageState extends State<AppPinAuthPage> {
       builder: (BuildContext context, AAppPinAuthPageState appPinAuthPageState) {
         String? textWarning = _getTextWarning(appPinTypeChangeBool: appPinTypeChangeBool, appPinAuthPageState: appPinAuthPageState);
         return PopScope(
-            canPop: true,
-            onPopInvokedWithResult: (bool didPop, Object? result) {
-          if (didPop) {
-            NativeAutofillAuth.cancel();
-          }
-        },
-        child: PinpadScaffold(
-          header: textWarning != null ? PinpadBanner(text: textWarning) : null,
-          errorBool: appPinAuthPageState is AppPinAuthPageInvalidState,
-          title: title,
-          initialPinNumbersList: appPinAuthPageState.pinNumbers,
-          onChanged: _appPinAuthPageCubit.updatePinNumbers,
-          actionButtonsList: <Widget>[
-            CustomTextButton(
-              title: 'Confirm',
-              onPressed: () => _pressConfirmButton(
-                appPinTypeChangeBool: appPinTypeChangeBool,
-              ),
-            ),
-          ],
-          popButtonVisibleBool: appPinTypeChangeBool,
-          customPopVoidCallback: () async {
-            await _pressBackButton(appPinTypeChangeBool: appPinTypeChangeBool);
+          canPop: true,
+          onPopInvokedWithResult: (bool didPop, Object? result) {
+            if (didPop) {
+              NativeAutofillAuth.cancel();
+            }
           },
-          onKeyboardChanged: _handleKeyboardChanged,
-          initPinpadKeyboardState: _initPinpadKeyboardState,
-        ),
+          child: PinpadScaffold(
+            header: textWarning != null ? PinpadBanner(text: textWarning) : null,
+            errorBool: appPinAuthPageState is AppPinAuthPageInvalidState,
+            title: title,
+            initialPinNumbersList: appPinAuthPageState.pinNumbers,
+            onChanged: _appPinAuthPageCubit.updatePinNumbers,
+            actionButtonsList: <Widget>[
+              CustomTextButton(
+                title: 'Confirm',
+                onPressed: () => _pressConfirmButton(
+                  appPinTypeChangeBool: appPinTypeChangeBool,
+                ),
+              ),
+            ],
+            popButtonVisibleBool: appPinTypeChangeBool,
+            customPopVoidCallback: () async {
+              await _pressBackButton(appPinTypeChangeBool: appPinTypeChangeBool);
+            },
+            onKeyboardChanged: _handleKeyboardChanged,
+            initPinpadKeyboardState: _initPinpadKeyboardState,
+          ),
         );
       },
     );
@@ -116,13 +117,17 @@ class _AppPinAuthPageState extends State<AppPinAuthPage> {
       } else {
         switch (launchContext.appLaunchMode) {
           case AppLaunchMode.autofillAuth:
-            await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const ReadOnlyEntriesSectionWrapperRoute()]);
+            await AutoRouter.of(
+              context,
+            ).replaceAll(<PageRouteInfo>[ReadOnlyEntriesSectionWrapperRoute(readOnlyEntriesMode: ReadOnlyEntriesMode.autofill)]);
 
           case AppLaunchMode.autofillSave:
             await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const AutofillSaveEntryRoute()]);
 
           case AppLaunchMode.passkeyCreate:
-            await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const ReadOnlyEntriesSectionWrapperRoute()]);
+            await AutoRouter.of(
+              context,
+            ).replaceAll(<PageRouteInfo>[ReadOnlyEntriesSectionWrapperRoute(readOnlyEntriesMode: ReadOnlyEntriesMode.passkeyRegistration)]);
 
           case AppLaunchMode.main:
             await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const BottomNavigationRoute()]);

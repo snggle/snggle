@@ -1,0 +1,4 @@
+enum ReadOnlyEntriesMode {
+  autofill,
+  passkeyRegistration,
+}

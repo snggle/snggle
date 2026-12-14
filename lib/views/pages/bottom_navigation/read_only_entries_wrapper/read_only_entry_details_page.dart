@@ -12,6 +12,9 @@ import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/models/entries/entry_secrets_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/native/autofill_auth/native_autofill_auth.dart';
+import 'package:snggle/shared/router/router.gr.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode_provider.dart';
 import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
@@ -53,6 +56,8 @@ class _ReadOnlyEntryDetailsPageState extends State<ReadOnlyEntryDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    ReadOnlyEntriesMode readOnlyEntriesMode = ReadOnlyEntriesModeProvider.of(context);
+
     return BlocBuilder<EntryDetailsPageCubit, EntryDetailsPageState>(
       bloc: entryDetailsPageCubit,
       builder: (BuildContext context, EntryDetailsPageState entryDetailsPageState) {
@@ -80,17 +85,18 @@ class _ReadOnlyEntryDetailsPageState extends State<ReadOnlyEntryDetailsPage> {
                           readOnlyBool: true,
                           obscurePasswordBool: _obscurePasswordBool,
                           onTogglePasswordVisibility: () => setState(
-                                () => _obscurePasswordBool = !_obscurePasswordBool,
+                            () => _obscurePasswordBool = !_obscurePasswordBool,
                           ),
                         ),
                         const SizedBox(height: 20),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 48),
                           child: GradientOutlinedButton.large(
-                            onPressed: () async {
-                              await _selectEntry(widget.entryModel);
+                            onPressed: () => _selectEntry(widget.entryModel, readOnlyEntriesMode),
+                            label: switch (readOnlyEntriesMode) {
+                              ReadOnlyEntriesMode.autofill => 'Export Entry',
+                              ReadOnlyEntriesMode.passkeyRegistration => 'Select Entry',
                             },
-                            label: 'Export Entry',
                           ),
                         ),
                       ],
@@ -105,7 +111,17 @@ class _ReadOnlyEntryDetailsPageState extends State<ReadOnlyEntryDetailsPage> {
     );
   }
 
-  Future<void> _selectEntry(EntryModel entryModel) async {
+  Future<void> _selectEntry(EntryModel entryModel, ReadOnlyEntriesMode readOnlyEntriesMode) async {
+    switch (readOnlyEntriesMode) {
+      case ReadOnlyEntriesMode.autofill:
+        await _exportEntry(entryModel);
+
+      case ReadOnlyEntriesMode.passkeyRegistration:
+        await _selectPasskeyEntry(entryModel);
+    }
+  }
+
+  Future<void> _exportEntry(EntryModel entryModel) async {
     PasswordModel entryPasswordModel = await globalLocator<PasswordController>().getPasswordByFilesystemPath(entryModel.filesystemPath);
 
     EntrySecretsModel entrySecretsModel = await globalLocator<SecretsService>().get(
@@ -117,6 +133,12 @@ class _ReadOnlyEntryDetailsPageState extends State<ReadOnlyEntryDetailsPage> {
       username: entrySecretsModel.username,
       email: entrySecretsModel.email,
       password: entrySecretsModel.password,
+    );
+  }
+
+  Future<void> _selectPasskeyEntry(EntryModel entryModel) async {
+    await AutoRouter.of(context).push(
+      PasskeyCreateRoute(entryId: entryModel.id),
     );
   }
 }

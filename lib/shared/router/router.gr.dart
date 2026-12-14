@@ -13,20 +13,20 @@
 import 'package:auto_route/auto_route.dart' as _i35;
 import 'package:flutter/material.dart' as _i37;
 import 'package:snggle/bloc/pages/bottom_navigation/vaults_wrapper/wallet_details_page/wallet_details_page_cubit.dart'
-    as _i51;
+    as _i52;
 import 'package:snggle/bloc/widgets/pinpad/pinpad_keyboard/pinpad_keyboard_state.dart'
     as _i41;
 import 'package:snggle/shared/models/entries/entry_model.dart' as _i44;
-import 'package:snggle/shared/models/groups/network_group_model.dart' as _i50;
+import 'package:snggle/shared/models/groups/network_group_model.dart' as _i51;
 import 'package:snggle/shared/models/mnemonic_model.dart' as _i40;
 import 'package:snggle/shared/models/networks/network_template_model.dart'
     as _i46;
 import 'package:snggle/shared/models/transactions/ethereum_transaction_model.dart'
     as _i45;
 import 'package:snggle/shared/models/transactions/solana_transaction_model.dart'
-    as _i48;
+    as _i49;
 import 'package:snggle/shared/models/vaults/vault_model.dart' as _i47;
-import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i49;
+import 'package:snggle/shared/models/wallets/wallet_model.dart' as _i50;
 import 'package:snggle/shared/native/app_launch_mode.dart' as _i36;
 import 'package:snggle/shared/utils/filesystem_path.dart' as _i43;
 import 'package:snggle/views/pages/app_master_key/app_master_key_create_page.dart'
@@ -52,6 +52,8 @@ import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_detai
     as _i12;
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_page.dart'
     as _i13;
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode.dart'
+    as _i48;
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_section_wrapper.dart'
     as _i18;
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entry_details_page.dart'
@@ -694,18 +696,49 @@ class NetworkListRouteArgs {
 
 /// generated route for
 /// [_i16.PasskeyCreatePage]
-class PasskeyCreateRoute extends _i35.PageRouteInfo<void> {
-  const PasskeyCreateRoute({List<_i35.PageRouteInfo>? children})
-    : super(PasskeyCreateRoute.name, initialChildren: children);
+class PasskeyCreateRoute extends _i35.PageRouteInfo<PasskeyCreateRouteArgs> {
+  PasskeyCreateRoute({
+    required int entryId,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
+  }) : super(
+         PasskeyCreateRoute.name,
+         args: PasskeyCreateRouteArgs(entryId: entryId, key: key),
+         initialChildren: children,
+       );
 
   static const String name = 'PasskeyCreateRoute';
 
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i16.PasskeyCreatePage();
+      final args = data.argsAs<PasskeyCreateRouteArgs>();
+      return _i16.PasskeyCreatePage(entryId: args.entryId, key: args.key);
     },
   );
+}
+
+class PasskeyCreateRouteArgs {
+  const PasskeyCreateRouteArgs({required this.entryId, this.key});
+
+  final int entryId;
+
+  final _i37.Key? key;
+
+  @override
+  String toString() {
+    return 'PasskeyCreateRouteArgs{entryId: $entryId, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PasskeyCreateRouteArgs) return false;
+    return entryId == other.entryId && key == other.key;
+  }
+
+  @override
+  int get hashCode => entryId.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -726,18 +759,59 @@ class PrivacyPolicyRoute extends _i35.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i18.ReadOnlyEntriesSectionWrapper]
-class ReadOnlyEntriesSectionWrapperRoute extends _i35.PageRouteInfo<void> {
-  const ReadOnlyEntriesSectionWrapperRoute({List<_i35.PageRouteInfo>? children})
-    : super(ReadOnlyEntriesSectionWrapperRoute.name, initialChildren: children);
+class ReadOnlyEntriesSectionWrapperRoute
+    extends _i35.PageRouteInfo<ReadOnlyEntriesSectionWrapperRouteArgs> {
+  ReadOnlyEntriesSectionWrapperRoute({
+    required _i48.ReadOnlyEntriesMode readOnlyEntriesMode,
+    _i37.Key? key,
+    List<_i35.PageRouteInfo>? children,
+  }) : super(
+         ReadOnlyEntriesSectionWrapperRoute.name,
+         args: ReadOnlyEntriesSectionWrapperRouteArgs(
+           readOnlyEntriesMode: readOnlyEntriesMode,
+           key: key,
+         ),
+         initialChildren: children,
+       );
 
   static const String name = 'ReadOnlyEntriesSectionWrapperRoute';
 
   static _i35.PageInfo page = _i35.PageInfo(
     name,
     builder: (data) {
-      return const _i18.ReadOnlyEntriesSectionWrapper();
+      final args = data.argsAs<ReadOnlyEntriesSectionWrapperRouteArgs>();
+      return _i18.ReadOnlyEntriesSectionWrapper(
+        readOnlyEntriesMode: args.readOnlyEntriesMode,
+        key: args.key,
+      );
     },
   );
+}
+
+class ReadOnlyEntriesSectionWrapperRouteArgs {
+  const ReadOnlyEntriesSectionWrapperRouteArgs({
+    required this.readOnlyEntriesMode,
+    this.key,
+  });
+
+  final _i48.ReadOnlyEntriesMode readOnlyEntriesMode;
+
+  final _i37.Key? key;
+
+  @override
+  String toString() {
+    return 'ReadOnlyEntriesSectionWrapperRouteArgs{readOnlyEntriesMode: $readOnlyEntriesMode, key: $key}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ReadOnlyEntriesSectionWrapperRouteArgs) return false;
+    return readOnlyEntriesMode == other.readOnlyEntriesMode && key == other.key;
+  }
+
+  @override
+  int get hashCode => readOnlyEntriesMode.hashCode ^ key.hashCode;
 }
 
 /// generated route for
@@ -828,7 +902,7 @@ class SettingsRoute extends _i35.PageRouteInfo<void> {
 class SolanaTransactionDetailsRoute
     extends _i35.PageRouteInfo<SolanaTransactionDetailsRouteArgs> {
   SolanaTransactionDetailsRoute({
-    required _i48.SolanaTransactionModel solanaTransactionModel,
+    required _i49.SolanaTransactionModel solanaTransactionModel,
     required _i46.NetworkTemplateModel networkTemplateModel,
     _i37.Key? key,
     List<_i35.PageRouteInfo>? children,
@@ -864,7 +938,7 @@ class SolanaTransactionDetailsRouteArgs {
     this.key,
   });
 
-  final _i48.SolanaTransactionModel solanaTransactionModel;
+  final _i49.SolanaTransactionModel solanaTransactionModel;
 
   final _i46.NetworkTemplateModel networkTemplateModel;
 
@@ -1138,7 +1212,7 @@ class SettingsSectionWrapperRoute extends _i35.PageRouteInfo<void> {
 class WalletConnectRoute extends _i35.PageRouteInfo<WalletConnectRouteArgs> {
   WalletConnectRoute({
     required _i47.VaultModel vaultModel,
-    required _i49.WalletModel walletModel,
+    required _i50.WalletModel walletModel,
     required _i46.NetworkTemplateModel networkTemplateModel,
     _i37.Key? key,
     List<_i35.PageRouteInfo>? children,
@@ -1179,7 +1253,7 @@ class WalletConnectRouteArgs {
 
   final _i47.VaultModel vaultModel;
 
-  final _i49.WalletModel walletModel;
+  final _i50.WalletModel walletModel;
 
   final _i46.NetworkTemplateModel networkTemplateModel;
 
@@ -1212,7 +1286,7 @@ class WalletConnectRouteArgs {
 /// [_i32.WalletCreatePage]
 class WalletCreateRoute extends _i35.PageRouteInfo<WalletCreateRouteArgs> {
   WalletCreateRoute({
-    required _i50.NetworkGroupModel networkGroupModel,
+    required _i51.NetworkGroupModel networkGroupModel,
     required _i43.FilesystemPath parentFilesystemPath,
     required _i47.VaultModel vaultModel,
     _i37.Key? key,
@@ -1252,7 +1326,7 @@ class WalletCreateRouteArgs {
     this.key,
   });
 
-  final _i50.NetworkGroupModel networkGroupModel;
+  final _i51.NetworkGroupModel networkGroupModel;
 
   final _i43.FilesystemPath parentFilesystemPath;
 
@@ -1288,9 +1362,9 @@ class WalletCreateRouteArgs {
 class WalletDetailsRoute extends _i35.PageRouteInfo<WalletDetailsRouteArgs> {
   WalletDetailsRoute({
     required _i47.VaultModel vaultModel,
-    required _i50.NetworkGroupModel networkGroupModel,
-    required _i49.WalletModel walletModel,
-    required _i51.WalletDetailsPageCubit walletDetailsPageCubit,
+    required _i51.NetworkGroupModel networkGroupModel,
+    required _i50.WalletModel walletModel,
+    required _i52.WalletDetailsPageCubit walletDetailsPageCubit,
     _i37.Key? key,
     List<_i35.PageRouteInfo>? children,
   }) : super(
@@ -1333,11 +1407,11 @@ class WalletDetailsRouteArgs {
 
   final _i47.VaultModel vaultModel;
 
-  final _i50.NetworkGroupModel networkGroupModel;
+  final _i51.NetworkGroupModel networkGroupModel;
 
-  final _i49.WalletModel walletModel;
+  final _i50.WalletModel walletModel;
 
-  final _i51.WalletDetailsPageCubit walletDetailsPageCubit;
+  final _i52.WalletDetailsPageCubit walletDetailsPageCubit;
 
   final _i37.Key? key;
 
@@ -1373,7 +1447,7 @@ class WalletListRoute extends _i35.PageRouteInfo<WalletListRouteArgs> {
     required String name,
     required _i47.VaultModel vaultModel,
     required _i43.FilesystemPath filesystemPath,
-    required _i50.NetworkGroupModel networkGroupModel,
+    required _i51.NetworkGroupModel networkGroupModel,
     _i37.Key? key,
     List<_i35.PageRouteInfo>? children,
   }) : super(
@@ -1420,7 +1494,7 @@ class WalletListRouteArgs {
 
   final _i43.FilesystemPath filesystemPath;
 
-  final _i50.NetworkGroupModel networkGroupModel;
+  final _i51.NetworkGroupModel networkGroupModel;
 
   final _i37.Key? key;
 

@@ -18,7 +18,12 @@ import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
 
 @RoutePage()
 class PasskeyCreatePage extends StatefulWidget {
-  const PasskeyCreatePage({super.key});
+  final int entryId;
+
+  const PasskeyCreatePage({
+    required this.entryId,
+    super.key,
+  });
 
   @override
   State<PasskeyCreatePage> createState() => _PasskeyCreatePageState();
