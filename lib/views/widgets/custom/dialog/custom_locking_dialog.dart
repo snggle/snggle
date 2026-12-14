@@ -68,20 +68,6 @@ class CustomLockingDialog extends StatelessWidget {
     );
   }
 
-  static Future<void> runWhenUnlocked(NavigatorState navigatorState, FutureOr<void> Function() action) async {
-    DialogRoute<bool>? lockingRoute = _lockingRouteExpando[navigatorState];
-    while (lockingRoute != null) {
-      bool lockReleasedBool = await lockingRoute.popped == true;
-      if (lockReleasedBool == false) {
-        return;
-      }
-      lockingRoute = _lockingRouteExpando[navigatorState];
-    }
-
-    if (navigatorState.mounted) {
-      await action();
-    }
-  }
 
   static void setLocking(NavigatorState navigatorState, {required bool pendingBool}) {
     DialogRoute<bool>? existingRoute = _lockingRouteExpando[navigatorState];

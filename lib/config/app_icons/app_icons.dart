@@ -10,7 +10,6 @@ class AppIcons {
   static const AssetIconData alert_small_red = AssetIconData('assets/icons/alert_small_red.svg');
   static const AssetIconData app_bar_back = AssetIconData('assets/icons/app_bar_back.svg');
   static const AssetIconData app_bar_close = AssetIconData('assets/icons/app_bar_close.svg');
-  static const AssetIconData bottom_navigation_apps = AssetIconData('assets/icons/bottom_navigation_apps.svg');
   static const AssetIconData bottom_navigation_crypto = AssetIconData('assets/icons/bottom_navigation_crypto.svg');
   static const AssetIconData bottom_navigation_logout = AssetIconData('assets/icons/bottom_navigation_logout.svg');
   static const AssetIconData bottom_navigation_menu = AssetIconData('assets/icons/bottom_navigation_menu.svg');
