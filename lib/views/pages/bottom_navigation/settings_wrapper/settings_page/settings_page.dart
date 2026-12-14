@@ -33,7 +33,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           CustomLargeListTile(
             leading: const AssetIcon(AppIcons.settings_logout, size: 42),
-            title: 'Auto-Logout',
+            title: 'Automatic Logout',
             onTap: () => context.router.push(
               const AutoLogoutSettingsRoute(),
             ),

@@ -154,7 +154,7 @@ class _AppPinSetUpPageState extends State<AppPinSetUpPage> {
   Future<void> _handleConfirmPinChange(List<int> firstPinNumbersList, List<int> confirmPinNumbersList) async {
     _appPinSetUpPageCubit.updateConfirmPin(confirmPinNumbersList);
     if (firstPinNumbersList.length == confirmPinNumbersList.length) {
-      bool pinSetUpSuccessfulBool = await _tryPinSetUp();
+      bool pinSetUpSuccessfulBool = await _isPinSetUpSuccessful();
       if (mounted == false || pinSetUpSuccessfulBool == false) {
         return;
       }
@@ -200,7 +200,7 @@ class _AppPinSetUpPageState extends State<AppPinSetUpPage> {
     context.router.pop();
   }
 
-  Future<bool> _tryPinSetUp() async {
+  Future<bool> _isPinSetUpSuccessful() async {
     try {
       await _appPinSetUpPageCubit.setUpConfirmPin();
       return true;

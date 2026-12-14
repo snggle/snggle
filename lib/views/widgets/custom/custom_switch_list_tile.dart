@@ -3,9 +3,10 @@ import 'package:snggle/views/widgets/custom/custom_switch.dart';
 
 class CustomSwitchListTile extends StatelessWidget {
   final String title;
-  final String? subtitle;
   final bool valueBool;
   final ValueChanged<bool>? valueChanged;
+
+  final String? subtitle;
 
   const CustomSwitchListTile({
     required this.title,
