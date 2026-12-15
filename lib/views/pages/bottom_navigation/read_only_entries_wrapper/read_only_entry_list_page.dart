@@ -15,6 +15,8 @@ import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/filesystem_path.dart';
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_item.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode_provider.dart';
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_page/wallet_group_list_item.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
 import 'package:snggle/views/widgets/custom/dialog/master_key_dialog.dart';
@@ -46,8 +48,8 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
 
   @override
   void initState() {
-    entryListPageCubit.refreshAll();
     super.initState();
+    entryListPageCubit.refreshAll();
   }
 
   @override
@@ -72,9 +74,7 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
                 child: Center(
                   child: Padding(
                     padding: EdgeInsets.only(bottom: CustomBottomNavigationBar.contentHeight),
-                    child: Text(
-                      'There are no saved Secrets in Snggle',
-                    ),
+                    child: Text('There are no saved Secrets in Snggle'),
                   ),
                 ),
               ),
@@ -128,7 +128,7 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
       try {
         await entryListPageCubit.isEntryPasswordValid(listItemModel, passwordModel);
       } on InvalidMasterKeyException {
-        if (mounted == false) {
+        if (!mounted) {
           return;
         }
         await MasterKeyDialog.show(context);
@@ -136,13 +136,23 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
       }
     }
 
+    if (!mounted) {
+      return;
+    }
+
     globalLocator<PasswordController>().addPassword(passwordModel, listItemModel.filesystemPath);
 
     if (listItemModel is EntryModel) {
-      await AutoRouter.of(context).push<void>(ReadOnlyEntryDetailsRoute(entryModel: listItemModel));
+      ReadOnlyEntriesMode mode = ReadOnlyEntriesModeProvider.of(context);
 
-      if (mounted) {
-        await entryListPageCubit.refreshAll();
+      switch (mode) {
+        case ReadOnlyEntriesMode.autofill:
+          await AutoRouter.of(context).push<void>(ReadOnlyEntryDetailsRoute(entryModel: listItemModel));
+          if (mounted) {
+            await entryListPageCubit.refreshAll();
+          }
+        case ReadOnlyEntriesMode.passkeyRegistration:
+          await context.router.root.push<void>(PasskeyCreateRoute(entryId: listItemModel.id));
       }
     } else if (listItemModel is GroupModel) {
       await entryListPageCubit.navigateNext(filesystemPath: listItemModel.filesystemPath);

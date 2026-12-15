@@ -1,17 +1,10 @@
-import 'dart:convert';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:snggle/config/locator.dart';
-import 'package:snggle/infra/services/entries_service.dart';
 import 'package:snggle/infra/services/passkey_registration_service.dart';
-import 'package:snggle/shared/factories/entry_model_factory.dart';
-import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/models/passkeys/passkey_registration_context.dart';
 import 'package:snggle/shared/models/passkeys/passkey_registration_result.dart';
 import 'package:snggle/shared/native/passkey_create/native_passkey_create.dart';
 import 'package:snggle/shared/native/passkey_create/passkey_create_context.dart';
-import 'package:snggle/shared/utils/filesystem_path.dart';
 import 'package:snggle/shared/utils/passkey/passkey_registration_response_builder.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
@@ -31,25 +24,15 @@ class PasskeyCreatePage extends StatefulWidget {
 
 class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
   PasskeyCreateContext? _passkeyCreateContext;
-
-  List<EntryModel> _entries = <EntryModel>[];
-  int? _selectedEntryId;
-
   String? _error;
-
   bool _loadingBool = false;
-  bool _entriesLoadingBool = true;
-  bool _createNewEntryBool = false;
 
-  bool get _entrySelectedBool => _selectedEntryId != null || _createNewEntryBool;
-
-  bool get _createAvailableBool => !_loadingBool && !_entriesLoadingBool && _passkeyCreateContext != null && _error == null && _entrySelectedBool;
+  bool get _createAvailableBool => !_loadingBool && _passkeyCreateContext != null && _error == null;
 
   @override
   void initState() {
     super.initState();
     _loadContext();
-    _loadEntries();
   }
 
   Future<void> _loadContext() async {
@@ -76,38 +59,9 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
     }
   }
 
-  Future<void> _loadEntries() async {
-    try {
-      List<EntryModel> entries = await globalLocator<EntriesService>().getAllByParentPath(
-        FilesystemPath.fromString('entries'),
-      );
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _entries = entries;
-        _entriesLoadingBool = false;
-      });
-    } catch (e) {
-      debugPrint('Failed to load entries: $e');
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _entriesLoadingBool = false;
-        _error = 'Failed to load entries.';
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     TextTheme textTheme = Theme.of(context).textTheme;
-
     bool contextLoadingBool = _passkeyCreateContext == null && _error == null;
 
     return PopScope(
@@ -136,52 +90,16 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Create a passkey to sign in securely without a password.',
+                        'Create a passkey for the selected entry.',
                         textAlign: TextAlign.center,
                         style: textTheme.bodyMedium,
                       ),
-                      if (_error == null) ...<Widget>[
-                        const SizedBox(height: 24),
-                        if (_entriesLoadingBool)
-                          const CircularProgressIndicator()
-                        else
-                          DropdownButton<int>(
-                            value: _createNewEntryBool ? -1 : _selectedEntryId,
-                            hint: const Text('Select entry'),
-                            isExpanded: true,
-                            items: <DropdownMenuItem<int>>[
-                              ..._entries.map(
-                                (EntryModel entry) => DropdownMenuItem<int>(
-                                  value: entry.id,
-                                  child: Text(
-                                    entry.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const DropdownMenuItem<int>(
-                                value: -1,
-                                child: Text('+ Create new entry'),
-                              ),
-                            ],
-                            onChanged: _loadingBool
-                                ? null
-                                : (int? value) {
-                                    setState(() {
-                                      _createNewEntryBool = value == -1;
-                                      _selectedEntryId = value == -1 ? null : value;
-                                    });
-                                  },
-                          ),
-                      ],
                       if (_error != null) ...<Widget>[
                         const SizedBox(height: 16),
                         Text(
                           _error!,
                           textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: Colors.red,
-                          ),
+                          style: textTheme.bodyMedium?.copyWith(color: Colors.red),
                         ),
                       ],
                     ],
@@ -205,11 +123,9 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
 
   String _getRpId() {
     String? origin = _passkeyCreateContext?.origin;
-
     if (origin == null || origin.isEmpty) {
       return 'PASSKEY';
     }
-
     return Uri.tryParse(origin)?.host ?? 'PASSKEY';
   }
 
@@ -217,14 +133,12 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
     if (_loadingBool) {
       return;
     }
-
     await NativePasskeyCreate.cancel();
   }
 
   Future<void> _createPasskey() async {
     PasskeyCreateContext? createContext = _passkeyCreateContext;
-
-    if (createContext == null || _loadingBool || !_entrySelectedBool) {
+    if (createContext == null || _loadingBool) {
       return;
     }
 
@@ -233,38 +147,10 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
       _error = null;
     });
 
-    EntryModel? createdEntry;
-    bool passkeyRegisteredBool = false;
-
     try {
       String? origin = createContext.origin;
-
       if (origin == null || origin.isEmpty) {
         throw StateError('Passkey origin is missing');
-      }
-
-      int entryId;
-
-      if (_createNewEntryBool) {
-        Map<String, dynamic> requestJson = jsonDecode(createContext.requestJson) as Map<String, dynamic>;
-
-        Map<String, dynamic> rp = requestJson['rp'] as Map<String, dynamic>;
-
-        String rpId = rp['id'] as String;
-        String rpName = rp['name'] as String? ?? rpId;
-
-        createdEntry = await globalLocator<EntryModelFactory>().createNewEntry(
-          FilesystemPath.fromString('entries'),
-          rpName,
-          rpId,
-          '',
-          '',
-          '',
-        );
-
-        entryId = createdEntry.id;
-      } else {
-        entryId = _selectedEntryId!;
       }
 
       PasskeyRegistrationContext registrationContext = PasskeyRegistrationContext(
@@ -276,10 +162,8 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
 
       PasskeyRegistrationResult result = await PasskeyRegistrationService().register(
         context: registrationContext,
-        entryId: entryId,
+        entryId: widget.entryId,
       );
-
-      passkeyRegisteredBool = true;
 
       String responseJson = PasskeyRegistrationResponseBuilder.build(
         credentialId: result.credentialId,
@@ -288,21 +172,9 @@ class _PasskeyCreatePageState extends State<PasskeyCreatePage> {
         publicKey: result.publicKey,
       );
 
-      await NativePasskeyCreate.finish(
-        responseJson: responseJson,
-      );
+      await NativePasskeyCreate.finish(responseJson: responseJson);
     } catch (e) {
       debugPrint('Passkey creation failed: $e');
-
-      if (!passkeyRegisteredBool && createdEntry != null) {
-        try {
-          await globalLocator<EntriesService>().deleteById(
-            createdEntry.id,
-          );
-        } catch (cleanupError) {
-          debugPrint('Failed to clean up entry: $cleanupError');
-        }
-      }
 
       if (!mounted) {
         return;

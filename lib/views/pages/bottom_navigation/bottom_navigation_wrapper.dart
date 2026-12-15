@@ -61,7 +61,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
                             const CustomBottomNavigationBarScanIcon(),
                             CustomBottomNavigationBarItem(
                               selectedBool: tabsRouter.activeIndex == 2,
-                              assetIconData: AppIcons.placeholder_passkey,
+                              assetIconData: AppIcons.bottom_navigation_apps,
                               onTap: () => tabsRouter.setActiveIndex(2),
                             ),
                             CustomBottomNavigationBarItem(

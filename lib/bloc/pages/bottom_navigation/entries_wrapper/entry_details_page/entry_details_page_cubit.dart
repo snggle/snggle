@@ -5,14 +5,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_state.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/entries_service.dart';
+import 'package:snggle/infra/services/passkeys_service.dart';
 import 'package:snggle/infra/services/secrets_service.dart';
 import 'package:snggle/shared/controllers/password_controller.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/models/entries/entry_secrets_model.dart';
+import 'package:snggle/shared/models/passkeys/passkey_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
 
 class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
   final EntriesService _entriesService = globalLocator<EntriesService>();
+  final PasskeysService _passkeysService = globalLocator<PasskeysService>();
   final SecretsService _secretsService = globalLocator<SecretsService>();
   final PasswordController _passwordController = globalLocator<PasswordController>();
 
@@ -28,7 +31,7 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
 
   EntryDetailsPageCubit({
     required this._entryModel,
-  }) : super(const EntryDetailsPageState.loading());
+  })  : super(const EntryDetailsPageState.loading());
 
   EntryModel get entryModel => _entryModel;
 
@@ -51,11 +54,12 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
     _entryModel = await _entriesService.getById(_entryModel.id);
 
     PasswordModel entryPasswordModel = await _passwordController.getPasswordByFilesystemPath(_entryModel.filesystemPath);
-
     EntrySecretsModel entrySecretsModel = await _secretsService.get(
       _entryModel.filesystemPath,
       entryPasswordModel,
     );
+
+    List<PasskeyModel> passkeys = await _passkeysService.getAllByEntryId(_entryModel.id);
 
     _entrySecretsModel = entrySecretsModel;
     nameTextEditingController.text = _entryModel.name;
@@ -64,7 +68,7 @@ class EntryDetailsPageCubit extends Cubit<EntryDetailsPageState> {
     usernameTextEditingController.text = entrySecretsModel.username;
     passwordTextEditingController.text = entrySecretsModel.password;
 
-    emit(state.copyWith(loadingBool: false));
+    emit(state.copyWith(loadingBool: false, passkeys: passkeys));
   }
 
   Future<void> save() async {

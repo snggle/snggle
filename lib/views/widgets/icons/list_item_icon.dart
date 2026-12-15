@@ -40,12 +40,6 @@ class ListItemIcon extends StatelessWidget {
         return GroupIcon.fromGroupModel(size: size, groupModel: groupModel);
       case EntryModel entryModel:
         return EntryIcon(size: size, entryModel: entryModel);
-      case PasskeyModel _:
-        return SvgPicture.asset(
-          AppIcons.placeholder_passkey.assetName,
-          width: size,
-          height: size,
-        );
       default:
         return const SizedBox();
     }

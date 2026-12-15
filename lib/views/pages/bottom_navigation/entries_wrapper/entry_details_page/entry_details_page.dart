@@ -7,6 +7,7 @@ import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_detail
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_state.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
+import 'package:snggle/shared/models/passkeys/passkey_model.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
@@ -76,17 +77,36 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: EntryForm(
-                      websiteTextEditingController: entryDetailsPageCubit.websiteTextEditingController,
-                      emailTextEditingController: entryDetailsPageCubit.emailTextEditingController,
-                      usernameTextEditingController: entryDetailsPageCubit.usernameTextEditingController,
-                      passwordTextEditingController: entryDetailsPageCubit.passwordTextEditingController,
-                      readOnlyBool: true,
-                      obscurePasswordBool: _obscurePasswordBool,
-                      onTogglePasswordVisibility: () => setState(() => _obscurePasswordBool = _obscurePasswordBool == false),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        EntryForm(
+                          websiteTextEditingController: entryDetailsPageCubit.websiteTextEditingController,
+                          emailTextEditingController: entryDetailsPageCubit.emailTextEditingController,
+                          usernameTextEditingController: entryDetailsPageCubit.usernameTextEditingController,
+                          passwordTextEditingController: entryDetailsPageCubit.passwordTextEditingController,
+                          readOnlyBool: true,
+                          obscurePasswordBool: _obscurePasswordBool,
+                          onTogglePasswordVisibility: () => setState(() => _obscurePasswordBool = !_obscurePasswordBool),
+                        ),
+                        if (entryDetailsPageState.passkeys.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: 24),
+                          Text('PASSKEYS', style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 12),
+                          ...entryDetailsPageState.passkeys.map(
+                            (PasskeyModel passkey) => ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.key),
+                              title: Text(passkey.userDisplayName.isNotEmpty ? passkey.userDisplayName : passkey.userName),
+                              subtitle: Text('${passkey.rpName} (${passkey.rpId})'),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
               ],
             ),
           ),
@@ -104,12 +124,15 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
             obscurePasswordBool: _obscurePasswordBool,
             parentFilesystemPath: entryDetailsPageCubit.entryModel.filesystemPath,
           ),
-        )) ??
-            false;
+        )) ?? false;
+
+    if (!mounted) {
+      return;
+    }
 
     setState(() => _obscurePasswordBool = true);
 
-    if (modificationSavedBool == false || mounted == false) {
+    if (!modificationSavedBool) {
       return;
     }
 
