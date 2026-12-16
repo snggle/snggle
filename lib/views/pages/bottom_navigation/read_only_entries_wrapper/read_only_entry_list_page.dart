@@ -73,14 +73,14 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
                   child: Padding(
                     padding: EdgeInsets.only(bottom: CustomBottomNavigationBar.contentHeight),
                     child: Text(
-                      'There are no saved Secrets in Snggle',
+                      'There are no saved entries in Snggle.',
                     ),
                   ),
                 ),
               ),
             ] else ...<Widget>[
               SliverPageList(
-                addButtonVisibleBool: listState.isSelectionEnabled == false,
+                addButtonVisibleBool: false,
                 loadingBool: listState.loadingBool,
                 items: listState.visibleItems,
                 selectedItems: listState.selectedItems,
@@ -89,6 +89,7 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
                     key: Key('item${listItemModel.filesystemPath.fullPath}'),
                     childBuilder: (AnimationController fadeAnimationController, AnimationController slideAnimationController) {
                       return ListItemActionsWrapper<EntryModel, EntryListPageCubit>(
+                        readOnlyBool: true,
                         allowItemRenamingBool: entryListPageCubit.canBeRenamedBool(listItemModel),
                         defaultPageTitle: defaultPageTitle,
                         draggedItemNotifier: draggedItemNotifier,
