@@ -800,15 +800,17 @@ class SplashRoute extends _i32.PageRouteInfo<void> {
 /// [_i19.TotpSecretPage]
 class TotpSecretRoute extends _i32.PageRouteInfo<TotpSecretRouteArgs> {
   TotpSecretRoute({
-    required _i41.EntryModel? entryModel,
     required bool totpExistsBool,
+    required _i41.EntryModel? entryModel,
+    required _i34.VoidCallback hidePageContentVoidCallback,
     _i34.Key? key,
     List<_i32.PageRouteInfo>? children,
   }) : super(
          TotpSecretRoute.name,
          args: TotpSecretRouteArgs(
-           entryModel: entryModel,
            totpExistsBool: totpExistsBool,
+           entryModel: entryModel,
+           hidePageContentVoidCallback: hidePageContentVoidCallback,
            key: key,
          ),
          initialChildren: children,
@@ -821,8 +823,9 @@ class TotpSecretRoute extends _i32.PageRouteInfo<TotpSecretRouteArgs> {
     builder: (data) {
       final args = data.argsAs<TotpSecretRouteArgs>();
       return _i19.TotpSecretPage(
-        entryModel: args.entryModel,
         totpExistsBool: args.totpExistsBool,
+        entryModel: args.entryModel,
+        hidePageContentVoidCallback: args.hidePageContentVoidCallback,
         key: args.key,
       );
     },
@@ -831,34 +834,41 @@ class TotpSecretRoute extends _i32.PageRouteInfo<TotpSecretRouteArgs> {
 
 class TotpSecretRouteArgs {
   const TotpSecretRouteArgs({
-    required this.entryModel,
     required this.totpExistsBool,
+    required this.entryModel,
+    required this.hidePageContentVoidCallback,
     this.key,
   });
 
+  final bool totpExistsBool;
+
   final _i41.EntryModel? entryModel;
 
-  final bool totpExistsBool;
+  final _i34.VoidCallback hidePageContentVoidCallback;
 
   final _i34.Key? key;
 
   @override
   String toString() {
-    return 'TotpSecretRouteArgs{entryModel: $entryModel, totpExistsBool: $totpExistsBool, key: $key}';
+    return 'TotpSecretRouteArgs{totpExistsBool: $totpExistsBool, entryModel: $entryModel, hidePageContentVoidCallback: $hidePageContentVoidCallback, key: $key}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! TotpSecretRouteArgs) return false;
-    return entryModel == other.entryModel &&
-        totpExistsBool == other.totpExistsBool &&
+    return totpExistsBool == other.totpExistsBool &&
+        entryModel == other.entryModel &&
+        hidePageContentVoidCallback == other.hidePageContentVoidCallback &&
         key == other.key;
   }
 
   @override
   int get hashCode =>
-      entryModel.hashCode ^ totpExistsBool.hashCode ^ key.hashCode;
+      totpExistsBool.hashCode ^
+      entryModel.hashCode ^
+      hidePageContentVoidCallback.hashCode ^
+      key.hashCode;
 }
 
 /// generated route for

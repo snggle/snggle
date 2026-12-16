@@ -20,12 +20,14 @@ import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.
 
 @RoutePage()
 class TotpSecretPage extends StatefulWidget {
-  final EntryModel? entryModel;
   final bool totpExistsBool;
+  final EntryModel? entryModel;
+  final VoidCallback hidePageContentVoidCallback;
 
   const TotpSecretPage({
-    required this.entryModel,
     required this.totpExistsBool,
+    required this.entryModel,
+    required this.hidePageContentVoidCallback,
     super.key,
   });
 
@@ -93,7 +95,6 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
                         label: 'TOTP Secret Key',
                         textEditingController: totpSecretPageCubit.secretTextEditingController,
                         readOnlyBool: false,
-                        autofocusBool: true,
                         obscureTextBool: _obscureSecretBool,
                         tapToCopyBool: false,
                         suffixWidget: InkWell(
@@ -122,7 +123,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
     );
   }
 
-  void _confirm() {
+  Future<void> _confirm() async {
     String? totpSecret = totpSecretPageCubit.confirm();
     bool secretInvalidBool = totpSecret == null;
     if (secretInvalidBool) {
@@ -133,7 +134,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
     if (removalRequestedBool) {
       _showDisableTotpDialog();
     } else {
-      AutoRouter.of(context).pop<String>(totpSecret);
+      await _returnSecret(totpSecret);
     }
   }
 
@@ -143,6 +144,17 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
       AutoRouter.of(context).pop<String>();
     } else {
       _showDiscardNewSecretDialog();
+    }
+  }
+
+  Future<void> _returnSecret(String totpSecret) async {
+    ModalRoute<dynamic>? secretRoute = ModalRoute.of(context);
+    widget.hidePageContentVoidCallback();
+    await WidgetsBinding.instance.endOfFrame;
+
+    bool secretRouteActiveBool = mounted && secretRoute?.isCurrent == true;
+    if (secretRouteActiveBool) {
+      AutoRouter.of(context).pop<String>(totpSecret);
     }
   }
 
@@ -166,7 +178,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
           ),
           CustomDialogOption(
             label: 'Confirm',
-            onPressed: () => AutoRouter.of(context).pop<String>(''),
+            onPressed: () => _returnSecret(''),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snggle/shared/exceptions/read_totp_data_exception.dart';
-import 'package:snggle/shared/exceptions/read_totp_data_exception_type.dart';
+import 'package:snggle/shared/exceptions/totp_scan_qr_exception.dart';
+import 'package:snggle/shared/exceptions/totp_scan_qr_exception_type.dart';
 import 'package:snggle/shared/utils/totp_secret_input_parser.dart';
 
 void main() {
@@ -46,7 +46,7 @@ void main() {
       expect(actualSecret, expectedSecret);
     });
 
-    test('Should [throw ReadTotpDataException.unsupported] if URI scheme is not supported', () {
+    test('Should [throw TotpScanQrException with unsupportedQrCode] if URI scheme is not supported', () {
       // Arrange
       String actualInput = 'https://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP';
 
@@ -54,16 +54,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.unsupported,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.unsupportedQrCode,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.unsupported] if URI host is not supported', () {
+    test('Should [throw TotpScanQrException with unsupportedQrCode] if URI host is not supported', () {
       // Arrange
       String actualInput = 'otpauth://hotp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP';
 
@@ -71,16 +71,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.unsupported,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.unsupportedQrCode,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.unsupportedTotpConfiguration] if algorithm is not supported', () {
+    test('Should [throw TotpScanQrException with unsupportedTotpConfiguration] if algorithm is not supported', () {
       // Arrange
       String actualInput = 'otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&algorithm=SHA256';
 
@@ -88,16 +88,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.unsupportedTotpConfiguration,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.unsupportedTotpConfiguration,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.unsupportedTotpConfiguration] if digits are not supported', () {
+    test('Should [throw TotpScanQrException with unsupportedTotpConfiguration] if digits are not supported', () {
       // Arrange
       String actualInput = 'otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&digits=8';
 
@@ -105,16 +105,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.unsupportedTotpConfiguration,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.unsupportedTotpConfiguration,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.unsupportedTotpConfiguration] if period is not supported', () {
+    test('Should [throw TotpScanQrException with unsupportedTotpConfiguration] if period is not supported', () {
       // Arrange
       String actualInput = 'otpauth://totp/Example:user@example.com?secret=JBSWY3DPEHPK3PXP&period=60';
 
@@ -122,16 +122,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.unsupportedTotpConfiguration,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.unsupportedTotpConfiguration,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.secretNotFound] if secret parameter is missing', () {
+    test('Should [throw TotpScanQrException with secretNotFound] if secret parameter is missing', () {
       // Arrange
       String actualInput = 'otpauth://totp/Example:user@example.com?issuer=Example';
 
@@ -139,16 +139,16 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.secretNotFound,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.secretNotFound,
           ),
         ),
       );
     });
 
-    test('Should [throw ReadTotpDataException.secretNotFound] if secret parameter is empty after normalization', () {
+    test('Should [throw TotpScanQrException with secretNotFound] if secret parameter is empty after normalization', () {
       // Arrange
       String actualInput = 'otpauth://totp/Example:user@example.com?secret=%20%20%20';
 
@@ -156,10 +156,10 @@ void main() {
       expect(
         () => TotpSecretInputParser.fromInput(actualInput, inputFromQrBool: true),
         throwsA(
-          isA<ReadTotpDataException>().having(
-            (ReadTotpDataException e) => e.readTotpDataExceptionType,
-            'readTotpDataExceptionType',
-            ReadTotpDataExceptionType.secretNotFound,
+          isA<TotpScanQrException>().having(
+            (TotpScanQrException totpScanQrException) => totpScanQrException.totpScanQrExceptionType,
+            'totpScanQrExceptionType',
+            TotpScanQrExceptionType.secretNotFound,
           ),
         ),
       );

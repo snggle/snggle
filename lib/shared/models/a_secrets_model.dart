@@ -9,6 +9,9 @@ abstract class ASecretsModel extends Equatable {
 
   const ASecretsModel({required this.filesystemPath});
 
+  @override
+  bool get stringify => false;
+
   static T fromJson<T extends ASecretsModel>(FilesystemPath filesystemPath, Map<String, dynamic> json) {
     switch (T) {
       case EntrySecretsModel:

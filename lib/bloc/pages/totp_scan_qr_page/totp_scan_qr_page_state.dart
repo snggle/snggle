@@ -1,16 +1,16 @@
 import 'package:equatable/equatable.dart';
 
-class ScanTotpQRPageState extends Equatable {
+class TotpScanQrPageState extends Equatable {
   final String? secret;
 
-  const ScanTotpQRPageState({
+  const TotpScanQrPageState({
     this.secret,
   });
 
-  ScanTotpQRPageState copyWith({
+  TotpScanQrPageState copyWith({
     String? secret,
   }) {
-    return ScanTotpQRPageState(
+    return TotpScanQrPageState(
       secret: secret ?? this.secret,
     );
   }

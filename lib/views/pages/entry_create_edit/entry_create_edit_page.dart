@@ -157,17 +157,21 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          GradientOutlinedButton.small(
-                            width: 176,
-                            label: state.totpExistsBool ? 'Overwrite 2FA' : 'Enable 2FA',
-                            onPressed: _showTwoFactorOptions,
+                          Flexible(
+                            child: GradientOutlinedButton.small(
+                              width: 176,
+                              label: state.totpExistsBool ? 'Overwrite 2FA' : 'Enable 2FA',
+                              onPressed: _showTwoFactorOptions,
+                            ),
                           ),
                           if (state.totpExistsBool) ...<Widget>[
                             const SizedBox(width: 12),
-                            GradientOutlinedButton.small(
-                              width: 176,
-                              label: 'Display 2FA',
-                              onPressed: _showTotpExport,
+                            Flexible(
+                              child: GradientOutlinedButton.small(
+                                width: 176,
+                                label: 'Display 2FA',
+                                onPressed: _showTotpExport,
+                              ),
                             ),
                           ],
                         ],

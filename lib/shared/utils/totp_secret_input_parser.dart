@@ -1,6 +1,6 @@
 import 'package:codec_utils/codec_utils.dart';
-import 'package:snggle/shared/exceptions/read_totp_data_exception.dart';
-import 'package:snggle/shared/exceptions/read_totp_data_exception_type.dart';
+import 'package:snggle/shared/exceptions/totp_scan_qr_exception.dart';
+import 'package:snggle/shared/exceptions/totp_scan_qr_exception_type.dart';
 
 class TotpSecretInputParser {
   static const String _supportedScheme = 'otpauth';
@@ -15,11 +15,11 @@ class TotpSecretInputParser {
     if (inputFromQrBool == true) {
       Uri? uri = Uri.tryParse(trimmedInput);
       if (uri == null || uri.scheme != _supportedScheme) {
-        throw const ReadTotpDataException(ReadTotpDataExceptionType.unsupported);
+        throw const TotpScanQrException(TotpScanQrExceptionType.unsupportedQrCode);
       }
 
       if (uri.host.toLowerCase() != _supportedHost) {
-        throw const ReadTotpDataException(ReadTotpDataExceptionType.unsupported);
+        throw const TotpScanQrException(TotpScanQrExceptionType.unsupportedQrCode);
       }
 
       Map<String, String> qrParameters = uri.queryParameters;
@@ -27,7 +27,7 @@ class TotpSecretInputParser {
 
       String secret = _normalizeSecret(_getParameter(qrParameters, 'secret') ?? '');
       if (secret.isEmpty) {
-        throw const ReadTotpDataException(ReadTotpDataExceptionType.secretNotFound);
+        throw const TotpScanQrException(TotpScanQrExceptionType.secretNotFound);
       }
 
       return secret;
@@ -47,17 +47,17 @@ class TotpSecretInputParser {
   static void _validateSupportedTotpConfiguration(Map<String, String> qrParameters) {
     String? algorithm = _getParameter(qrParameters, 'algorithm');
     if (algorithm != null && algorithm.toLowerCase() != _supportedAlgorithm) {
-      throw const ReadTotpDataException(ReadTotpDataExceptionType.unsupportedTotpConfiguration);
+      throw const TotpScanQrException(TotpScanQrExceptionType.unsupportedTotpConfiguration);
     }
 
     String? digits = _getParameter(qrParameters, 'digits');
     if (digits != null && digits != _supportedDigits) {
-      throw const ReadTotpDataException(ReadTotpDataExceptionType.unsupportedTotpConfiguration);
+      throw const TotpScanQrException(TotpScanQrExceptionType.unsupportedTotpConfiguration);
     }
 
     String? period = _getParameter(qrParameters, 'period');
     if (period != null && period != _supportedPeriod) {
-      throw const ReadTotpDataException(ReadTotpDataExceptionType.unsupportedTotpConfiguration);
+      throw const TotpScanQrException(TotpScanQrExceptionType.unsupportedTotpConfiguration);
     }
   }
 
