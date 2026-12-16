@@ -2,7 +2,6 @@ package com.snggle.mobile.autofill.parser
 
 import android.app.assist.AssistStructure
 import android.service.autofill.FillContext
-import android.util.Log
 import android.view.autofill.AutofillId
 import com.snggle.mobile.autofill.model.AutofillNodeMetadata
 import com.snggle.mobile.autofill.model.FieldType
@@ -16,9 +15,8 @@ class AssistStructureParser(
     fun parse(contexts: List<FillContext>): ParsedStructure {
         val merged = ParsedStructure()
 
-        contexts.forEachIndexed { index, context ->
+        contexts.forEach { context ->
             val parsed = parseStructure(context.structure)
-
             merged.mergeWith(parsed)
         }
 
@@ -54,7 +52,8 @@ class AssistStructureParser(
 
     private fun traverseNode(
         node: AssistStructure.ViewNode,
-        state: ParseState
+        state: ParseState,
+        parentNodeIndex: Int? = null
     ) {
         val nodeIndex = state.nextNodeIndex()
         val metadata = AutofillNodeMetadata.from(node)
@@ -67,12 +66,17 @@ class AssistStructureParser(
                 metadata = metadata,
                 autofillId = autofillId,
                 nodeIndex = nodeIndex,
-                state = state
+                state = state,
+                parentNodeIndex = parentNodeIndex
             )
         }
 
         for (index in 0 until node.childCount) {
-            traverseNode(node.getChildAt(index), state)
+            traverseNode(
+                node = node.getChildAt(index),
+                state = state,
+                parentNodeIndex = nodeIndex
+            )
         }
     }
 
@@ -81,7 +85,8 @@ class AssistStructureParser(
         metadata: AutofillNodeMetadata,
         autofillId: AutofillId,
         nodeIndex: Int,
-        state: ParseState
+        state: ParseState,
+        parentNodeIndex: Int?
     ) {
         if (fieldDetector.isPasswordField(node, metadata)) {
             state.candidates.add(
@@ -91,7 +96,10 @@ class AssistStructureParser(
                     usernameFieldType = null,
                     value = metadata.valueText,
                     index = nodeIndex,
-                    focused = node.isFocused
+                    focused = node.isFocused,
+                    parentNodeIndex = parentNodeIndex,
+                    confirmPasswordBool = fieldDetector.isConfirmPasswordField(metadata),
+                    currentPasswordBool = fieldDetector.isCurrentPasswordField(metadata)
                 )
             )
 
@@ -108,10 +116,49 @@ class AssistStructureParser(
                     usernameFieldType = fieldType,
                     value = metadata.valueText,
                     index = nodeIndex,
-                    focused = node.isFocused
+                    focused = node.isFocused,
+                    parentNodeIndex = parentNodeIndex
                 )
             )
         }
+    }
+
+    private fun resolveRegistrationPasswordPair(
+        passwordCandidates: List<FieldCandidate>
+    ): Pair<FieldCandidate, FieldCandidate>? {
+        if (passwordCandidates.size != 2) {
+            return null
+        }
+
+        if (passwordCandidates.any { it.currentPasswordBool }) {
+            return null
+        }
+
+        val password = passwordCandidates
+            .singleOrNull { !it.confirmPasswordBool }
+            ?: return null
+
+        val confirmation = passwordCandidates
+            .singleOrNull { it.confirmPasswordBool }
+            ?: return null
+
+        if (password.parentNodeIndex == null ||
+            password.parentNodeIndex != confirmation.parentNodeIndex
+        ) {
+            return null
+        }
+
+        if (password.index >= confirmation.index || password.id == confirmation.id) {
+            return null
+        }
+
+        if (confirmation.value.isNotEmpty() &&
+            confirmation.value != password.value
+        ) {
+            return null
+        }
+
+        return password to confirmation
     }
 
     private fun updateDetectedPackageIfNeeded(
@@ -140,34 +187,62 @@ class AssistStructureParser(
 
         val focusedCandidate = candidates.firstOrNull { it.focused }
 
-        val selectedLogin = when (focusedCandidate?.type) {
-            CandidateType.LOGIN -> focusedCandidate
+        val registrationPasswordPair = resolveRegistrationPasswordPair(passwordCandidates)
+            ?.takeIf { (password, confirmation) ->
+                when (focusedCandidate?.type) {
+                    CandidateType.PASSWORD ->
+                        focusedCandidate.id == password.id ||
+                                focusedCandidate.id == confirmation.id
 
-            CandidateType.PASSWORD -> loginCandidates
-                .lastOrNull { it.index < focusedCandidate.index }
-                ?: loginCandidates.minByOrNull { kotlin.math.abs(it.index - focusedCandidate.index) }
+                    CandidateType.LOGIN ->
+                        focusedCandidate.parentNodeIndex == password.parentNodeIndex &&
+                                focusedCandidate.index < password.index
 
-            null -> loginCandidates.firstOrNull()
-        }
-
-        val selectedPassword = when (focusedCandidate?.type) {
-            CandidateType.PASSWORD -> focusedCandidate
-
-            CandidateType.LOGIN -> {
-                val nextLogin = loginCandidates.firstOrNull {
-                    it.index > focusedCandidate.index
-                }
-
-                passwordCandidates.firstOrNull { password ->
-                    password.index > focusedCandidate.index &&
-                            (nextLogin == null || password.index < nextLogin.index)
-                } ?: passwordCandidates.minByOrNull {
-                    kotlin.math.abs(it.index - focusedCandidate.index)
+                    null -> false
                 }
             }
 
-            null -> passwordCandidates.firstOrNull()
+        // For a registration pair, only associate an unambiguous login in its container.
+        val selectedLogin = if (registrationPasswordPair != null) {
+            val password = registrationPasswordPair.first
+            if (focusedCandidate?.type == CandidateType.LOGIN) {
+                focusedCandidate
+            } else {
+                loginCandidates.singleOrNull {
+                    it.parentNodeIndex == password.parentNodeIndex && it.index < password.index
+                }
+            }
+        } else {
+            when (focusedCandidate?.type) {
+                CandidateType.LOGIN -> focusedCandidate
+
+                CandidateType.PASSWORD -> loginCandidates
+                    .lastOrNull { it.index < focusedCandidate.index }
+                    ?: loginCandidates.minByOrNull { kotlin.math.abs(it.index - focusedCandidate.index) }
+
+                null -> loginCandidates.firstOrNull()
+            }
         }
+
+        val selectedPassword = registrationPasswordPair?.first
+            ?: when (focusedCandidate?.type) {
+                CandidateType.PASSWORD -> focusedCandidate
+
+                CandidateType.LOGIN -> {
+                    val nextLogin = loginCandidates.firstOrNull {
+                        it.index > focusedCandidate.index
+                    }
+
+                    passwordCandidates.firstOrNull { password ->
+                        password.index > focusedCandidate.index &&
+                                (nextLogin == null || password.index < nextLogin.index)
+                    } ?: passwordCandidates.minByOrNull {
+                        kotlin.math.abs(it.index - focusedCandidate.index)
+                    }
+                }
+
+                null -> passwordCandidates.firstOrNull()
+            }
 
         selectedLogin?.let { login ->
             parsed.usernameId = login.id
@@ -178,6 +253,7 @@ class AssistStructureParser(
         selectedPassword?.let { password ->
             parsed.passwordId = password.id
             parsed.passwordValue = password.value
+            parsed.confirmPasswordId = registrationPasswordPair?.second?.id
         }
     }
 
@@ -186,7 +262,7 @@ class AssistStructureParser(
             packageName = other.packageName
         }
 
-        if (other.usernameId != null) {
+        if (other.usernameId != null || other.confirmPasswordId != null) {
             usernameId = other.usernameId
             usernameValue = other.usernameValue
             usernameFieldType = other.usernameFieldType
@@ -195,6 +271,9 @@ class AssistStructureParser(
         if (other.passwordId != null) {
             passwordId = other.passwordId
             passwordValue = other.passwordValue
+            confirmPasswordId = other.confirmPasswordId
+        } else {
+            confirmPasswordId = null
         }
 
         if (detectedAppIdPackage == null) {
@@ -202,11 +281,8 @@ class AssistStructureParser(
         }
     }
 
-    private class ParseState(
-        val parsed: ParsedStructure
-    ) {
+    private class ParseState(val parsed: ParsedStructure) {
         val candidates = mutableListOf<FieldCandidate>()
-
         private var nodeIndex = 0
 
         fun nextNodeIndex(): Int {
@@ -220,7 +296,10 @@ class AssistStructureParser(
         val usernameFieldType: FieldType?,
         val value: String,
         val index: Int,
-        val focused: Boolean
+        val focused: Boolean,
+        val parentNodeIndex: Int? = null,
+        val confirmPasswordBool: Boolean = false,
+        val currentPasswordBool: Boolean = false
     )
 
     private enum class CandidateType {
@@ -229,7 +308,6 @@ class AssistStructureParser(
     }
 
     companion object {
-        private const val TAG = "AssistStructureParser"
         private const val ANDROID_PACKAGE = "android"
     }
 }

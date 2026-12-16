@@ -9,5 +9,6 @@ data class ParsedStructure(
     var passwordValue: String? = null,
     var packageName: String? = null,
     var detectedAppIdPackage: String? = null,
-    var usernameFieldType: FieldType? = null
+    var usernameFieldType: FieldType? = null,
+    var confirmPasswordId: AutofillId? = null
 )

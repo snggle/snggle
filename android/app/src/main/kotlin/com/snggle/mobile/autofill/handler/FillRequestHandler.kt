@@ -9,7 +9,6 @@ import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
 import android.net.Uri
-import android.util.Log
 import android.widget.RemoteViews
 import com.snggle.mobile.R
 import com.snggle.mobile.autofill.activity.AutofillAuthActivity
@@ -46,25 +45,19 @@ class FillRequestHandler(
         }
 
         val response = buildFillResponse(parsed)
-
         callback.onSuccess(response)
     }
 
-    private fun buildFillResponse(
-        parsed: ParsedStructure
-    ): FillResponse {
+    private fun buildFillResponse(parsed: ParsedStructure): FillResponse {
         return FillResponse.Builder()
-            .apply {
-                addAuthenticatedDataset(parsed)
-            }
+            .apply { addAuthenticatedDataset(parsed) }
             .build()
     }
 
-    private fun FillResponse.Builder.addAuthenticatedDataset(
-        parsed: ParsedStructure
-    ) {
+    private fun FillResponse.Builder.addAuthenticatedDataset(parsed: ParsedStructure) {
         val usernameId = parsed.usernameId
         val passwordId = parsed.passwordId
+        val confirmPasswordId = parsed.confirmPasswordId
 
         if (usernameId == null && passwordId == null) {
             return
@@ -74,50 +67,32 @@ class FillRequestHandler(
             context.packageName,
             R.layout.autofill_dataset_item
         ).apply {
-            setTextViewText(
-                android.R.id.text1,
-                "Open Snggle"
-            )
+            setTextViewText(android.R.id.text1, "Open Snggle")
         }
 
-        val authIntent = Intent(
-            context,
-            AutofillAuthActivity::class.java
-        ).apply {
+        val authIntent = Intent(context, AutofillAuthActivity::class.java).apply {
             data = Uri.Builder()
                 .scheme("snggle")
                 .authority("autofill-auth")
                 .appendPath(UUID.randomUUID().toString())
                 .build()
 
-            putExtra(
-                FlutterConstants.EXTRA_LAUNCH_ACTION,
-                FlutterConstants.LAUNCH_ACTION_AUTOFILL
-            )
-
-            putExtra(
-                AutofillAuthActivity.EXTRA_PACKAGE_NAME,
-                parsed.packageName
-            )
+            putExtra(FlutterConstants.EXTRA_LAUNCH_ACTION, FlutterConstants.LAUNCH_ACTION_AUTOFILL)
+            putExtra(AutofillAuthActivity.EXTRA_PACKAGE_NAME, parsed.packageName)
 
             usernameId?.let {
-                putExtra(
-                    AutofillAuthActivity.EXTRA_USERNAME_ID,
-                    it
-                )
+                putExtra(AutofillAuthActivity.EXTRA_USERNAME_ID, it)
             }
-
             passwordId?.let {
-                putExtra(
-                    AutofillAuthActivity.EXTRA_PASSWORD_ID,
-                    it
-                )
+                putExtra(AutofillAuthActivity.EXTRA_PASSWORD_ID, it)
+            }
+            confirmPasswordId?.let {
+                putExtra(AutofillAuthActivity.EXTRA_CONFIRM_PASSWORD_ID, it)
             }
 
             putExtra(
                 AutofillAuthActivity.EXTRA_USERNAME_FIELD_TYPE,
-                parsed.usernameFieldType?.name
-                    ?: FieldType.UNKNOWN.name
+                parsed.usernameFieldType?.name ?: FieldType.UNKNOWN.name
             )
         }
 
@@ -125,37 +100,18 @@ class FillRequestHandler(
             context,
             0,
             authIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or
-                    PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val dataset = Dataset.Builder()
-            .setAuthentication(
-                pendingIntent.intentSender
-            )
+            .setAuthentication(pendingIntent.intentSender)
             .apply {
-                usernameId?.let {
-                    setValue(
-                        it,
-                        null,
-                        presentation
-                    )
-                }
-
-                passwordId?.let {
-                    setValue(
-                        it,
-                        null,
-                        presentation
-                    )
-                }
+                usernameId?.let { setValue(it, null, presentation) }
+                passwordId?.let { setValue(it, null, presentation) }
+                confirmPasswordId?.let { setValue(it, null, presentation) }
             }
             .build()
 
         addDataset(dataset)
-    }
-
-    companion object {
-        private const val TAG = "FillRequestHandler"
     }
 }

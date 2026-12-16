@@ -21,18 +21,17 @@ class AutofillAuthActivity : FlutterActivity() {
 
     companion object {
         private const val TAG = "AutofillAuthActivity"
-
         const val EXTRA_PACKAGE_NAME = "packageName"
         const val EXTRA_USERNAME_ID = "usernameId"
         const val EXTRA_PASSWORD_ID = "passwordId"
         const val EXTRA_USERNAME_FIELD_TYPE = "usernameFieldType"
+        const val EXTRA_CONFIRM_PASSWORD_ID = "confirmPasswordId"
     }
 
     private var autofillContext = AutofillAuthContext()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         readAutofillContextFromIntent()
-
         super.onCreate(savedInstanceState)
     }
 
@@ -50,45 +49,28 @@ class AutofillAuthActivity : FlutterActivity() {
         ).setMethodCallHandler(::handleAppLaunchMethodCall)
     }
 
-    private fun handleAutofillMethodCall(
-        call: MethodCall,
-        result: MethodChannel.Result
-    ) {
+    private fun handleAutofillMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             FlutterConstants.METHOD_GET_AUTOFILL_CONTEXT ->
                 result.success(autofillContext.toMap())
-
             FlutterConstants.METHOD_SELECT_CREDENTIAL ->
                 selectCredential(call, result)
-
             FlutterConstants.METHOD_CANCEL ->
                 cancel(result)
-
             else -> result.notImplemented()
         }
     }
 
-    private fun handleAppLaunchMethodCall(
-        call: MethodCall,
-        result: MethodChannel.Result
-    ) {
+    private fun handleAppLaunchMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             FlutterConstants.METHOD_GET_APP_LAUNCH_CONTEXT -> {
-                result.success(
-                    mapOf(
-                        "launchAction" to autofillContext.launchAction
-                    )
-                )
+                result.success(mapOf("launchAction" to autofillContext.launchAction))
             }
-
             else -> result.notImplemented()
         }
     }
 
-    private fun selectCredential(
-        call: MethodCall,
-        result: MethodChannel.Result
-    ) {
+    private fun selectCredential(call: MethodCall, result: MethodChannel.Result) {
         val credential = SelectedCredential(
             username = call.argument("username"),
             email = call.argument("email"),
@@ -105,14 +87,13 @@ class AutofillAuthActivity : FlutterActivity() {
         result.success(null)
     }
 
-    private fun finishWithCredential(
-        credential: SelectedCredential
-    ) {
+    private fun finishWithCredential(credential: SelectedCredential) {
         val dataset = datasetBuilder.build(
             credential = credential,
             usernameId = autofillContext.usernameId,
             passwordId = autofillContext.passwordId,
-            usernameFieldType = autofillContext.usernameFieldType
+            usernameFieldType = autofillContext.usernameFieldType,
+            confirmPasswordId = autofillContext.confirmPasswordId
         )
 
         if (dataset == null) {
@@ -121,10 +102,7 @@ class AutofillAuthActivity : FlutterActivity() {
         }
 
         val reply = Intent().apply {
-            putExtra(
-                AutofillManager.EXTRA_AUTHENTICATION_RESULT,
-                dataset
-            )
+            putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset)
         }
 
         setResult(Activity.RESULT_OK, reply)
@@ -133,30 +111,19 @@ class AutofillAuthActivity : FlutterActivity() {
 
     private fun readAutofillContextFromIntent() {
         autofillContext = AutofillAuthContext(
-            launchAction = intent.getStringExtra(
-                FlutterConstants.EXTRA_LAUNCH_ACTION
-            ),
-            packageName = intent.getStringExtra(
-                EXTRA_PACKAGE_NAME
-            ),
-            usernameId = intent.getAutofillIdExtra(
-                EXTRA_USERNAME_ID
-            ),
-            passwordId = intent.getAutofillIdExtra(
-                EXTRA_PASSWORD_ID
-            ),
+            launchAction = intent.getStringExtra(FlutterConstants.EXTRA_LAUNCH_ACTION),
+            packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME),
+            usernameId = intent.getAutofillIdExtra(EXTRA_USERNAME_ID),
+            passwordId = intent.getAutofillIdExtra(EXTRA_PASSWORD_ID),
             usernameFieldType = FieldType.fromRawValue(
-                intent.getStringExtra(
-                    EXTRA_USERNAME_FIELD_TYPE
-                )
-            )
+                intent.getStringExtra(EXTRA_USERNAME_FIELD_TYPE)
+            ),
+            confirmPasswordId = intent.getAutofillIdExtra(EXTRA_CONFIRM_PASSWORD_ID)
         )
     }
 
     @Suppress("DEPRECATION")
-    private fun Intent.getAutofillIdExtra(
-        key: String
-    ): AutofillId? {
+    private fun Intent.getAutofillIdExtra(key: String): AutofillId? {
         return getParcelableExtra(key)
     }
 
@@ -191,6 +158,7 @@ class AutofillAuthActivity : FlutterActivity() {
         val packageName: String? = null,
         val usernameId: AutofillId? = null,
         val passwordId: AutofillId? = null,
-        val usernameFieldType: FieldType = FieldType.UNKNOWN
+        val usernameFieldType: FieldType = FieldType.UNKNOWN,
+        val confirmPasswordId: AutofillId? = null
     )
 }
