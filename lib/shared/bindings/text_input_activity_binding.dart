@@ -5,7 +5,6 @@ import 'package:snggle/shared/platform/text_input_activity_messenger.dart';
 class TextInputActivityBinding extends WidgetsFlutterBinding {
   @override
   BinaryMessenger createBinaryMessenger() {
-    return TextInputActivityMessenger(delegate: super.createBinaryMessenger());
+    return TextInputActivityMessenger(binaryMessenger: super.createBinaryMessenger());
   }
 }
-

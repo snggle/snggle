@@ -106,15 +106,15 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
     );
   }
 
-  void showTooltip(Widget tooltip) {
-    setState(() {
-      tooltipWidget = SafeArea(child: tooltip);
-    });
-  }
-
   void hideTooltip() {
     setState(() {
       tooltipWidget = null;
+    });
+  }
+
+  void showTooltip(Widget tooltip) {
+    setState(() {
+      tooltipWidget = SafeArea(child: tooltip);
     });
   }
 

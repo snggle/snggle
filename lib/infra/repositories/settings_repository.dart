@@ -6,8 +6,7 @@ import 'package:snggle/infra/managers/isar_database_manager.dart';
 class SettingsRepository {
   final IsarDatabaseManager _isarDatabaseManager;
 
-  SettingsRepository({IsarDatabaseManager? isarDatabaseManager})
-    : _isarDatabaseManager = isarDatabaseManager ?? globalLocator<IsarDatabaseManager>();
+  SettingsRepository({IsarDatabaseManager? isarDatabaseManager}) : _isarDatabaseManager = isarDatabaseManager ?? globalLocator<IsarDatabaseManager>();
 
   Future<SettingsEntity?> getSettings() {
     return _isarDatabaseManager.perform((Isar isar) {

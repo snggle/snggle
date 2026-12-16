@@ -1,10 +1,10 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
+import 'package:snggle/bloc/pages/auto_logout/auto_logout_cubit.dart';
 import 'package:snggle/shared/models/settings/background_logout_mode.dart';
 import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
-import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout/inactive_auto_logout_settings_tile.dart';
+import 'package:snggle/views/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout/inactivity_auto_logout_settings_tile.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/custom_switch_list_tile.dart';
 

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
+import 'package:snggle/bloc/pages/auto_logout/auto_logout_cubit.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/config/theme_config.dart';
 import 'package:snggle/infra/managers/isar_database_manager.dart';
@@ -39,9 +39,9 @@ class AppCore extends StatefulWidget {
 }
 
 class _AppCoreState extends State<AppCore> {
-  TextInputActivityMessenger? _textInputActivityMessenger;
   final AppRouter _appRouter = AppRouter();
   late AutoLogoutController _autoLogoutController;
+  TextInputActivityMessenger? _textInputActivityMessenger;
 
   @override
   void initState() {
@@ -51,7 +51,7 @@ class _AppCoreState extends State<AppCore> {
       appRouter: _appRouter,
       appService: globalLocator<AppService>(),
       autoLogoutCubit: context.read<AutoLogoutCubit>(),
-      onBackgroundLockChanged: _handleBackgroundLock,
+      backgroundLockValueChanged: _handleBackgroundLock,
     );
     _autoLogoutController.init();
 
@@ -97,14 +97,14 @@ class _AppCoreState extends State<AppCore> {
     );
   }
 
-  void _handlePointerInteraction(PointerEvent pointerEvent) {
-    _autoLogoutController.handleUserInteraction();
-  }
-
   void _handleBackgroundLock(bool pendingBool) {
-    final NavigatorState? navigator = _appRouter.navigatorKey.currentState;
+    NavigatorState? navigator = _appRouter.navigatorKey.currentState;
     if (navigator != null) {
       CustomLockingDialog.setLocking(navigator, pendingBool: pendingBool);
     }
+  }
+
+  void _handlePointerInteraction(PointerEvent pointerEvent) {
+    _autoLogoutController.handleUserInteraction();
   }
 }

@@ -4,7 +4,7 @@ import 'package:snggle/bloc/pages/app_pin_page/app_pin_set_up_page/states/app_pi
 import 'package:snggle/bloc/pages/app_pin_page/app_pin_set_up_page/states/app_pin_set_up_page_enter_state.dart';
 import 'package:snggle/bloc/pages/app_pin_page/app_pin_set_up_page/states/app_pin_set_up_page_invalid_state.dart';
 import 'package:snggle/bloc/pages/app_pin_page/app_pin_set_up_page/states/app_pin_set_up_page_loading_state.dart';
-import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
+import 'package:snggle/bloc/pages/auto_logout/auto_logout_cubit.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/managers/isar_database_manager.dart';
 import 'package:snggle/infra/services/app_service.dart';
@@ -45,10 +45,12 @@ class AppPinSetUpPageCubit extends Cubit<AAppPinSetUpPageState> {
 
   void setUpFirstPin() {
     AppPinSetUpPageEnterState appPinSetUpPageEnterState = state as AppPinSetUpPageEnterState;
-    emit(AppPinSetUpPageConfirmState(
-      firstPinNumbers: appPinSetUpPageEnterState.firstPinNumbers,
-      confirmPinNumbers: const <int>[],
-    ));
+    emit(
+      AppPinSetUpPageConfirmState(
+        firstPinNumbers: appPinSetUpPageEnterState.firstPinNumbers,
+        confirmPinNumbers: const <int>[],
+      ),
+    );
   }
 
   Future<void> setUpConfirmPin() async {
@@ -62,10 +64,12 @@ class AppPinSetUpPageCubit extends Cubit<AAppPinSetUpPageState> {
       await _submitEnteredPin(passwordModel);
       await minOperationTime;
     } else {
-      emit(AppPinSetUpPageInvalidState(
-        firstPinNumbers: appPinSetUpPageConfirmState.firstPinNumbers,
-        confirmPinNumbers: appPinSetUpPageConfirmState.confirmPinNumbers,
-      ));
+      emit(
+        AppPinSetUpPageInvalidState(
+          firstPinNumbers: appPinSetUpPageConfirmState.firstPinNumbers,
+          confirmPinNumbers: appPinSetUpPageConfirmState.confirmPinNumbers,
+        ),
+      );
       throw InvalidPasswordException('PIN numbers are not equal');
     }
   }
