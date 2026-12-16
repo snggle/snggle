@@ -48,25 +48,13 @@ class FilesystemStorageManager {
   }
 
   Future<void> delete(FilesystemPath filesystemPath) async {
-    if (await _deleteFile(filesystemPath) == false) {
+    if (await _isFileDeleted(filesystemPath) == false) {
       throw ChildKeyNotFoundException();
     }
   }
 
   Future<void> deleteIfExists(FilesystemPath filesystemPath) async {
-    await _deleteFile(filesystemPath);
-  }
-
-  Future<bool> _deleteFile(FilesystemPath filesystemPath) async {
-    File file = await _getFile(filesystemPath);
-    try {
-      await file.delete();
-    } on PathNotFoundException {
-      return false;
-    }
-
-    await _deleteEmptyParentDirectories(filesystemPath);
-    return true;
+    await _isFileDeleted(filesystemPath);
   }
 
   Future<bool> exists(FilesystemPath filesystemPath) async {
@@ -77,6 +65,18 @@ class FilesystemStorageManager {
   Future<void> _initStorage() async {
     Directory rootDirectory = await _rootDirectoryBuilder();
     _rootDirectoryCompleter.complete(rootDirectory);
+  }
+
+  Future<bool> _isFileDeleted(FilesystemPath filesystemPath) async {
+    File file = await _getFile(filesystemPath);
+    try {
+      await file.delete();
+    } on PathNotFoundException {
+      return false;
+    }
+
+    await _deleteEmptyParentDirectories(filesystemPath);
+    return true;
   }
 
   Future<File> _getFile(FilesystemPath filesystemPath) async {
@@ -105,11 +105,9 @@ class FilesystemStorageManager {
 
   Future<bool> _deleteDirectoryIfEmpty(Directory directory) async {
     bool directoryEmptyBool = directory.listSync().isEmpty;
-
     if (directoryEmptyBool) {
       await directory.delete();
     }
-
     return directoryEmptyBool;
   }
 

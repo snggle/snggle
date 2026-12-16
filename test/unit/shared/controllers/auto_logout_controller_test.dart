@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
+import 'package:snggle/bloc/pages/auto_logout/auto_logout_cubit.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/app_service.dart';
 import 'package:snggle/shared/controllers/active_wallet_controller.dart';
@@ -65,7 +65,7 @@ void main() {
       appRouter: appRouter,
       appService: globalLocator<AppService>(),
       autoLogoutCubit: autoLogoutCubit,
-      onBackgroundLockChanged: backgroundLockChanges.add,
+      backgroundLockValueChanged: backgroundLockChanges.add,
     );
   });
 
@@ -87,7 +87,7 @@ void main() {
       addTearDown(testWidgetsFlutterBinding.postTest);
 
       return testWidgetsFlutterBinding.runTest(
-            () async {
+        () async {
           testWidgetsFlutterBinding.reset();
           try {
             await testBody();
@@ -98,7 +98,7 @@ void main() {
             }
           }
         },
-            () {},
+        () {},
         description: description,
       );
     });
@@ -411,6 +411,84 @@ void main() {
     });
   });
 
+  group('Tests of AutoLogoutController keyboard dismissal', () {
+    controllerTest('Should [restart the full timeout once] when the native keyboard closes', () async {
+      // Arrange
+      TestFlutterView view = testWidgetsFlutterBinding.platformDispatcher.implicitView!;
+      addTearDown(view.resetViewInsets);
+      await enableInactivityLogout();
+      await navigateToAuthenticatedRoute();
+      initController();
+      view.viewInsets = const FakeViewPadding(bottom: 300);
+      await pumpElapsed(const Duration(seconds: 55));
+
+      // Act
+      view.viewInsets = FakeViewPadding.zero;
+      await pumpElapsed(const Duration(seconds: 10));
+      view.viewInsets = FakeViewPadding.zero;
+      await pumpElapsed(const Duration(seconds: 49));
+
+      // Assert
+      expectSessionPreserved();
+      await pumpElapsed(const Duration(seconds: 1));
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [keep the original timeout] when the native keyboard opens or changes height', () async {
+      // Arrange
+      TestFlutterView view = testWidgetsFlutterBinding.platformDispatcher.implicitView!;
+      addTearDown(view.resetViewInsets);
+      await enableInactivityLogout();
+      await navigateToAuthenticatedRoute();
+      initController();
+      await pumpElapsed(const Duration(seconds: 55));
+
+      // Act
+      view
+        ..viewInsets = const FakeViewPadding(bottom: 300)
+        ..viewInsets = const FakeViewPadding(bottom: 120);
+      await pumpElapsed(const Duration(seconds: 5));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [restart the full timeout] when the custom keyboard reports dismissal', () async {
+      // Arrange
+      await enableInactivityLogout();
+      await navigateToAuthenticatedRoute();
+      initController();
+      await pumpElapsed(const Duration(seconds: 55));
+
+      // Act
+      autoLogoutController.handleKeyboardDismissed();
+      await pumpElapsed(const Duration(seconds: 59));
+
+      // Assert
+      expectSessionPreserved();
+      await pumpElapsed(const Duration(seconds: 1));
+      expectAppLoggedOut();
+    });
+
+    controllerTest('Should [keep the original timeout] when the keyboard closes in the background', () async {
+      // Arrange
+      await setBackgroundLogoutMode(BackgroundLogoutMode.off);
+      await enableInactivityLogout();
+      await navigateToAuthenticatedRoute();
+      initController();
+      await pumpElapsed(const Duration(seconds: 55));
+
+      // Act
+      hideApp();
+      autoLogoutController.handleKeyboardDismissed();
+      showApp();
+      await pumpElapsed(const Duration(seconds: 5));
+
+      // Assert
+      expectAppLoggedOut();
+    });
+  });
+
   group('Tests of AutoLogoutController route changes', () {
     controllerTest('Should [keep the timer running] during Change Application PIN', () async {
       // Arrange
@@ -420,9 +498,11 @@ void main() {
       await pumpElapsed(const Duration(seconds: 30));
 
       // Act
-      unawaited(appRouter.pushAll(<PageRouteInfo>[
-        AppPinChangeRoute(children: <PageRouteInfo>[AppPinAuthRoute(appPinType: AppPinType.change)]),
-      ]));
+      unawaited(
+        appRouter.pushAll(<PageRouteInfo>[
+          AppPinChangeRoute(children: <PageRouteInfo>[AppPinAuthRoute(appPinType: AppPinType.change)]),
+        ]),
+      );
       await testWidgetsFlutterBinding.pump();
       expect(appRouter.stack.last.name, AppPinChangeRoute.name);
       await pumpElapsed(const Duration(seconds: 29));

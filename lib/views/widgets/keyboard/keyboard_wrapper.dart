@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:snggle/shared/controllers/auto_logout_controller.dart';
 import 'package:snggle/views/widgets/keyboard/keyboard.dart';
 import 'package:snggle/views/widgets/keyboard/keyboard_value_notifier.dart';
 
@@ -82,6 +84,7 @@ class _KeyboardWrapperState extends State<KeyboardWrapper> with SingleTickerProv
     if (keyboardVisibleBool) {
       await _animationController.forward();
     } else {
+      context.read<AutoLogoutController>().handleKeyboardDismissed();
       await _animationController.reverse();
     }
   }

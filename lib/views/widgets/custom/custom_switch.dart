@@ -18,8 +18,8 @@ class CustomSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext buildContext) {
     const Duration animationDuration = Duration(milliseconds: 200);
-    final bool enabledBool = valueChanged != null;
-    final double scale = height / 28;
+    bool enabledBool = valueChanged != null;
+    double scale = height / 28;
 
     return Semantics(
       label: semanticLabel,

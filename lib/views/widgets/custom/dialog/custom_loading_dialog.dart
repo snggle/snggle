@@ -33,7 +33,6 @@ class CustomLoadingDialog extends StatefulWidget {
     );
 
     GlobalKey<_CustomLoadingDialogState> dialogKey = GlobalKey<_CustomLoadingDialogState>();
-
     unawaited(
       showDialog(
         context: context,

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snggle/bloc/pages/bottom_navigation/settings_wrapper/settings_page/auto_logout_cubit/auto_logout_cubit.dart';
+import 'package:snggle/bloc/pages/auto_logout/auto_logout_cubit.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/settings_service.dart';
 import 'package:snggle/shared/models/password_model.dart';
@@ -7,8 +7,8 @@ import 'package:snggle/shared/models/settings/background_logout_mode.dart';
 import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 import 'package:snggle/shared/models/settings/settings_model.dart';
 
-import '../../../../../../../utils/database_mock.dart';
-import '../../../../../../../utils/test_database.dart';
+import '../../../../utils/database_mock.dart';
+import '../../../../utils/test_database.dart';
 
 void main() {
   late TestDatabase testDatabase;

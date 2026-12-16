@@ -19,7 +19,7 @@ class TextInputActivityMessenger extends ChangeNotifier implements BinaryMesseng
   final BinaryMessenger _delegateBinaryMessenger;
   int? _clientId;
 
-  TextInputActivityMessenger({required BinaryMessenger delegate}) : _delegateBinaryMessenger = delegate;
+  TextInputActivityMessenger({required BinaryMessenger binaryMessenger}) : _delegateBinaryMessenger = binaryMessenger;
 
   @override
   Future<void> handlePlatformMessage(
@@ -49,9 +49,7 @@ class TextInputActivityMessenger extends ChangeNotifier implements BinaryMesseng
 
     MessageHandler flutterMessageHandler = messageHandler;
     _delegateBinaryMessenger.setMessageHandler(channel, (ByteData? messageByteData) {
-      try {
-        _handleIncoming(messageByteData);
-      } catch (_) {}
+      _handleIncoming(messageByteData);
       return flutterMessageHandler(messageByteData);
     });
   }
@@ -64,31 +62,29 @@ class TextInputActivityMessenger extends ChangeNotifier implements BinaryMesseng
     }
 
     MethodCall decodedMethodCall = methodCall;
-    Object? arguments = decodedMethodCall.arguments;
-    bool invalidArgumentsBool = arguments is! List<dynamic> || arguments.isEmpty;
-    if (invalidArgumentsBool) {
+    if (_isAcceptedClient(decodedMethodCall) == false) {
       return;
     }
-
-    List<dynamic> argumentsList = arguments;
-    bool autofillBool = decodedMethodCall.method == _autofillMethod;
-    bool matchingClientBool = argumentsList.first == _clientId;
-    bool debugClientBool = kDebugMode && argumentsList.first == -1;
-    bool acceptedClientBool = autofillBool || matchingClientBool || debugClientBool;
-    if (acceptedClientBool == false) {
-      return;
-    }
-
     bool connectionClosedBool = decodedMethodCall.method == 'TextInputClient.onConnectionClosed';
     if (connectionClosedBool) {
       _clientId = null;
       return;
     }
-
     bool userActivityBool = _activityMethods.contains(decodedMethodCall.method);
     if (userActivityBool) {
       notifyListeners();
     }
+  }
+
+  bool _isAcceptedClient(MethodCall methodCall) {
+    Object? arguments = methodCall.arguments;
+    if (arguments is! List<dynamic> || arguments.isEmpty) {
+      return false;
+    }
+    bool autofillBool = methodCall.method == _autofillMethod;
+    bool matchingClientBool = arguments.first == _clientId;
+    bool debugClientBool = kDebugMode && arguments.first == -1;
+    return autofillBool || matchingClientBool || debugClientBool;
   }
 
   void _handleOutgoing(ByteData? messageByteData) {

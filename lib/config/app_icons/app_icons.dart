@@ -80,6 +80,7 @@ class AppIcons {
   static const AssetIconData settings_privacy_policy = AssetIconData('assets/icons/settings_privacy_policy.svg');
   static const AssetIconData settings_warning = AssetIconData('assets/icons/settings_warning.svg');
   static const AssetIconData settings_change_app_pin = AssetIconData('assets/icons/settings_change_app_pin.svg');
+  static const AssetIconData settings_logout = AssetIconData('assets/icons/settings_logout.svg');
   static const AssetIconData switch_border = AssetIconData('assets/icons/switch_border.svg');
   static const AssetIconData switch_dot = AssetIconData('assets/icons/switch_dot.svg');
   static const AssetIconData text_display_mode = AssetIconData('assets/icons/text_display_mode.svg');
@@ -89,7 +90,6 @@ class AppIcons {
   static const AssetIconData text_wrap = AssetIconData('assets/icons/text_wrap.svg');
   static const AssetIconData soundwave_big = AssetIconData('assets/icons/soundwave_big.svg');
   static const AssetIconData soundwave_small = AssetIconData('assets/icons/soundwave_small.svg');
-  static const AssetIconData settings_logout = AssetIconData('assets/icons/settings_logout.svg');
   static const AssetIconData wallet_metamask = AssetIconData('assets/icons/wallet_metamask.svg');
   static const AssetIconData wallet_solflare = AssetIconData('assets/icons/wallet_solflare.svg');
   static const AssetIconData wallet_trezor = AssetIconData('assets/icons/wallet_trezor.svg');

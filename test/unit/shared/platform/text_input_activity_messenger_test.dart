@@ -30,7 +30,7 @@ void main() {
 
   setUp(() {
     delegate = _FakeBinaryMessenger();
-    messenger = TextInputActivityMessenger(delegate: delegate);
+    messenger = TextInputActivityMessenger(binaryMessenger: delegate);
     activityCount = 0;
     forwardedCount = 0;
     handlerResponse = null;

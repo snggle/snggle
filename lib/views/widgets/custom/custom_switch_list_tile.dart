@@ -18,16 +18,13 @@ class CustomSwitchListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext buildContext) {
-    final bool enabledBool = valueChanged != null;
+    bool enabledBool = valueChanged != null;
 
     return MergeSemantics(
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         enabled: enabledBool,
-        title: Text(
-          title,
-          style: const TextStyle(height: 1.0),
-        ),
+        title: Text(title, style: const TextStyle(height: 1.0)),
         subtitle: switch (subtitle) {
           String subtitle => Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -37,10 +34,7 @@ class CustomSwitchListTile extends StatelessWidget {
         },
         onTap: enabledBool ? () => valueChanged?.call(valueBool == false) : null,
         trailing: ExcludeFocus(
-          child: CustomSwitch(
-            valueBool: valueBool,
-            valueChanged: valueChanged,
-          ),
+          child: CustomSwitch(valueBool: valueBool, valueChanged: valueChanged),
         ),
       ),
     );

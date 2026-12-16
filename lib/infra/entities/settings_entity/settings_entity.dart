@@ -12,11 +12,11 @@ class SettingsEntity {
   Id id = settingsId;
   bool inactivityLogoutEnabledBool = SettingsModel.defaultInactivityLogoutBool;
 
-  @Name('inactivityLogoutTimerName')
-  @Enumerated(EnumType.name)
-  InactivityLogoutTimer? inactivityLogoutTimer;
-
   @Name('backgroundLogoutModeName')
   @Enumerated(EnumType.name)
   BackgroundLogoutMode? backgroundLogoutMode;
+
+  @Name('inactivityLogoutTimerName')
+  @Enumerated(EnumType.name)
+  InactivityLogoutTimer? inactivityLogoutTimer;
 }
