@@ -12,7 +12,8 @@ class AutofillDatasetBuilder {
         credential: SelectedCredential,
         usernameId: AutofillId?,
         passwordId: AutofillId?,
-        usernameFieldType: FieldType
+        usernameFieldType: FieldType,
+        confirmPasswordId: AutofillId? = null
     ): Dataset? {
         if (usernameId == null && passwordId == null) {
             return null
@@ -27,20 +28,20 @@ class AutofillDatasetBuilder {
             usernameFieldType = usernameFieldType
         )
 
+        val passwordValue = AutofillValue.forText(credential.password)
+
         return Dataset.Builder()
             .apply {
                 if (usernameId != null && loginValue.isNotEmpty()) {
-                    setValue(
-                        usernameId,
-                        AutofillValue.forText(loginValue)
-                    )
+                    setValue(usernameId, AutofillValue.forText(loginValue))
                 }
 
-                if (passwordId != null) {
-                    setValue(
-                        passwordId,
-                        AutofillValue.forText(credential.password)
-                    )
+                passwordId?.let {
+                    setValue(it, passwordValue)
+                }
+
+                confirmPasswordId?.let {
+                    setValue(it, passwordValue)
                 }
             }
             .build()

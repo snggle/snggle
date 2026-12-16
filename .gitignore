@@ -1,4 +1,9 @@
 # Flutter Version Management
+.fvm/flutter_sdk
+.fvm/versions
+.fvm/version
+.fvm/release
+.fvmrc
 
 # Miscellaneous
 *.class
@@ -126,6 +131,3 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
-
-# FVM Version Cache
-.fvm/

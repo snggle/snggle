@@ -13,7 +13,9 @@ class FieldDetector {
         node: AssistStructure.ViewNode,
         metadata: AutofillNodeMetadata
     ): Boolean {
-        if (isOtpField(metadata)) return false
+        if (!node.looksLikeTextField() || isOtpField(metadata)) {
+            return false
+        }
 
         return metadata.containsAnyPasswordHint() ||
                 isPasswordInputType(node.inputType)
@@ -23,7 +25,10 @@ class FieldDetector {
         node: AssistStructure.ViewNode,
         metadata: AutofillNodeMetadata
     ): Boolean {
-        if (isOtpField(metadata) || isPasswordField(node, metadata)) {
+        if (!node.looksLikeTextField() ||
+            isOtpField(metadata) ||
+            isPasswordField(node, metadata)
+        ) {
             return false
         }
 
@@ -46,6 +51,24 @@ class FieldDetector {
                     metadata.hintText.contains(keyword) ||
                             metadata.idEntry.contains(keyword)
                 }
+    }
+
+    fun isConfirmPasswordField(metadata: AutofillNodeMetadata): Boolean {
+        return metadata.matchesPasswordRole(CONFIRM_PASSWORD_KEYWORDS)
+    }
+
+    fun isCurrentPasswordField(metadata: AutofillNodeMetadata): Boolean {
+        return metadata.matchesPasswordRole(CURRENT_PASSWORD_KEYWORDS)
+    }
+
+    private fun AutofillNodeMetadata.matchesPasswordRole(
+        keywords: Set<String>
+    ): Boolean {
+        return (hints + hintText + idEntry).any { value ->
+            val normalized = value.replace(Regex("[^\\p{L}\\p{N}]"), "")
+
+            keywords.any { keyword -> normalized.contains(keyword) }
+        }
     }
 
     private fun AutofillNodeMetadata.containsAnyPasswordHint(): Boolean {
@@ -84,12 +107,12 @@ class FieldDetector {
     private fun AssistStructure.ViewNode.looksLikeTextField(): Boolean {
         return autofillType == View.AUTOFILL_TYPE_TEXT ||
                 (autofillType == View.AUTOFILL_TYPE_NONE &&
-                        isTextInputType(inputType))
+                        (isTextInputType(inputType) ||
+                                isPasswordInputType(inputType)))
     }
 
     private fun isTextInputType(inputType: Int): Boolean {
         val inputClass = inputType and InputType.TYPE_MASK_CLASS
-
         return inputClass == InputType.TYPE_CLASS_TEXT
     }
 
@@ -111,54 +134,27 @@ class FieldDetector {
     }
 
     companion object {
-        private val PASSWORD_HINT_KEYWORDS = setOf(
-            "password"
-        )
-
+        private val PASSWORD_HINT_KEYWORDS = setOf("password")
         private val PASSWORD_TEXT_KEYWORDS = setOf(
-            "password",
-            "passcode",
-            "hasło",
-            "haslo",
-            "pwd"
+            "password", "passcode", "hasło", "haslo", "pwd"
         )
-
-        private val USERNAME_HINT_KEYWORDS = setOf(
-            "username",
-            "email",
-            "login"
+        private val CONFIRM_PASSWORD_KEYWORDS = setOf(
+            "confirmpassword", "passwordconfirm", "passwordconfirmation",
+            "repeatpassword", "passwordrepeat", "retypepassword", "verifypassword",
+            "confirmnewpassword", "repeatnewpassword", "powtórzhasło", "powtorzhaslo",
+            "potwierdźhasło", "potwierdzhaslo"
         )
-
-        private val USERNAME_TEXT_KEYWORDS = setOf(
-            "email",
-            "e-mail",
-            "login",
-            "username",
-            "konto"
+        private val CURRENT_PASSWORD_KEYWORDS = setOf(
+            "currentpassword", "oldpassword", "aktualnehasło", "aktualnehaslo",
+            "starehasło", "starehaslo"
         )
-
-        private val EMAIL_KEYWORDS = setOf(
-            "email",
-            "emailaddress",
-            "e-mail",
-            "mail"
-        )
-
-        private val OTP_HINT_KEYWORDS = setOf(
-            "otp",
-            "smsotpcode",
-            "one-time",
-            "verification"
-        )
-
+        private val USERNAME_HINT_KEYWORDS = setOf("username", "email", "login")
+        private val USERNAME_TEXT_KEYWORDS = setOf("email", "e-mail", "login", "username", "konto")
+        private val EMAIL_KEYWORDS = setOf("email", "emailaddress", "e-mail", "mail")
+        private val OTP_HINT_KEYWORDS = setOf("otp", "smsotpcode", "one-time", "verification")
         private val OTP_TEXT_KEYWORDS = setOf(
-            "authentication code",
-            "verification code",
-            "sms",
-            "otp",
-            "2fa",
-            "kod uwierzytelniający",
-            "verification"
+            "authentication code", "verification code", "sms", "otp", "2fa",
+            "kod uwierzytelniający", "verification"
         )
     }
 }

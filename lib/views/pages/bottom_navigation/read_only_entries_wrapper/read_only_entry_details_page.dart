@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_cubit.dart';
 import 'package:snggle/bloc/pages/bottom_navigation/entries_wrapper/entry_details_page/entry_details_page_state.dart';
+import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/secrets_service.dart';
 import 'package:snggle/shared/controllers/password_controller.dart';
@@ -12,11 +13,11 @@ import 'package:snggle/shared/models/entries/entry_model.dart';
 import 'package:snggle/shared/models/entries/entry_secrets_model.dart';
 import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/native/native_autofill_auth.dart';
-import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/form/entry_form/entry_form.dart';
-import 'package:snggle/views/widgets/generic/gradient_scrollbar.dart';
+import 'package:snggle/views/widgets/generic/scrollable_layout.dart';
+import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.dart';
 
 @RoutePage()
 class ReadOnlyEntryDetailsPage extends StatefulWidget {
@@ -58,43 +59,36 @@ class _ReadOnlyEntryDetailsPageState extends State<ReadOnlyEntryDetailsPage> {
       builder: (BuildContext context, EntryDetailsPageState entryDetailsPageState) {
         return CustomScaffold(
           title: entryDetailsPageCubit.entryModel.name,
-          body: GradientScrollbar(
+          body: ScrollableLayout(
             scrollController: scrollController,
-            visibleBool: true,
-            margin: const EdgeInsets.only(
-              bottom: CustomBottomNavigationBar.contentHeight,
-            ),
+            tooltipItems: <Widget>[
+              BottomTooltipItem(
+                assetIconData: AppIcons.menu_finish,
+                label: 'Export Entry',
+                onTap: () async {
+                  await _selectEntry(widget.entryModel);
+                },
+              ),
+            ],
             child: CustomScrollView(
               controller: scrollController,
               slivers: <Widget>[
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      children: <Widget>[
-                        EntryForm(
-                          websiteTextEditingController: entryDetailsPageCubit.websiteTextEditingController,
-                          emailTextEditingController: entryDetailsPageCubit.emailTextEditingController,
-                          usernameTextEditingController: entryDetailsPageCubit.usernameTextEditingController,
-                          passwordTextEditingController: entryDetailsPageCubit.passwordTextEditingController,
-                          readOnlyBool: true,
-                          obscurePasswordBool: _obscurePasswordBool,
-                          onTogglePasswordVisibility: () => setState(
-                                () => _obscurePasswordBool = !_obscurePasswordBool,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 48),
-                          child: GradientOutlinedButton.large(
-                            onPressed: () async {
-                              await _selectEntry(widget.entryModel);
-                            },
-                            label: 'Export Entry',
-                          ),
-                        ),
-                      ],
+                  child: EntryForm(
+                    websiteTextEditingController: entryDetailsPageCubit.websiteTextEditingController,
+                    emailTextEditingController: entryDetailsPageCubit.emailTextEditingController,
+                    usernameTextEditingController: entryDetailsPageCubit.usernameTextEditingController,
+                    passwordTextEditingController: entryDetailsPageCubit.passwordTextEditingController,
+                    readOnlyBool: true,
+                    obscurePasswordBool: _obscurePasswordBool,
+                    onTogglePasswordVisibility: () => setState(
+                          () => _obscurePasswordBool = !_obscurePasswordBool,
                     ),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: CustomBottomNavigationBar.contentHeight + 20,
                   ),
                 ),
               ],

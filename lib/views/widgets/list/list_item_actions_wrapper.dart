@@ -23,6 +23,7 @@ class ListItemActionsWrapper<T extends AListItemModel, C extends AListCubit<T>> 
   final NavigatedCallback onNavigate;
   final Widget child;
   final DraggedItemNotifier draggedItemNotifier;
+  final bool readOnlyBool;
   final bool allowItemDeletionBool;
   final bool allowItemRenamingBool;
   final EdgeInsets selectionPadding;
@@ -35,6 +36,7 @@ class ListItemActionsWrapper<T extends AListItemModel, C extends AListCubit<T>> 
     required this.onNavigate,
     required this.child,
     required this.draggedItemNotifier,
+    this.readOnlyBool = false,
     this.allowItemDeletionBool = true,
     this.allowItemRenamingBool = true,
     this.selectionPadding = EdgeInsets.zero,
@@ -54,6 +56,18 @@ class _ListItemActionsWrapperState<T extends AListItemModel, C extends AListCubi
     AListItemModel listItemModel = widget.listItemModel;
 
     Widget child = widget.child;
+
+    if (widget.readOnlyBool) {
+      return SizedBox(
+        height: widget.listItemSize.height,
+        width: double.infinity,
+        child: GestureDetector(
+          onTap: _handleNavigation,
+          child: child,
+        ),
+      );
+    }
+
     bool itemDraggableBool = widget.listItemModel.draggableBool;
 
     if (listState.isSelectionEnabled) {

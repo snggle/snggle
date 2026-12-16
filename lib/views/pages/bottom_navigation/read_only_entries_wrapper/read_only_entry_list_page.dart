@@ -63,32 +63,41 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
       defaultPageTitle: defaultPageTitle,
       listCubit: entryListPageCubit,
       bodyBuilder: (BuildContext context, ListState listState) {
+        List<AListItemModel> visibleItems = listState.visibleItems
+            .where((AListItemModel item) => item is! EntryModel || item.passwordExistsBool)
+            .toList();
+
+        bool isEmptyBool = listState.loadingBool == false && visibleItems.isEmpty;
+
         return CustomScrollView(
-          shrinkWrap: listState.isScrollDisabled,
-          physics: listState.isScrollDisabled ? const NeverScrollableScrollPhysics() : const BouncingScrollPhysics(),
+          shrinkWrap: listState.loadingBool || isEmptyBool,
+          physics: listState.loadingBool || isEmptyBool
+              ? const NeverScrollableScrollPhysics()
+              : const BouncingScrollPhysics(),
           slivers: <Widget>[
-            if (listState.isEmpty) ...<Widget>[
+            if (isEmptyBool) ...<Widget>[
               const SliverFillRemaining(
                 child: Center(
                   child: Padding(
                     padding: EdgeInsets.only(bottom: CustomBottomNavigationBar.contentHeight),
                     child: Text(
-                      'There are no saved Secrets in Snggle',
+                      'There are no entries containing a password.',
                     ),
                   ),
                 ),
               ),
             ] else ...<Widget>[
               SliverPageList(
-                addButtonVisibleBool: listState.isSelectionEnabled == false,
+                addButtonVisibleBool: false,
                 loadingBool: listState.loadingBool,
-                items: listState.visibleItems,
+                items: visibleItems,
                 selectedItems: listState.selectedItems,
                 itemBuilder: (AListItemModel listItemModel) {
                   return HorizontalListItemAnimationWrapper(
                     key: Key('item${listItemModel.filesystemPath.fullPath}'),
                     childBuilder: (AnimationController fadeAnimationController, AnimationController slideAnimationController) {
                       return ListItemActionsWrapper<EntryModel, EntryListPageCubit>(
+                        readOnlyBool: true,
                         allowItemRenamingBool: entryListPageCubit.canBeRenamedBool(listItemModel),
                         defaultPageTitle: defaultPageTitle,
                         draggedItemNotifier: draggedItemNotifier,
