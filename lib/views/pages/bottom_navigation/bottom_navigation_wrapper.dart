@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
@@ -19,7 +21,14 @@ class BottomNavigationWrapper extends StatefulWidget {
 }
 
 class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
+  final StreamController<LocalKey> _scanClosedStreamController = StreamController<LocalKey>.broadcast();
   Widget? tooltipWidget;
+
+  @override
+  void dispose() {
+    _scanClosedStreamController.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +67,9 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
                               assetIconData: AppIcons.bottom_navigation_crypto,
                               onTap: () => tabsRouter.setActiveIndex(1),
                             ),
-                            const CustomBottomNavigationBarScanIcon(),
+                            CustomBottomNavigationBarScanIcon(
+                              onScanClosed: () => _scanClosedStreamController.add(tabsRouter.topRoute.matchId),
+                            ),
                             CustomBottomNavigationBarItem(
                               selectedBool: tabsRouter.activeIndex == 2,
                               assetIconData: AppIcons.bottom_navigation_apps,
@@ -94,4 +105,6 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
       tooltipWidget = null;
     });
   }
+
+  Stream<LocalKey> get scanClosedStream => _scanClosedStreamController.stream;
 }

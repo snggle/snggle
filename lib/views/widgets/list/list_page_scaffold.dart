@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/generic/list/a_list_cubit.dart';
@@ -27,6 +30,21 @@ class ListPageScaffold<T extends AListItemModel, C extends AListCubit<T>> extend
 }
 
 class _ListPageScaffoldState<T extends AListItemModel, C extends AListCubit<T>> extends State<ListPageScaffold<T, C>> {
+  int? _activeTabIndex;
+  late final StreamSubscription<LocalKey> _scanClosedStreamSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _scanClosedStreamSubscription = BottomNavigationWrapper.of(context).scanClosedStream.listen(_refreshActiveList);
+  }
+
+  @override
+  void dispose() {
+    _scanClosedStreamSubscription.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -52,6 +70,18 @@ class _ListPageScaffoldState<T extends AListItemModel, C extends AListCubit<T>> 
     );
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    TabsRouter tabsRouter = AutoTabsRouter.of(context, watch: true);
+    bool tabChangedBool = _activeTabIndex != null && _activeTabIndex != tabsRouter.activeIndex;
+    _activeTabIndex = tabsRouter.activeIndex;
+
+    if (tabChangedBool) {
+      _refreshActiveList(tabsRouter.topRoute.matchId);
+    }
+  }
+
   void _handleCustomPop(ListState listState) {
     if (listState.isSelectionEnabled) {
       _cancelSelection();
@@ -63,5 +93,12 @@ class _ListPageScaffoldState<T extends AListItemModel, C extends AListCubit<T>> 
   void _cancelSelection() {
     widget.listCubit.disableSelection();
     BottomNavigationWrapper.of(context).hideTooltip();
+  }
+
+  void _refreshActiveList(LocalKey activeRouteKey) {
+    bool listActiveBool = activeRouteKey == RouteData.of(context).matchId;
+    if (listActiveBool) {
+      unawaited(widget.listCubit.refreshAll());
+    }
   }
 }

@@ -7,9 +7,11 @@ import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/tx_data_rece
 import 'package:snggle/views/widgets/icons/asset_icon.dart';
 
 class CustomBottomNavigationBarScanIcon extends StatefulWidget {
+  final VoidCallback onScanClosed;
   final Color? foregroundColor;
 
   const CustomBottomNavigationBarScanIcon({
+    required this.onScanClosed,
     this.foregroundColor,
     super.key,
   });
@@ -43,5 +45,8 @@ class _CustomBottomNavigationBarScanIconState extends State<CustomBottomNavigati
     );
 
     activeWalletController.notifyTransactionSigned();
+    if (mounted) {
+      widget.onScanClosed();
+    }
   }
 }
