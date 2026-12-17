@@ -154,7 +154,7 @@ class _WalletListPageState extends State<WalletListPage> {
     );
 
     if (walletCreatedBool == true) {
-      unawaited(walletListPageCubit.refreshAll());
+      //unawaited(walletListPageCubit.refreshAll());
       await showDialog(
         context: context,
         builder: (BuildContext context) => CustomDialog(

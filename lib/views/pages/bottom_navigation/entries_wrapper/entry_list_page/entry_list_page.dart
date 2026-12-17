@@ -150,7 +150,7 @@ class _EntryListPageState extends State<EntryListPage> {
       return;
     }
 
-    unawaited(entryListPageCubit.refreshAll());
+    //unawaited(entryListPageCubit.refreshAll());
     _showCreationSuccessDialog();
   }
 

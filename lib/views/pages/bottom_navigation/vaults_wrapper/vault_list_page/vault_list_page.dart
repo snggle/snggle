@@ -135,7 +135,7 @@ class _VaultListPageState extends State<VaultListPage> {
       ),
     );
     if (vaultCreateRecoverStatus != null) {
-      unawaited(vaultListPageCubit.refreshAll());
+      //unawaited(vaultListPageCubit.refreshAll());
       await showDialog(
         context: context,
         builder: (BuildContext context) => CustomDialog(
