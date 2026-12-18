@@ -24,8 +24,9 @@ Future<void> main() async {
   );
 
   initLocator();
-  await globalLocator<IsarDatabaseManager>().initDatabase();
+  IsarDatabaseManager isarDatabaseManager = globalLocator<IsarDatabaseManager>();
   AutoLogoutCubit autoLogoutCubit = globalLocator<AutoLogoutCubit>();
+  await isarDatabaseManager.initDatabase();
   await autoLogoutCubit.init();
 
   runApp(BlocProvider<AutoLogoutCubit>.value(value: autoLogoutCubit, child: const AppCore()));
@@ -40,6 +41,7 @@ class AppCore extends StatefulWidget {
 
 class _AppCoreState extends State<AppCore> {
   final AppRouter _appRouter = AppRouter();
+  final AppService _appService = globalLocator<AppService>();
   late AutoLogoutController _autoLogoutController;
   TextInputActivityMessenger? _textInputActivityMessenger;
 
@@ -49,7 +51,7 @@ class _AppCoreState extends State<AppCore> {
 
     _autoLogoutController = AutoLogoutController(
       appRouter: _appRouter,
-      appService: globalLocator<AppService>(),
+      appService: _appService,
       autoLogoutCubit: context.read<AutoLogoutCubit>(),
       backgroundLockValueChanged: _handleBackgroundLock,
     );
