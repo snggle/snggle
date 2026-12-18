@@ -15,7 +15,7 @@ void main() {
   late AutoLogoutCubit actualAutoLogoutCubit;
   late SettingsService autoLogoutSettingsService;
 
-  group('Tests of [AutoLogoutCubit]', () {
+  group('Tests of AutoLogoutCubit', () {
     setUp(() async {
       testDatabase = TestDatabase();
       await testDatabase.init(databaseMock: DatabaseMock.emptyDatabaseMock, appPasswordModel: PasswordModel.defaultPassword());
@@ -41,7 +41,7 @@ void main() {
       expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
     });
 
-    group('Tests of [AutoLogoutCubit.init]', () {
+    group('Tests of AutoLogoutCubit.init', () {
       test('Should [use default settings] when [settings are not saved]', () async {
         // Arrange
         const AutoLogoutState expectedAutoLogoutState = AutoLogoutState(
@@ -94,7 +94,7 @@ void main() {
       });
     });
 
-    group('Tests of [AutoLogoutCubit.setBackgroundLogoutMode]', () {
+    group('Tests of AutoLogoutCubit.setBackgroundLogoutMode', () {
       test('Should [save on] and [preserve inactivity settings]', () async {
         // Arrange
         await autoLogoutSettingsService.saveBackgroundLogoutMode(BackgroundLogoutMode.off);
@@ -148,7 +148,7 @@ void main() {
       });
     });
 
-    group('Tests of [AutoLogoutCubit.setInactivityEnabled]', () {
+    group('Tests of AutoLogoutCubit.setInactivityEnabled', () {
       test('Should [save false] and [preserve mode and timeout]', () async {
         // Arrange
         await autoLogoutSettingsService.saveInactivityEnabledBool(inactivityLogoutEnabledBool: true);
@@ -200,7 +200,7 @@ void main() {
       });
     });
 
-    group('Tests of [AutoLogoutCubit.setInactivityLogoutTimer]', () {
+    group('Tests of AutoLogoutCubit.setInactivityLogoutTimer', () {
       test('Should [save oneMinute] and [preserve logout switches]', () async {
         // Arrange
         await autoLogoutSettingsService.saveInactivityLogoutTimer(InactivityLogoutTimer.fiveMinutes);

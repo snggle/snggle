@@ -17,6 +17,7 @@ class AutoLogoutController with WidgetsBindingObserver {
   final AppService _appService;
   final AutoLogoutCubit _autoLogoutCubit;
   final ValueChanged<bool>? _backgroundLockValueChanged;
+  final Stopwatch _stopwatch = Stopwatch();
 
   bool _appUnlockedBool = false;
   bool _logoutInProgressBool = false;
@@ -27,6 +28,7 @@ class AutoLogoutController with WidgetsBindingObserver {
   late StreamSubscription<AutoLogoutState> _autoLogoutStateStreamSubscription;
   Timer? _backgroundLogoutTimer;
   Timer? _inactivityLogoutTimer;
+  Timer? _debugTimer;
 
   AutoLogoutController({
     required this._appRouter,
@@ -34,6 +36,17 @@ class AutoLogoutController with WidgetsBindingObserver {
     required this._autoLogoutCubit,
     this._backgroundLockValueChanged,
   });
+
+  @override
+  void didChangeMetrics() {
+    bool visibleBool = _isNativeKeyboardVisible();
+    bool dismissedBool = _nativeKeyboardVisibleBool && visibleBool == false;
+    _nativeKeyboardVisibleBool = visibleBool;
+
+    if (dismissedBool) {
+      handleKeyboardDismissed();
+    }
+  }
 
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -53,17 +66,6 @@ class AutoLogoutController with WidgetsBindingObserver {
     _appRouter.addListener(_handleRouteChanged);
 
     _handleRouteChanged();
-  }
-
-  @override
-  void didChangeMetrics() {
-    bool visibleBool = _isNativeKeyboardVisible();
-    bool dismissedBool = _nativeKeyboardVisibleBool && visibleBool == false;
-    _nativeKeyboardVisibleBool = visibleBool;
-
-    if (dismissedBool) {
-      handleKeyboardDismissed();
-    }
   }
 
   void handleKeyboardDismissed() {
@@ -165,11 +167,27 @@ class AutoLogoutController with WidgetsBindingObserver {
   void _cancelInactivityLogoutTimer() {
     _inactivityLogoutTimer?.cancel();
     _inactivityLogoutTimer = null;
+
+    _debugTimer?.cancel();
+    _debugTimer = null;
+    _stopwatch.stop();
   }
 
   void _startDebugTimer(Duration inactivityLogoutDuration) {
     if (kDebugMode == false) {
       return;
     }
+    _stopwatch
+      ..reset()
+      ..start();
+
+    _debugTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) {
+        Duration remainingDuration = inactivityLogoutDuration - _stopwatch.elapsed;
+        int remainingSeconds = remainingDuration.isNegative ? 0 : (remainingDuration.inMilliseconds / 1000).ceil();
+        debugPrint('[AutoLogout] Time remaining: ${remainingSeconds}s');
+      },
+    );
   }
 }

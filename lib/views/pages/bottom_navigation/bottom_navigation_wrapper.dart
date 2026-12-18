@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
+import 'package:snggle/config/locator.dart';
 import 'package:snggle/infra/services/app_service.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
@@ -27,6 +28,7 @@ class BottomNavigationWrapper extends StatefulWidget {
 }
 
 class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
+  final AppService _appService = globalLocator<AppService>();
   Widget? tooltipWidget;
   Animation<double>? _routeAnimation;
 
@@ -119,7 +121,7 @@ class _BottomNavigationWrapperState extends State<BottomNavigationWrapper> {
   }
 
   Future<void> _logout() async {
-    AppService().logout();
+    _appService.logout();
 
     if (mounted == false) {
       return;

@@ -21,6 +21,8 @@ import 'package:snggle/views/pages/app_pin_page/app_pin_type.dart';
 import '../../../utils/database_mock.dart';
 import '../../../utils/test_database.dart';
 
+// ignore_for_file: cascade_invocations
+
 void main() {
   TestWidgetsFlutterBinding testWidgetsFlutterBinding = TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -139,15 +141,13 @@ void main() {
   }
 
   void hideApp() {
-    testWidgetsFlutterBinding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
   }
 
   void showApp() {
-    testWidgetsFlutterBinding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    testWidgetsFlutterBinding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   }
 
   Future<void> pumpElapsed(Duration duration) async {
@@ -444,9 +444,8 @@ void main() {
       await pumpElapsed(const Duration(seconds: 55));
 
       // Act
-      view
-        ..viewInsets = const FakeViewPadding(bottom: 300)
-        ..viewInsets = const FakeViewPadding(bottom: 120);
+      view.viewInsets = const FakeViewPadding(bottom: 300);
+      view.viewInsets = const FakeViewPadding(bottom: 120);
       await pumpElapsed(const Duration(seconds: 5));
 
       // Assert

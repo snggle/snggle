@@ -38,7 +38,7 @@ class AutoLogoutSettingsPage extends StatelessWidget {
                   title: 'Logout when the app is in the background',
                   valueBool: autoLogoutState.backgroundLogoutMode == BackgroundLogoutMode.on,
                   valueChanged: (bool backgroundLogoutEnabledBool) => _handleModeChanged(buildContext, backgroundLogoutEnabledBool),
-                  subtitle: 'Log out immediately when the app goes into the background or the screen is locked.',
+                  subtitle: 'Log out after 1 second when the app goes into the background or the screen is locked.',
                 ),
               ],
             ),
