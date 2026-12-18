@@ -6,7 +6,6 @@ import 'package:snggle/bloc/pages/totp_secret_page/totp_secret_page_state.dart';
 import 'package:snggle/config/app_colors.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
-import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
@@ -22,12 +21,10 @@ import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.
 class TotpSecretPage extends StatefulWidget {
   final bool totpExistsBool;
   final EntryModel? entryModel;
-  final VoidCallback hidePageContentVoidCallback;
 
   const TotpSecretPage({
     required this.totpExistsBool,
     required this.entryModel,
-    required this.hidePageContentVoidCallback,
     super.key,
   });
 
@@ -123,7 +120,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
     );
   }
 
-  Future<void> _confirm() async {
+  void _confirm() {
     String? totpSecret = totpSecretPageCubit.confirm();
     bool secretInvalidBool = totpSecret == null;
     if (secretInvalidBool) {
@@ -134,7 +131,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
     if (removalRequestedBool) {
       _showDisableTotpDialog();
     } else {
-      await _returnSecret(totpSecret);
+      _returnSecret(totpSecret);
     }
   }
 
@@ -147,15 +144,8 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
     }
   }
 
-  Future<void> _returnSecret(String totpSecret) async {
-    ModalRoute<dynamic>? secretRoute = ModalRoute.of(context);
-    widget.hidePageContentVoidCallback();
-    await WidgetsBinding.instance.endOfFrame;
-
-    bool secretRouteActiveBool = mounted && secretRoute?.isCurrent == true;
-    if (secretRouteActiveBool) {
-      AutoRouter.of(context).pop<String>(totpSecret);
-    }
+  void _returnSecret(String totpSecret) {
+    context.router.parent<StackRouter>()?.pop<String>(totpSecret);
   }
 
   void _showDisableTotpDialog() {
@@ -231,7 +221,7 @@ class _TotpSecretPageState extends State<TotpSecretPage> {
   }
 
   void _closeEntry() {
-    Navigator.of(context, rootNavigator: true).popUntil(ModalRoute.withName(BottomNavigationRoute.name));
+    context.router.root.pop();
   }
 
   void _toggleSecretVisibility() {

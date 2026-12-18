@@ -118,8 +118,9 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
   }
 
   Future<void> _handleEntryCreated() async {
-    bool animationCompletedBool = await _hasOpeningAnimationCompleted();
-    bool openingInterruptedBool = mounted == false || animationCompletedBool == false;
+    await context.routeData.animationCompletion;
+
+    bool openingInterruptedBool = mounted == false || ModalRoute.of(context)?.isActive == false;
     if (openingInterruptedBool) {
       return;
     }
@@ -128,8 +129,8 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
 
     await widget.creationRouteCompletedFuture;
 
-    bool pageUnmountedBool = mounted == false;
-    if (pageUnmountedBool) {
+    bool detailsUnavailableBool = mounted == false || ModalRoute.of(context)?.isCurrent == false;
+    if (detailsUnavailableBool) {
       return;
     }
 
@@ -138,44 +139,18 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
     );
   }
 
-  Future<bool> _hasOpeningAnimationCompleted() async {
-    ModalRoute<dynamic>? route = ModalRoute.of(context);
-    Animation<double>? animation = route?.animation;
-
-    bool animationCompletedBool = route == null || animation == null || animation.status == AnimationStatus.completed;
-    if (animationCompletedBool) {
-      return true;
-    }
-
-    Completer<bool> animationCompleter = Completer<bool>();
-
-    void animationStatusListener(AnimationStatus status) {
-      bool animationJustCompletedBool = status == AnimationStatus.completed && animationCompleter.isCompleted == false;
-      if (animationJustCompletedBool) {
-        animationCompleter.complete(true);
-      }
-    }
-
-    animation.addStatusListener(animationStatusListener);
-
-    try {
-      return await Future.any<bool>(<Future<bool>>[
-        animationCompleter.future,
-        route.popped.then((_) => false),
-      ]);
-    } finally {
-      animation.removeStatusListener(animationStatusListener);
-    }
-  }
-
   Future<void> _openEditEntryPage() async {
     bool modificationSavedBool =
         (await AutoRouter.of(context).push<bool>(
-          EntryCreateEditRoute(
-            entryPageType: EntryPageType.edit,
-            entryModel: entryDetailsPageCubit.entryModel,
-            obscurePasswordBool: _obscurePasswordBool,
-            parentFilesystemPath: entryDetailsPageCubit.entryModel.filesystemPath,
+          EntryCreateEditWrapperRoute(
+            children: <PageRouteInfo>[
+              EntryCreateEditRoute(
+                entryPageType: EntryPageType.edit,
+                entryModel: entryDetailsPageCubit.entryModel,
+                obscurePasswordBool: _obscurePasswordBool,
+                parentFilesystemPath: entryDetailsPageCubit.entryModel.filesystemPath,
+              ),
+            ],
           ),
         )) ??
         false;

@@ -44,9 +44,19 @@ class AppRouter extends RootStackRouter {
         ],
       ),
       AutoRoute(page: WalletCreateRoute.page),
-      AutoRoute(page: EntryCreateEditRoute.page),
-      AutoRoute(page: TwoFactorOptionsRoute.page),
-      AutoRoute(page: TotpSecretRoute.page),
+      AutoRoute(
+        page: EntryCreateEditWrapperRoute.page,
+        children: <AutoRoute>[
+          AutoRoute(page: EntryCreateEditRoute.page, initial: true),
+          AutoRoute(
+            page: TwoFactorRoute.page,
+            children: <AutoRoute>[
+              AutoRoute(page: TwoFactorOptionsRoute.page, initial: true),
+              AutoRoute(page: TotpSecretRoute.page),
+            ],
+          ),
+        ],
+      ),
       AutoRoute(
         page: BottomNavigationRoute.page,
         maintainState: true,

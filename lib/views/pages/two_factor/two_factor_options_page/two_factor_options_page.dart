@@ -10,7 +10,7 @@ import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
 import 'package:snggle/views/widgets/icons/asset_icon.dart';
 
 @RoutePage()
-class TwoFactorOptionsPage extends StatefulWidget {
+class TwoFactorOptionsPage extends StatelessWidget {
   final bool totpExistsBool;
   final EntryModel? entryModel;
 
@@ -21,19 +21,9 @@ class TwoFactorOptionsPage extends StatefulWidget {
   });
 
   @override
-  State<TwoFactorOptionsPage> createState() => _TwoFactorOptionsPageState();
-}
-
-class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
-  bool _pageContentHiddenBool = false;
-
-  @override
   Widget build(BuildContext context) {
-    if (_pageContentHiddenBool) {
-      return const SizedBox.shrink();
-    }
-
     return CustomScaffold(
+      customPopCallback: () => context.router.parent<StackRouter>()?.pop(),
       title: '',
       actions: <Widget>[
         InkWell(
@@ -69,7 +59,7 @@ class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
           ),
           const Spacer(flex: 30),
           TextButton(
-            onPressed: _handleManualInputPressed,
+            onPressed: () => context.router.push(TotpSecretRoute(totpExistsBool: totpExistsBool, entryModel: entryModel)),
             child: const Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -85,27 +75,6 @@ class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
     );
   }
 
-  Future<void> _handleManualInputPressed() async {
-    String? totpSecret = await AutoRouter.of(context).push<String>(
-      TotpSecretRoute(
-        totpExistsBool: widget.totpExistsBool,
-        entryModel: widget.entryModel,
-        hidePageContentVoidCallback: _hidePageContent,
-      ),
-    );
-
-    bool newSecretPassedBool = mounted && totpSecret != null;
-    if (newSecretPassedBool) {
-      AutoRouter.of(context).pop<String>(totpSecret);
-      return;
-    }
-
-    bool pageContentHiddenBool = mounted && _pageContentHiddenBool;
-    if (pageContentHiddenBool) {
-      setState(() => _pageContentHiddenBool = false);
-    }
-  }
-
   Future<void> _handleScanQrCodePressed(BuildContext context) async {
     String? totpSecret = await showDialog<String>(
       context: context,
@@ -113,19 +82,14 @@ class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
       useSafeArea: false,
       builder: (BuildContext context) {
         return TotpScanQrPage(
-          entryModel: widget.entryModel,
+          entryModel: entryModel,
         );
       },
     );
 
-    if (totpSecret != null) {
-      AutoRouter.of(context).pop<String>(totpSecret);
-    }
-  }
-
-  void _hidePageContent() {
-    if (mounted) {
-      setState(() => _pageContentHiddenBool = true);
+    bool secretAvailableBool = context.mounted && totpSecret != null;
+    if (secretAvailableBool) {
+      context.router.parent<StackRouter>()?.pop<String>(totpSecret);
     }
   }
 
@@ -137,7 +101,7 @@ class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
       builder: (BuildContext context) => CustomDialog(
         title: 'Discard changes?',
         content: Text(
-          widget.entryModel == null ? 'You will lose all data in this entry.' : 'You will lose all the changes made to this entry.',
+          entryModel == null ? 'You will lose all data in this entry.' : 'You will lose all the changes made to this entry.',
           textAlign: TextAlign.center,
         ),
         options: <CustomDialogOption>[
@@ -155,6 +119,6 @@ class _TwoFactorOptionsPageState extends State<TwoFactorOptionsPage> {
   }
 
   void _closeEntryFlow(BuildContext context) {
-    Navigator.of(context, rootNavigator: true).popUntil(ModalRoute.withName(BottomNavigationRoute.name));
+    context.router.root.pop();
   }
 }

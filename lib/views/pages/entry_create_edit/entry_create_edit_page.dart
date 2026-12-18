@@ -189,7 +189,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
   }
 
   void _save() {
-    ModalRoute<dynamic>? entryRoute = ModalRoute.of(context);
+    ModalRoute<dynamic>? entryRoute = ModalRoute.of(Navigator.of(context).context);
     bool routeUnavailableBool = entryRoute == null || entryRoute.isCurrent == false;
     if (routeUnavailableBool) {
       return;
@@ -207,9 +207,9 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
 
         bool newEntryBool = widget.entryPageType == EntryPageType.create;
         if (newEntryBool) {
-          AutoRouter.of(context).pop<EntryModel>(entryModel);
+          context.router.root.pop<EntryModel>(entryModel);
         } else {
-          AutoRouter.of(context).pop<bool>(true);
+          context.router.root.pop<bool>(true);
         }
       },
     );
@@ -232,7 +232,11 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
     FocusScope.of(context).unfocus();
 
     String? totpSecret = await AutoRouter.of(context).push<String>(
-      TwoFactorOptionsRoute(entryModel: widget.entryModel, totpExistsBool: entryCreateEditPageCubit.state.totpExistsBool),
+      TwoFactorRoute(
+        children: <PageRouteInfo>[
+          TwoFactorOptionsRoute(entryModel: widget.entryModel, totpExistsBool: entryCreateEditPageCubit.state.totpExistsBool),
+        ],
+      ),
     );
 
     bool secretApplicableBool = mounted && totpSecret != null;
@@ -268,7 +272,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
           ),
           CustomDialogOption(
             label: 'Discard',
-            onPressed: () => AutoRouter.of(context).pop(),
+            onPressed: () => context.router.root.pop(),
           ),
         ],
       ),

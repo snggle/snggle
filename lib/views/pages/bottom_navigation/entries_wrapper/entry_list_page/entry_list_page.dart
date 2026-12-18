@@ -135,36 +135,35 @@ class _EntryListPageState extends State<EntryListPage> {
   }
 
   Future<void> _navigateToEntryCreateRoute() async {
-    StackRouter entriesRouter = AutoRouter.of(context);
+    await AutoRouter.of(context).push<EntryModel>(
+      EntryCreateEditWrapperRoute(
+        children: <PageRouteInfo>[
+          EntryCreateEditRoute(
+            parentFilesystemPath: entryListPageCubit.state.filesystemPath,
+            entryPageType: EntryPageType.create,
+            entryCreatedFunction: (EntryModel entryModel, Future<void> creationRouteCompletedFuture) {
+              Completer<bool> animationCompleter = Completer<bool>();
 
-    await entriesRouter.push<EntryModel>(
-      EntryCreateEditRoute(
-        parentFilesystemPath: entryListPageCubit.state.filesystemPath,
-        entryPageType: EntryPageType.create,
-        entryCreatedFunction: (EntryModel entryModel, Future<void> creationRouteCompletedFuture) {
-          Completer<bool> animationCompleter = Completer<bool>();
+              Future<void> detailsRouteFuture = _openEntryDetails(
+                entryModel,
+                creationRouteCompletedFuture: creationRouteCompletedFuture,
+                openingAnimationCompletedVoidCallback: () {
+                  bool animationPendingBool = animationCompleter.isCompleted == false;
+                  if (animationPendingBool) {
+                    animationCompleter.complete(true);
+                  }
+                },
+              );
 
-          Future<void> detailsRouteFuture = entriesRouter.push<void>(
-            EntryDetailsRoute(
-              entryModel: entryModel,
-              newEntryBool: true,
-              creationRouteCompletedFuture: creationRouteCompletedFuture,
-              openingAnimationCompletedVoidCallback: () {
-                bool animationPendingBool = animationCompleter.isCompleted == false;
-                if (animationPendingBool) {
-                  animationCompleter.complete(true);
-                }
-              },
-            ),
-          );
+              unawaited(entryListPageCubit.refreshAll());
 
-          unawaited(entryListPageCubit.refreshAll());
-
-          return Future.any<bool>(<Future<bool>>[
-            animationCompleter.future,
-            detailsRouteFuture.then((_) => false),
-          ]);
-        },
+              return Future.any<bool>(<Future<bool>>[
+                animationCompleter.future,
+                detailsRouteFuture.then((_) => false),
+              ]);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -185,12 +184,28 @@ class _EntryListPageState extends State<EntryListPage> {
     globalLocator<PasswordController>().addPassword(passwordModel, listItemModel.filesystemPath);
 
     if (listItemModel is EntryModel) {
-      EntryDetailsRoute entryDetailsRoute = EntryDetailsRoute(entryModel: listItemModel);
-      await AutoRouter.of(context).replaceAll(<PageRouteInfo>[const EntryListRoute(), entryDetailsRoute]);
-
-      unawaited(entryListPageCubit.refreshAll());
+      await _openEntryDetails(listItemModel);
     } else if (listItemModel is GroupModel) {
       await entryListPageCubit.navigateNext(filesystemPath: listItemModel.filesystemPath);
+    }
+  }
+
+  Future<void> _openEntryDetails(
+    EntryModel entryModel, {
+    Future<void>? creationRouteCompletedFuture,
+    VoidCallback? openingAnimationCompletedVoidCallback,
+  }) async {
+    await AutoRouter.of(context).push<void>(
+      EntryDetailsRoute(
+        entryModel: entryModel,
+        newEntryBool: creationRouteCompletedFuture != null,
+        creationRouteCompletedFuture: creationRouteCompletedFuture,
+        openingAnimationCompletedVoidCallback: openingAnimationCompletedVoidCallback,
+      ),
+    );
+
+    if (mounted) {
+      await entryListPageCubit.refreshSingle(entryModel);
     }
   }
 }
