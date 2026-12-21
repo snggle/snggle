@@ -25,8 +25,8 @@ class AutofillNodeMetadataTest {
 
         val result = AutofillNodeMetadata.from(node)
 
-        assertEquals(listOf("username", "password"), result.hints)
-        assertEquals("login", result.hintText)
+        assertEquals(listOf("username", "password"), result.indicators)
+        assertEquals("login", result.indicatorText)
         assertEquals("password_field", result.idEntry)
         assertEquals("com.example.app", result.idPackage)
         assertEquals("  secret  ", result.valueText)

@@ -3,8 +3,8 @@ package com.snggle.mobile.autofill.model
 import android.app.assist.AssistStructure
 
 data class AutofillNodeMetadata(
-    val hints: List<String>,
-    val hintText: String,
+    val indicators: List<String>,
+    val indicatorText: String,
     val idEntry: String,
     val idPackage: String?,
     val valueText: String
@@ -14,10 +14,10 @@ data class AutofillNodeMetadata(
 
         fun from(node: AssistStructure.ViewNode): AutofillNodeMetadata {
             return AutofillNodeMetadata(
-                hints = node.autofillHints
+                indicators = node.autofillHints
                     ?.map(String::lowercase)
                     ?: emptyList(),
-                hintText = node.hint
+                indicatorText = node.hint
                     ?.lowercase()
                     ?.trim()
                     .orEmpty(),
