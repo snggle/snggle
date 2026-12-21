@@ -14,7 +14,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(null);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, SettingsModel.defaultInactivityLogoutBool);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, SettingsModel.defaultInactivityLogoutBool);
       expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
     });
@@ -27,7 +27,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
     });
@@ -43,7 +43,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, true);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, true);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.on);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.oneMinute);
     });
@@ -59,7 +59,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
     });
@@ -75,7 +75,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, true);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, true);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
     });
@@ -91,7 +91,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
     });
@@ -107,7 +107,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
     });
@@ -123,7 +123,7 @@ void main() {
       SettingsModel actualSettingsModel = settingsModelFactory.createFromEntity(settingsEntity);
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, true);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, true);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
     });

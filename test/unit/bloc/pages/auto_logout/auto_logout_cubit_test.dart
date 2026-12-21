@@ -117,7 +117,7 @@ void main() {
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.on);
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, false);
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
       });
 
@@ -143,7 +143,7 @@ void main() {
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, false);
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
       });
     });
@@ -169,7 +169,7 @@ void main() {
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, false);
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
       });
@@ -194,7 +194,7 @@ void main() {
         expect(actualAutoLogoutCubit.state, expectedAutoLogoutState);
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, true);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, true);
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
       });
@@ -222,7 +222,7 @@ void main() {
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.oneMinute);
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, false);
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       });
 
@@ -247,7 +247,7 @@ void main() {
         SettingsModel actualAutoLogoutSettingsModel = await autoLogoutSettingsService.getSettings();
 
         expect(actualAutoLogoutSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
-        expect(actualAutoLogoutSettingsModel.inactivityLogoutBool, false);
+        expect(actualAutoLogoutSettingsModel.inactivityLogoutEnabledBool, false);
         expect(actualAutoLogoutSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       });
     });

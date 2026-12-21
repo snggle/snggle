@@ -4,7 +4,7 @@
     <defs>
         <radialGradient id="paint0_radial_15209_293320" cx="0" cy="0" r="1"
                         gradientTransform="matrix(46.1797 51.5625 -54.0512 27.7272 -13.1942 -15.9844)" gradientUnits="userSpaceOnUse">
-            <stop offset=""/>
+            <stop offset="0"/>
             <stop offset="0.323418" stop-color="#42D2FF"/>
             <stop offset="0.761553" stop-color="#939393"/>
             <stop offset="1"/>

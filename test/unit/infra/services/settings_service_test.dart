@@ -34,7 +34,7 @@ void main() {
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.on);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.oneMinute);
       expect(await settingsRepository.getSettings(), isNull);
@@ -53,7 +53,7 @@ void main() {
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
     });
@@ -71,7 +71,7 @@ void main() {
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, true);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, true);
       expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.fiveMinutes);
 
@@ -90,7 +90,7 @@ void main() {
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
 
       // Assert
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.on);
       expect(actualSettingsModel.inactivityLogoutTimer, InactivityLogoutTimer.oneMinute);
     });
@@ -202,7 +202,7 @@ void main() {
       expect(actualSettingsEntity?.backgroundLogoutMode, BackgroundLogoutMode.off);
 
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
       expect(actualSettingsModel.backgroundLogoutMode, BackgroundLogoutMode.off);
     });
@@ -219,7 +219,7 @@ void main() {
       expect(actualSettingsEntity?.inactivityLogoutTimer, isNull);
 
       SettingsModel actualSettingsModel = await actualSettingsService.getSettings();
-      expect(actualSettingsModel.inactivityLogoutBool, false);
+      expect(actualSettingsModel.inactivityLogoutEnabledBool, false);
       expect(actualSettingsModel.backgroundLogoutMode, SettingsModel.defaultBackgroundLogoutMode);
       expect(actualSettingsModel.inactivityLogoutTimer, SettingsModel.defaultInactivityLogoutTimer);
     });

@@ -10,7 +10,7 @@ class SettingsModelFactory {
     bool inactivityLogoutEnabledBool = settingsEntity?.inactivityLogoutEnabledBool ?? SettingsModel.defaultInactivityLogoutBool;
 
     return SettingsModel(
-      inactivityLogoutBool: inactivityLogoutEnabledBool,
+      inactivityLogoutEnabledBool: inactivityLogoutEnabledBool,
       backgroundLogoutMode: backgroundLogoutMode,
       inactivityLogoutTimer: inactivityLogoutTimer,
     );

@@ -68,10 +68,11 @@ void main() {
   group('Tests of MasterKeyController.clearPassword()', () {
     test('Should [throw Exception when encrypting] if [password CLEARED]', () async {
       // Arrange
-      actualMasterKeyController
-        ..setPassword(actualAppPasswordModel)
-        // Act
-        ..clearPassword();
+      actualMasterKeyController.setPassword(actualAppPasswordModel);
+
+      // Act
+      // ignore: cascade_invocations
+      actualMasterKeyController.clearPassword();
 
       // Assert
       await expectLater(actualMasterKeyController.encrypt('some_value'), throwsException);
@@ -108,10 +109,11 @@ void main() {
       actualMasterKeyController.setPassword(actualAppPasswordModel);
       String expectedDecryptedValue = 'some_value';
       String actualEncryptedValue = await actualMasterKeyController.encrypt(expectedDecryptedValue);
-      actualMasterKeyController
-        ..clearPassword()
-        // Act
-        ..setPassword(actualAppPasswordModel);
+      actualMasterKeyController.clearPassword();
+
+      // Act
+      // ignore: cascade_invocations
+      actualMasterKeyController.setPassword(actualAppPasswordModel);
 
       // Assert
       String actualDecryptedValue = await actualMasterKeyController.decrypt(actualEncryptedValue);

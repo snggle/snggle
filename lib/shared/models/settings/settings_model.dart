@@ -2,7 +2,7 @@ import 'package:snggle/shared/models/settings/background_logout_mode.dart';
 import 'package:snggle/shared/models/settings/inactivity_logout_timer.dart';
 
 class SettingsModel {
-  final bool inactivityLogoutBool;
+  final bool inactivityLogoutEnabledBool;
   final BackgroundLogoutMode backgroundLogoutMode;
   final InactivityLogoutTimer inactivityLogoutTimer;
 
@@ -11,7 +11,7 @@ class SettingsModel {
   static const InactivityLogoutTimer defaultInactivityLogoutTimer = InactivityLogoutTimer.oneMinute;
 
   const SettingsModel({
-    required this.inactivityLogoutBool,
+    required this.inactivityLogoutEnabledBool,
     required this.backgroundLogoutMode,
     required this.inactivityLogoutTimer,
   });

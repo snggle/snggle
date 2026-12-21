@@ -24,7 +24,7 @@ class AutoLogoutCubit extends Cubit<AutoLogoutState> {
     SettingsModel settingsModel = await _settingsService.getSettings();
     emit(
       state.copyWith(
-        inactivityLogoutEnabledBool: settingsModel.inactivityLogoutBool,
+        inactivityLogoutEnabledBool: settingsModel.inactivityLogoutEnabledBool,
         backgroundLogoutMode: settingsModel.backgroundLogoutMode,
         inactivityLogoutTimer: settingsModel.inactivityLogoutTimer,
       ),
