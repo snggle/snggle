@@ -49,7 +49,6 @@ class AppRouter extends RootStackRouter {
           AutoRoute(page: ReadOnlyEntryDetailsRoute.page),
         ],
       ),
-      AutoRoute(page: PasskeyCreateRoute.page),
       AutoRoute(page: AutofillSaveEntryRoute.page),
       AutoRoute(page: EntryCreateEditRoute.page),
       AutoRoute(

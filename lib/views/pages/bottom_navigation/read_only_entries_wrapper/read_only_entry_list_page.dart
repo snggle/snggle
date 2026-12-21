@@ -15,6 +15,7 @@ import 'package:snggle/shared/models/password_model.dart';
 import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/filesystem_path.dart';
 import 'package:snggle/views/pages/bottom_navigation/entries_wrapper/entry_list_page/entry_list_item.dart';
+import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/passkey_create_dialog.dart';
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode.dart';
 import 'package:snggle/views/pages/bottom_navigation/read_only_entries_wrapper/read_only_entries_mode_provider.dart';
 import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_page/wallet_group_list_item.dart';
@@ -78,45 +79,48 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
                   ),
                 ),
               ),
-            ] else ...<Widget>[
-              SliverPageList(
-                addButtonVisibleBool: listState.isSelectionEnabled == false,
-                loadingBool: listState.loadingBool,
-                items: listState.visibleItems,
-                selectedItems: listState.selectedItems,
-                itemBuilder: (AListItemModel listItemModel) {
-                  return HorizontalListItemAnimationWrapper(
-                    key: Key('item${listItemModel.filesystemPath.fullPath}'),
-                    childBuilder: (AnimationController fadeAnimationController, AnimationController slideAnimationController) {
-                      return ListItemActionsWrapper<EntryModel, EntryListPageCubit>(
-                        allowItemRenamingBool: entryListPageCubit.canBeRenamedBool(listItemModel),
-                        defaultPageTitle: defaultPageTitle,
-                        draggedItemNotifier: draggedItemNotifier,
-                        listItemSize: HorizontalListItemLayout.listItemSize,
-                        listCubit: entryListPageCubit,
-                        listItemModel: listItemModel,
-                        onNavigate: _navigateToNextPage,
-                        selectionPadding: const EdgeInsets.all(5),
-                        child: switch (listItemModel) {
-                          EntryModel entryModel => EntryListItem(
-                            entryModel: entryModel,
-                            fadeAnimationController: fadeAnimationController,
-                            slideAnimationController: slideAnimationController,
-                          ),
-                          GroupModel groupModel => WalletGroupListItem(
-                            groupModel: groupModel,
-                            fadeAnimationController: fadeAnimationController,
-                            slideAnimationController: slideAnimationController,
-                          ),
-                          (_) => const SizedBox(),
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
-            ],
+            ] else
+              ...<Widget>[
+                SliverPageList(
+                  addButtonVisibleBool: listState.isSelectionEnabled == false,
+                  loadingBool: listState.loadingBool,
+                  items: listState.visibleItems,
+                  selectedItems: listState.selectedItems,
+                  itemBuilder: (AListItemModel listItemModel) {
+                    return HorizontalListItemAnimationWrapper(
+                      key: Key('item${listItemModel.filesystemPath.fullPath}'),
+                      childBuilder: (AnimationController fadeAnimationController, AnimationController slideAnimationController) {
+                        return ListItemActionsWrapper<EntryModel, EntryListPageCubit>(
+                          allowItemRenamingBool: entryListPageCubit.canBeRenamedBool(listItemModel),
+                          defaultPageTitle: defaultPageTitle,
+                          draggedItemNotifier: draggedItemNotifier,
+                          listItemSize: HorizontalListItemLayout.listItemSize,
+                          listCubit: entryListPageCubit,
+                          listItemModel: listItemModel,
+                          onNavigate: _navigateToNextPage,
+                          selectionPadding: const EdgeInsets.all(5),
+                          child: switch (listItemModel) {
+                            EntryModel entryModel =>
+                                EntryListItem(
+                                  entryModel: entryModel,
+                                  fadeAnimationController: fadeAnimationController,
+                                  slideAnimationController: slideAnimationController,
+                                ),
+                            GroupModel groupModel =>
+                                WalletGroupListItem(
+                                  groupModel: groupModel,
+                                  fadeAnimationController: fadeAnimationController,
+                                  slideAnimationController: slideAnimationController,
+                                ),
+                            (_) => const SizedBox(),
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              ],
           ],
         );
       },
@@ -128,7 +132,7 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
       try {
         await entryListPageCubit.isEntryPasswordValid(listItemModel, passwordModel);
       } on InvalidMasterKeyException {
-        if (!mounted) {
+        if (mounted == false) {
           return;
         }
         await MasterKeyDialog.show(context);
@@ -136,7 +140,7 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
       }
     }
 
-    if (!mounted) {
+    if (mounted == false) {
       return;
     }
 
@@ -152,10 +156,21 @@ class _ReadOnlyEntryListPageState extends State<ReadOnlyEntryListPage> {
             await entryListPageCubit.refreshAll();
           }
         case ReadOnlyEntriesMode.passkeyRegistration:
-          await context.router.root.push<void>(PasskeyCreateRoute(entryId: listItemModel.id));
+          await _showPasskeyCreateDialog(listItemModel.id);
       }
     } else if (listItemModel is GroupModel) {
       await entryListPageCubit.navigateNext(filesystemPath: listItemModel.filesystemPath);
     }
+  }
+
+  Future<void> _showPasskeyCreateDialog(int entryId) async {
+    await showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return PasskeyCreateDialog(entryId: entryId);
+      },
+    );
   }
 }
