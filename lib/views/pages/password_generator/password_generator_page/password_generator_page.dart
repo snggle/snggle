@@ -8,6 +8,7 @@ import 'package:snggle/bloc/pages/password_generator/password_generator_page/pas
 import 'package:snggle/bloc/pages/password_generator/password_preset_type.dart';
 import 'package:snggle/config/app_colors.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
+import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/formatters/custom_password_length_input_formatter.dart';
 import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
@@ -93,6 +94,17 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage> {
         return CustomScaffold(
           title: 'GENERATE PASSWORD',
           resizeToAvoidBottomInsetBool: true,
+          actions: <Widget>[
+            IconButton(
+              tooltip: 'Use a photo to generate a password',
+              onPressed: state.generationAvailableBool ? _getEntropyFromImage : null,
+              icon: Icon(
+                Icons.photo_camera_outlined,
+                size: 22,
+                color: AppColors.body1,
+              ),
+            ),
+          ],
           body: KeyboardVisibilityBuilder(
             keyboardValueNotifier: keyboardValueNotifier,
             builder: ({required bool customKeyboardVisibleBool, required bool nativeKeyboardVisibleBool}) {
@@ -388,6 +400,14 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage> {
       return;
     }
     AutoRouter.of(context).parent<StackRouter>()?.pop<String>(passwordGeneratorPageCubit.state.password);
+  }
+
+  Future<void> _getEntropyFromImage() async {
+    Uint8List? imageEntropy = await AutoRouter.of(context).push<Uint8List>(const CameraCaptureRoute());
+    bool captureCompletedBool = mounted && imageEntropy != null;
+    if (captureCompletedBool) {
+      passwordGeneratorPageCubit.generateFromImage(imageEntropy);
+    }
   }
 
   String _getLengthDescription(PasswordGeneratorPageState state, PasswordPresetType passwordPresetType) {

@@ -100,6 +100,8 @@ dependencies:
   # https://pub.dev/packages/sliver_tools
   sliver_tools: 0.2.12
 
+  camera: ^0.10.5
+
   # Dart package containing utility methods for data encoding and decoding.
   codec_utils:
     git:
@@ -110,7 +112,7 @@ dependencies:
   cryptography_utils:
     git:
       url: https://github.com/snggle/cryptography_utils.git
-      ref: ks-feature/password-generation
+      ref: ks-feature/password-generation-image-entropy
 
 dev_dependencies:
   flutter_test:

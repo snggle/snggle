@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cryptography_utils/cryptography_utils.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/password_generator/password_generator_page/password_generator_page_state.dart';
@@ -6,6 +8,8 @@ import 'package:snggle/bloc/pages/password_generator/password_preset_type.dart';
 class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
   static const int maximumCustomPasswordLength = PasswordGeneratorPageState.maximumCustomPasswordLength;
   static const int minimumCustomPasswordLength = PasswordGeneratorPageState.minimumCustomPasswordLength;
+
+  Uint8List? _imageEntropy;
 
   PasswordGeneratorPageCubit({
     required PasswordGeneratorConfig passwordGeneratorConfig,
@@ -16,6 +20,12 @@ class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
            obscurePasswordBool: obscurePasswordBool,
          ),
        );
+
+  @override
+  Future<void> close() {
+    _clearImageEntropy();
+    return super.close();
+  }
 
   void applyCustomPasswordPreset() {
     bool regenerationRequiredBool = state.selectedPasswordPresetType == PasswordPresetType.custom && state.passwordUpdatedBool == false;
@@ -31,6 +41,17 @@ class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
     }
 
     _generatePassword(state.copyWith(selectedPasswordPresetType: passwordPresetType));
+  }
+
+  void generateFromImage(Uint8List imageEntropy) {
+    bool emptyEntropyBool = imageEntropy.isEmpty;
+    if (emptyEntropyBool) {
+      return;
+    }
+
+    _clearImageEntropy();
+    _imageEntropy = imageEntropy;
+    generatePassword();
   }
 
   void generatePassword() {
@@ -81,6 +102,12 @@ class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
     }
   }
 
+  void _clearImageEntropy() {
+    Uint8List? imageEntropy = _imageEntropy;
+    imageEntropy?.fillRange(0, imageEntropy.length, 0);
+    _imageEntropy = null;
+  }
+
   void _generatePassword(PasswordGeneratorPageState passwordGeneratorPageState) {
     PasswordGeneratorConfig passwordGeneratorConfig = passwordGeneratorPageState.passwordGeneratorConfig;
     int? length = passwordGeneratorPageState.setPasswordLength;
@@ -97,7 +124,7 @@ class PasswordGeneratorPageCubit extends Cubit<PasswordGeneratorPageState> {
       return;
     }
 
-    Password password = PasswordGenerator(passwordGeneratorConfig).generate(length);
+    Password password = PasswordGenerator(passwordGeneratorConfig).generate(length, additionalEntropy: _imageEntropy);
     emit(
       passwordGeneratorPageState.copyWith(
         password: password.password,
