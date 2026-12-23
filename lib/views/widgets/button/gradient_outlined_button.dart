@@ -58,15 +58,17 @@ class GradientOutlinedButton extends StatelessWidget {
                 icon!,
                 const SizedBox(width: 6),
               ],
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: padding.top),
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: textTheme.labelMedium?.copyWith(
-                    color: AppColors.body3,
-                    letterSpacing: letterSpacing,
-                    height: 1,
+              Flexible(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: padding.top),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: AppColors.body3,
+                      letterSpacing: letterSpacing,
+                      height: 1,
+                    ),
                   ),
                 ),
               ),

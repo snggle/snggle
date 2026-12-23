@@ -14,15 +14,22 @@ import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
 import 'package:snggle/views/widgets/form/entry_form/entry_form.dart';
+import 'package:snggle/views/widgets/form/entry_form/entry_form_totp_code_field.dart';
 import 'package:snggle/views/widgets/generic/gradient_scrollbar.dart';
 import 'package:snggle/views/widgets/icons/asset_icon.dart';
 
 @RoutePage()
 class EntryDetailsPage extends StatefulWidget {
   final EntryModel entryModel;
+  final bool newEntryBool;
+  final Future<void>? creationRouteCompletedFuture;
+  final VoidCallback? openingAnimationCompletedVoidCallback;
 
   const EntryDetailsPage({
     required this.entryModel,
+    this.newEntryBool = false,
+    this.creationRouteCompletedFuture,
+    this.openingAnimationCompletedVoidCallback,
     super.key,
   });
 
@@ -41,6 +48,14 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
   void initState() {
     super.initState();
     entryDetailsPageCubit.refresh();
+
+    if (widget.newEntryBool) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_handleEntryCreated());
+        }
+      });
+    }
   }
 
   @override
@@ -84,6 +99,13 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
                       readOnlyBool: true,
                       obscurePasswordBool: _obscurePasswordBool,
                       onTogglePasswordVisibility: () => setState(() => _obscurePasswordBool = _obscurePasswordBool == false),
+                      totpSectionWidget: entryDetailsPageState.totpExistsBool
+                          ? EntryFormTotpCodeField(
+                              remainingSeconds: entryDetailsPageState.totpRemainingSeconds,
+                              totpCodeValueListenable: entryDetailsPageCubit.totpCodeValueListenable,
+                              totpTimerValueListenable: entryDetailsPageCubit.totpTimerValueListenable,
+                            )
+                          : null,
                     ),
                   ),
                 ),
@@ -95,14 +117,40 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
     );
   }
 
+  Future<void> _handleEntryCreated() async {
+    await context.routeData.animationCompletion;
+
+    bool openingInterruptedBool = mounted == false || ModalRoute.of(context)?.isActive == false;
+    if (openingInterruptedBool) {
+      return;
+    }
+
+    widget.openingAnimationCompletedVoidCallback?.call();
+
+    await widget.creationRouteCompletedFuture;
+
+    bool detailsUnavailableBool = mounted == false || ModalRoute.of(context)?.isCurrent == false;
+    if (detailsUnavailableBool) {
+      return;
+    }
+
+    _showSuccessDialog(
+      'The entry creation process has been completed.',
+    );
+  }
+
   Future<void> _openEditEntryPage() async {
     bool modificationSavedBool =
         (await AutoRouter.of(context).push<bool>(
-          EntryCreateEditRoute(
-            entryPageType: EntryPageType.edit,
-            entryModel: entryDetailsPageCubit.entryModel,
-            obscurePasswordBool: _obscurePasswordBool,
-            parentFilesystemPath: entryDetailsPageCubit.entryModel.filesystemPath,
+          EntryCreateEditWrapperRoute(
+            children: <PageRouteInfo>[
+              EntryCreateEditRoute(
+                entryPageType: EntryPageType.edit,
+                entryModel: entryDetailsPageCubit.entryModel,
+                obscurePasswordBool: _obscurePasswordBool,
+                parentFilesystemPath: entryDetailsPageCubit.entryModel.filesystemPath,
+              ),
+            ],
           ),
         )) ??
         false;
@@ -114,19 +162,16 @@ class _EntryDetailsPageState extends State<EntryDetailsPage> {
     }
 
     unawaited(entryDetailsPageCubit.refresh());
-    _showModificationSuccessDialog();
+    _showSuccessDialog('The entry modification process has been completed.');
   }
 
-  void _showModificationSuccessDialog() {
-    showDialog(
+  void _showSuccessDialog(String message) {
+    showDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
       builder: (BuildContext context) => CustomDialog(
         title: 'Success',
-        content: const Text(
-          'The entry modification process has been completed.',
-          textAlign: TextAlign.center,
-        ),
+        content: Text(message, textAlign: TextAlign.center),
         options: <CustomDialogOption>[
           CustomDialogOption(
             label: 'Done',

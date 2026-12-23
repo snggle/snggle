@@ -20,8 +20,6 @@ import 'package:snggle/views/pages/bottom_navigation/vaults_wrapper/wallet_list_
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart';
 import 'package:snggle/views/widgets/button/list_item_creation_button.dart';
 import 'package:snggle/views/widgets/custom/custom_bottom_navigation_bar/custom_bottom_navigation_bar.dart';
-import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
-import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
 import 'package:snggle/views/widgets/custom/dialog/master_key_dialog.dart';
 import 'package:snggle/views/widgets/drag/dragged_item/dragged_item_notifier.dart';
 import 'package:snggle/views/widgets/icons/asset_icon.dart';
@@ -137,21 +135,39 @@ class _EntryListPageState extends State<EntryListPage> {
   }
 
   Future<void> _navigateToEntryCreateRoute() async {
-    bool creationSavedBool =
-        (await AutoRouter.of(context).push<bool>(
+    await AutoRouter.of(context).push<EntryModel>(
+      EntryCreateEditWrapperRoute(
+        children: <PageRouteInfo>[
           EntryCreateEditRoute(
             parentFilesystemPath: entryListPageCubit.state.filesystemPath,
             entryPageType: EntryPageType.create,
+            entryCreatedFunction: _handleEntryCreated,
           ),
-        )) ??
-        false;
+        ],
+      ),
+    );
+  }
 
-    if (creationSavedBool == false || mounted == false) {
-      return;
-    }
+  Future<bool> _handleEntryCreated(EntryModel entryModel, Future<void> creationRouteCompletedFuture) {
+    Completer<bool> animationCompleter = Completer<bool>();
+
+    Future<void> detailsRouteFuture = _openEntryDetails(
+      entryModel,
+      creationRouteCompletedFuture: creationRouteCompletedFuture,
+      openingAnimationCompletedVoidCallback: () {
+        bool animationPendingBool = animationCompleter.isCompleted == false;
+        if (animationPendingBool) {
+          animationCompleter.complete(true);
+        }
+      },
+    );
 
     unawaited(entryListPageCubit.refreshAll());
-    _showCreationSuccessDialog();
+
+    return Future.any<bool>(<Future<bool>>[
+      animationCompleter.future,
+      detailsRouteFuture.then((_) => false),
+    ]);
   }
 
   Future<void> _navigateToNextPage(AListItemModel listItemModel, PasswordModel passwordModel) async {
@@ -170,33 +186,28 @@ class _EntryListPageState extends State<EntryListPage> {
     globalLocator<PasswordController>().addPassword(passwordModel, listItemModel.filesystemPath);
 
     if (listItemModel is EntryModel) {
-      await AutoRouter.of(context).push<void>(EntryDetailsRoute(entryModel: listItemModel));
-
-      if (mounted) {
-        await entryListPageCubit.refreshAll();
-      }
+      await _openEntryDetails(listItemModel);
     } else if (listItemModel is GroupModel) {
       await entryListPageCubit.navigateNext(filesystemPath: listItemModel.filesystemPath);
     }
   }
 
-  void _showCreationSuccessDialog() {
-    showDialog(
-      context: context,
-      barrierColor: Colors.transparent,
-      builder: (BuildContext context) => CustomDialog(
-        title: 'Success',
-        content: const Text(
-          'The entry creation process has been completed.',
-          textAlign: TextAlign.center,
-        ),
-        options: <CustomDialogOption>[
-          CustomDialogOption(
-            label: 'Done',
-            onPressed: () {},
-          ),
-        ],
+  Future<void> _openEntryDetails(
+    EntryModel entryModel, {
+    Future<void>? creationRouteCompletedFuture,
+    VoidCallback? openingAnimationCompletedVoidCallback,
+  }) async {
+    await AutoRouter.of(context).push<void>(
+      EntryDetailsRoute(
+        entryModel: entryModel,
+        newEntryBool: creationRouteCompletedFuture != null,
+        creationRouteCompletedFuture: creationRouteCompletedFuture,
+        openingAnimationCompletedVoidCallback: openingAnimationCompletedVoidCallback,
       ),
     );
+
+    if (mounted) {
+      await entryListPageCubit.refreshSingle(entryModel);
+    }
   }
 }

@@ -3,32 +3,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:snggle/bloc/pages/entry_create_edit/entry_create_edit_page/entry_create_edit_page_cubit.dart';
 import 'package:snggle/bloc/pages/entry_create_edit/entry_create_edit_page/entry_create_edit_page_state.dart';
+import 'package:snggle/config/app_colors.dart';
 import 'package:snggle/config/app_icons/app_icons.dart';
 import 'package:snggle/shared/models/entries/entry_model.dart';
+import 'package:snggle/shared/router/router.gr.dart';
 import 'package:snggle/shared/utils/filesystem_path.dart';
 import 'package:snggle/views/pages/entry_create_edit/entry_page_type.dart';
+import 'package:snggle/views/widgets/button/gradient_outlined_button.dart';
 import 'package:snggle/views/widgets/custom/custom_scaffold.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_dialog_option.dart';
 import 'package:snggle/views/widgets/custom/dialog/custom_loading_dialog.dart';
 import 'package:snggle/views/widgets/form/entry_form/entry_form.dart';
+import 'package:snggle/views/widgets/generic/copy_wrapper.dart';
+import 'package:snggle/views/widgets/generic/label_wrapper_vertical.dart';
 import 'package:snggle/views/widgets/generic/scrollable_layout.dart';
+import 'package:snggle/views/widgets/icons/asset_icon.dart';
 import 'package:snggle/views/widgets/keyboard/keyboard_value_notifier.dart';
 import 'package:snggle/views/widgets/keyboard/keyboard_visibility_builder.dart';
+import 'package:snggle/views/widgets/qr/qr_result_scaffold.dart';
 import 'package:snggle/views/widgets/tooltip/bottom_tooltip/bottom_tooltip_item.dart';
 
 @RoutePage()
 class EntryCreateEditPage extends StatefulWidget {
-  final FilesystemPath parentFilesystemPath;
-  final EntryModel? entryModel;
   final EntryPageType entryPageType;
+  final FilesystemPath parentFilesystemPath;
   final bool? obscurePasswordBool;
+  final Future<bool> Function(
+    EntryModel entryModel,
+    Future<void> creationRouteCompletedFuture,
+  )?
+  entryCreatedFunction;
+  final EntryModel? entryModel;
 
   const EntryCreateEditPage({
     required this.entryPageType,
     required this.parentFilesystemPath,
-    this.entryModel,
     this.obscurePasswordBool = true,
+    this.entryCreatedFunction,
+    this.entryModel,
     super.key,
   });
 
@@ -81,7 +94,7 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
             keyboardValueNotifier: keyboardValueNotifier,
             builder: ({required bool customKeyboardVisibleBool, required bool nativeKeyboardVisibleBool}) {
               bool anyKeyboardVisibleBool = customKeyboardVisibleBool || nativeKeyboardVisibleBool;
-              bool finishButtonEnabledBool = state.entryNameEmptyBool == false && state.emailInvalidBool == false;
+              bool finishButtonEnabledBool = state.loadingBool == false && state.entryNameEmptyBool == false && state.emailInvalidBool == false;
 
               return ScrollableLayout(
                 scrollController: scrollController,
@@ -109,6 +122,59 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
                         entryNameEmptyBool: state.entryNameEmptyBool,
                         obscurePasswordBool: _obscurePasswordBool,
                         onTogglePasswordVisibility: () => setState(() => _obscurePasswordBool = _obscurePasswordBool == false),
+                        totpSectionWidget: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  'TOTP Secret Key',
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.darkGrey),
+                                ),
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => _showTotpHintDialog(context),
+                                    child: const Padding(
+                                      padding: EdgeInsets.only(left: 5, right: 11),
+                                      child: SizedBox(
+                                        width: 34,
+                                        height: 34,
+                                        child: AssetIcon(AppIcons.help, size: 25),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: GradientOutlinedButton.small(
+                              width: 176,
+                              label: state.totpExistsBool ? 'Overwrite 2FA' : 'Enable 2FA',
+                              onPressed: _showTwoFactorOptions,
+                            ),
+                          ),
+                          if (state.totpExistsBool) ...<Widget>[
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: GradientOutlinedButton.small(
+                                width: 176,
+                                label: 'Display 2FA',
+                                onPressed: _showTotpExport,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                       SizedBox(height: anyKeyboardVisibleBool ? 40 : 100),
                     ],
@@ -123,16 +189,60 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
   }
 
   void _save() {
+    ModalRoute<dynamic>? entryRoute = ModalRoute.of(Navigator.of(context).context);
+    bool routeUnavailableBool = entryRoute == null || entryRoute.isCurrent == false;
+    if (routeUnavailableBool) {
+      return;
+    }
+
     CustomLoadingDialog.show<EntryModel?>(
       context: context,
       title: 'Saving...',
-      futureFunction: entryCreateEditPageCubit.save,
-      onSuccess: (EntryModel? entryModel) async {
-        if (entryModel != null) {
-          AutoRouter.of(context).root.pop<bool>(true);
+      futureFunction: () => _saveAndOpenDetails(entryRoute),
+      onSuccess: (EntryModel? entryModel) {
+        bool savedEntryAvailableBool = entryModel != null && mounted && entryRoute.isCurrent;
+        if (savedEntryAvailableBool == false) {
+          return;
+        }
+
+        bool newEntryBool = widget.entryPageType == EntryPageType.create;
+        if (newEntryBool) {
+          context.router.root.pop<EntryModel>(entryModel);
+        } else {
+          context.router.root.pop<bool>(true);
         }
       },
     );
+  }
+
+  Future<EntryModel?> _saveAndOpenDetails(ModalRoute<dynamic> modalRoute) async {
+    EntryModel? entryModel = await entryCreateEditPageCubit.save();
+    bool detailsUnavailableBool = entryModel == null || mounted == false || widget.entryPageType != EntryPageType.create;
+    if (detailsUnavailableBool) {
+      return entryModel;
+    }
+
+    Future<void> creationRouteCompletedFuture = modalRoute.completed.then<void>((_) {});
+    bool detailsOpenedBool = await widget.entryCreatedFunction?.call(entryModel, creationRouteCompletedFuture) ?? true;
+
+    return detailsOpenedBool ? entryModel : null;
+  }
+
+  Future<void> _showTwoFactorOptions() async {
+    FocusScope.of(context).unfocus();
+
+    String? totpSecret = await AutoRouter.of(context).push<String>(
+      TwoFactorRoute(
+        children: <PageRouteInfo>[
+          TwoFactorOptionsRoute(entryModel: widget.entryModel, totpExistsBool: entryCreateEditPageCubit.state.totpExistsBool),
+        ],
+      ),
+    );
+
+    bool secretApplicableBool = mounted && totpSecret != null;
+    if (secretApplicableBool) {
+      entryCreateEditPageCubit.updateTotpSecret(totpSecret);
+    }
   }
 
   void _showDiscardDialog() {
@@ -162,10 +272,60 @@ class _EntryCreateEditPageState extends State<EntryCreateEditPage> {
           ),
           CustomDialogOption(
             label: 'Discard',
-            onPressed: () => AutoRouter.of(context).pop(),
+            onPressed: () => context.router.root.pop(),
           ),
         ],
       ),
+    );
+  }
+
+  void _showTotpHintDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      useRootNavigator: true,
+      builder: (BuildContext context) => CustomDialog(
+        title: '2 Factor Authentication\n',
+        content: const Text(
+          '2FA is an electronic authentication method in which a user is granted access to a service only after successfully presenting '
+          'at least two distinct types of evidence (or factors) to an authentication mechanism. It prevents a single point of failure '
+          '(e.g. leaked password) from compromising personal data.\n\n'
+          'Time-based One-Time Password (TOTP) 2FA can be enabled by providing the TOTP secret, via QR code or manual input. '
+          'Setting a new secret will overwrite the already existing one. Saving empty value in Manual Secret Input option will disable 2FA.',
+          textAlign: TextAlign.center,
+        ),
+        options: <CustomDialogOption>[
+          CustomDialogOption(label: 'Close', onPressed: () {}),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showTotpExport() {
+    Uri totpExportUri = entryCreateEditPageCubit.getTotpExportUri();
+    String totpSecret = totpExportUri.queryParameters['secret'].toString();
+
+    return showDialog<void>(
+      context: context,
+      useSafeArea: false,
+      builder: (BuildContext context) {
+        return QRResultScaffold.fromPlaintext(
+          title: 'Export TOTP Secret',
+          plaintext: totpExportUri.toString(),
+          customPopCallback: () => Navigator.of(context).pop(),
+          child: LabelWrapperVertical(
+            label: '',
+            bottomBorderVisibleBool: false,
+            child: CopyWrapper(
+              value: totpSecret,
+              obscureContentBool: true,
+              copyWrapperBuilder: (BuildContext context) {
+                return Text(totpSecret);
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
