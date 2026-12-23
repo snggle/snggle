@@ -9,6 +9,7 @@ import android.view.autofill.AutofillManager
 import com.snggle.mobile.autofill.model.FieldType
 import com.snggle.mobile.autofill.model.SelectedCredential
 import com.snggle.mobile.autofill.utils.AutofillDatasetBuilder
+import com.snggle.mobile.common.CommonFlutterChannels
 import com.snggle.mobile.common.FlutterConstants
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -37,6 +38,8 @@ class AutofillAuthActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        CommonFlutterChannels.register(applicationContext, flutterEngine)
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

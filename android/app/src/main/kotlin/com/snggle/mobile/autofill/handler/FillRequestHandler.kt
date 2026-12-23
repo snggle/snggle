@@ -39,7 +39,7 @@ class FillRequestHandler(
 
         val parsed = structureParser.parse(request.fillContexts)
 
-        if (parsed.passwordId == null) {
+        if (parsed.passwordId == null && parsed.usernameId == null) {
             callback.onSuccess(null)
             return
         }
