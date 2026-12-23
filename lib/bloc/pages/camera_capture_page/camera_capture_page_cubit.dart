@@ -8,6 +8,8 @@ import 'package:snggle/bloc/pages/camera_capture_page/camera_capture_page_state.
 
 class CameraCapturePageCubit extends Cubit<CameraCapturePageState> {
   CameraController? _cameraController;
+  List<CameraDescription> _cameras = <CameraDescription>[];
+  bool _busyBool = false;
   late Future<void> _cameraOperation;
 
   CameraCapturePageCubit() : super(const CameraCapturePageState.loading()) {
@@ -22,9 +24,23 @@ class CameraCapturePageCubit extends Cubit<CameraCapturePageState> {
     await _cameraController?.dispose();
   }
 
+  Future<void> flipCamera() async {
+    CameraController? cameraController = state.cameraController;
+    bool unavailableBool = isClosed || _busyBool || cameraController == null || _cameras.length < 2;
+    if (unavailableBool) {
+      return;
+    }
+
+    int currentIndex = _cameras.indexOf(cameraController.description);
+    CameraDescription nextCamera = _cameras[(currentIndex + 1) % _cameras.length];
+    emit(const CameraCapturePageState.loading());
+    _cameraOperation = _switchCamera(cameraController, nextCamera);
+    await _cameraOperation;
+  }
+
   Future<Uint8List?> generateEntropy() async {
     CameraController? cameraController = state.cameraController;
-    bool cameraUnavailableBool = isClosed || cameraController == null;
+    bool cameraUnavailableBool = isClosed || _busyBool || cameraController == null;
     if (cameraUnavailableBool) {
       return null;
     }
@@ -33,6 +49,20 @@ class CameraCapturePageCubit extends Cubit<CameraCapturePageState> {
     Future<Uint8List?> captureFuture = _captureEntropy(cameraController);
     _cameraOperation = captureFuture;
     return captureFuture;
+  }
+
+  Future<void> toggleFlash() async {
+    CameraController? cameraController = state.cameraController;
+    bool unavailableBool = isClosed || _busyBool || cameraController == null;
+    if (unavailableBool) {
+      return;
+    }
+
+    _busyBool = true;
+    FlashMode mode = cameraController.value.flashMode == FlashMode.torch ? FlashMode.off : FlashMode.torch;
+    _cameraOperation = _setFlash(cameraController, mode);
+    await _cameraOperation;
+    _busyBool = false;
   }
 
   Future<Uint8List?> _captureEntropy(CameraController cameraController) async {
@@ -57,20 +87,21 @@ class CameraCapturePageCubit extends Cubit<CameraCapturePageState> {
 
   Future<void> _initializeCamera() async {
     try {
-      List<CameraDescription> cameras = await availableCameras();
+      _cameras = await availableCameras();
       if (isClosed) {
         return;
       }
 
-      bool cameraMissingBool = cameras.isEmpty;
+      bool cameraMissingBool = _cameras.isEmpty;
       if (cameraMissingBool) {
         emit(const CameraCapturePageState.failed('No camera available.'));
         return;
       }
 
-      CameraController cameraController = CameraController(cameras.first, ResolutionPreset.high, enableAudio: false);
+      CameraController cameraController = CameraController(_cameras.first, ResolutionPreset.high, enableAudio: false);
       _cameraController = cameraController;
       await cameraController.initialize();
+      await _setFlash(cameraController, FlashMode.off);
       bool cameraActiveBool = isClosed == false;
       if (cameraActiveBool) {
         emit(CameraCapturePageState.ready(cameraController));
@@ -84,6 +115,27 @@ class CameraCapturePageCubit extends Cubit<CameraCapturePageState> {
     bool cameraActiveBool = isClosed == false;
     if (cameraActiveBool) {
       emit(CameraCapturePageState.failed(message));
+    }
+  }
+
+  Future<void> _setFlash(CameraController cameraController, FlashMode flashMode) async {
+    try {
+      await cameraController.setFlashMode(flashMode);
+    } on CameraException catch (exception) {
+      debugPrint(exception.description);
+    }
+  }
+
+  Future<void> _switchCamera(CameraController cameraController, CameraDescription cameraDescription) async {
+    try {
+      await cameraController.setDescription(cameraDescription);
+      await _setFlash(cameraController, FlashMode.off);
+      bool activeBool = isClosed == false;
+      if (activeBool) {
+        emit(CameraCapturePageState.ready(cameraController));
+      }
+    } on CameraException {
+      _reportFailure('Unable to switch cameras. Go back and try again.');
     }
   }
 }

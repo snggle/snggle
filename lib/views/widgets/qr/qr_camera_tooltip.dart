@@ -5,12 +5,14 @@ import 'package:snggle/views/widgets/icons/asset_icon.dart';
 import 'package:sprung/sprung.dart';
 
 class QRCameraTooltip extends StatefulWidget {
+  final bool? flashEnabledBool;
   final Future<void> Function()? flipCameraCallback;
   final Future<void> Function()? toggleFlashCallback;
 
   const QRCameraTooltip({
     required this.flipCameraCallback,
     required this.toggleFlashCallback,
+    this.flashEnabledBool,
     super.key,
   });
 
@@ -55,7 +57,7 @@ class _QRCameraTooltipState extends State<QRCameraTooltip> {
             onTap: _toggleFlash,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
-              child: AssetIcon(AppIcons.camera_flash, color: toggleFlashEnabledBool ? null : AppColors.body2, size: 22),
+              child: AssetIcon(AppIcons.camera_flash, color: (widget.flashEnabledBool ?? toggleFlashEnabledBool) ? null : AppColors.body2, size: 22),
             ),
           ),
         ],
@@ -69,6 +71,10 @@ class _QRCameraTooltipState extends State<QRCameraTooltip> {
     }
     flipCameraInProgressBool = true;
     await widget.flipCameraCallback?.call();
+    bool disposedBool = mounted == false;
+    if (disposedBool) {
+      return;
+    }
     setState(() {
       flipCameraIconRotation += 180 / 360;
     });
